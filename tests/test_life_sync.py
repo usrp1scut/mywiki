@@ -87,6 +87,24 @@ class LifeSyncTests(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, 'review required'):
                     self.update(changed)
 
+    def test_reviewed_attribution_update_keeps_license_guard(self):
+        changed = dict(self.sources)
+        changed['README.md'] = changed['README.md'].replace(
+            'CC BY 4.0 正文；MIT 代码。'.encode(),
+            'CC BY 4.0 正文；署名刘宇航；MIT 代码。'.encode())
+        with self.assertRaisesRegex(AssertionError, 'README licensing changed'):
+            self.update(changed)
+        # Review and pin the exact new declaration, not arbitrary README changes.
+        self.policy['readme_license_sha256'] = sync.IMPORTER.digest(
+            sync.license_section(changed['README.md'].decode()))
+        _, generated, _ = self.update(changed)
+        for name in ('life/chapters/01-测试.md', 'life/高性价比人生指南.md', 'life/收录说明.md'):
+            self.assertIn('刘宇航（eternity4719）', generated[name].decode())
+        self.assertEqual(json.loads(generated['life/_meta/upstream.json'])['author'], sync.IMPORTER.AUTHOR)
+        changed['README.md'] = changed['README.md'].replace('刘宇航'.encode(), '其他作者'.encode())
+        with self.assertRaisesRegex(AssertionError, 'README licensing changed'):
+            self.update(changed)
+
     def test_chapter_removal_or_rename_is_rejected(self):
         changed = dict(self.sources)
         changed['book/01-重命名.md'] = changed.pop('book/01-测试.md')

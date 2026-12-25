@@ -14,7 +14,7 @@ updated: $imported_on
 
 # 高性价比人生指南
 
-《高性价比人生指南》（HowToLiveBetter）是由 [eternity4719](https://github.com/eternity4719) 发起、与项目贡献者共同维护的生活资料集。它围绕健康、时间与精力、金钱、人身自由整理常见问题，把日常习惯、就医、劳动权益、家庭照护、消费与技术从业等主题放在同一套查阅目录中。每个条目尝试交代需要投入的成本、预期收益、适用条件和资料出处，适合带着一个具体问题查找线索。
+《高性价比人生指南》（HowToLiveBetter）是由 [刘宇航（eternity4719）](https://github.com/eternity4719) 发起、与项目贡献者共同维护的生活资料集。它围绕健康、时间与精力、金钱、人身自由整理常见问题，把日常习惯、就医、劳动权益、家庭照护、消费与技术从业等主题放在同一套查阅目录中。每个条目尝试交代需要投入的成本、预期收益、适用条件和资料出处，适合带着一个具体问题查找线索。
 
 **$chapters 章、$entries 条建议已全文收录，可以在本站连续阅读。** 侧栏按原章号排列，每章底部提供前后章导航，正文中可明确定位的章节、条目引用已转为站内链接。下方章节目录也直接打开站内正文。原始文献、未收录的拓展长文与核实记录仍为外链。
 
@@ -70,7 +70,7 @@ $chapter_table
 
 | 项目 | 记录 |
 | --- | --- |
-| 作品与作者 | 《高性价比人生指南》，eternity4719 及项目贡献者；[原仓库（外链）](https://github.com/eternity4719/HowToLiveBetter)。 |
+| 作品与作者 | 《高性价比人生指南》，$author；[原仓库（外链）](https://github.com/eternity4719/HowToLiveBetter)。 |
 | 收录／核对日期 | $imported_on（Asia/Shanghai）。 |
 | 上游提交 | [`$commit`（外链）](https://github.com/eternity4719/HowToLiveBetter/commit/$commit)，提交时间 $committed_at（UTC+8）。 |
 | 依据 | 该提交的 $chapters 个正文文件、README、LICENSE 和 LICENSE-CODE；下载内容逐文件核对 Git blob 与 SHA-256，未逐条复核建议及其引用。 |

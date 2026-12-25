@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/eternity4719/HowToLiveBetter",
-  "commit": "1b03ea8859006caef74b56a1be02402f03e88767",
-  "upstream_committed_at": "2026-11-29T06:51:18Z",
-  "imported_on": "2026-11-30",
+  "commit": "008e5d20ca17d39f9ee666adc95e1d030159d0d3",
+  "upstream_committed_at": "2026-12-23T12:17:55Z",
+  "imported_on": "2026-12-25",
   "timezone": "Asia/Shanghai",
-  "author": "eternity4719 及项目贡献者",
+  "author": "刘宇航（eternity4719）及项目贡献者",
   "content_license": "CC-BY-4.0",
   "code_license": "MIT (no code imported)",
   "sources": [
@@ -22,9 +22,9 @@
     },
     {
       "path": "README.md",
-      "git_blob_sha": "fb719f3601c39602ffd481e199b9c11d0bbc10d2",
-      "bytes": 53691,
-      "sha256": "59df89320b6f2b79c6f3ebd5fc562bf88efe664b4dda09a53631828e97d19a44"
+      "git_blob_sha": "a0efb981291cd10d088dfbeb280b64c7f022c2ed",
+      "bytes": 53831,
+      "sha256": "ba956cd34b3c681ab0148b7565941eaf8d8330e0c2ab34283b3065c0566e3095"
     },
     {
       "path": "book/01-不要早死.md",
@@ -100,9 +100,9 @@
     },
     {
       "path": "book/13-紧急情况.md",
-      "git_blob_sha": "e89a6bfc3a831eca27f86c121cdadfcfa659c3a5",
-      "bytes": 179236,
-      "sha256": "371865e7b538f8f474d6d619c22111c6db6451182787e8d502d6279b5e66e51d"
+      "git_blob_sha": "25a0b4291c874e37a146b9e9396125d2080fbb34",
+      "bytes": 191868,
+      "sha256": "f3d2b720701cfa5cf519a81a8369bbec3fc5f29bbaffcda31d8d1cb4cbc9b151"
     },
     {
       "path": "book/14-账号与信息安全.md",
@@ -142,9 +142,9 @@
     },
     {
       "path": "book/20-刚出生的孩子怎么带.md",
-      "git_blob_sha": "a4ec4d0bbe8bb488854cf25914015b8c6f0f302a",
-      "bytes": 52786,
-      "sha256": "296d2c8f96595f2721549eaf791e989fbe0ebd7731344e1056b1d6e4da702a0f"
+      "git_blob_sha": "3ef3d2960f3af04dc0e7c12852bdf4d0a2054113",
+      "bytes": 54518,
+      "sha256": "10940df7bc7d6a2f43c680b9bd5c6002cc7eda591061d54ed58c075c12127579"
     },
     {
       "path": "book/21-出国旅行与境外安全.md",
@@ -166,9 +166,9 @@
     },
     {
       "path": "book/24-看病.md",
-      "git_blob_sha": "34498df5462ef22d7657844dc159482f6613353d",
-      "bytes": 48794,
-      "sha256": "297297bf673c65c761ec13642fb1bae6d01af9943ee8e1d4af2f2e5160765b82"
+      "git_blob_sha": "cf4f8879c67421d38d154ec121f5188f09806696",
+      "bytes": 48797,
+      "sha256": "27fcbed65a60c03f1ef5f0e5d767304217a5b6a8973da3408bb237ec9880dd69"
     },
     {
       "path": "book/25-人走了以后要办什么.md",
@@ -178,15 +178,15 @@
     },
     {
       "path": "book/26-做一个网站或平台.md",
-      "git_blob_sha": "21b84586e086b31106bfec932e416586b0448479",
-      "bytes": 42079,
-      "sha256": "6f12f3582d2c9da6c4dd57cd228fcf52ad81dc1c9ebb0abebd13db81a4679aca"
+      "git_blob_sha": "cb0873ae1f99efd727e7a5f356c310b93b1f9e38",
+      "bytes": 42133,
+      "sha256": "f12bcad2170a95d1c545646658e94d442eb22e2a83006d149b8b62132b42d5f5"
     },
     {
       "path": "book/27-怀孕和生产.md",
-      "git_blob_sha": "5f9b9ea406c1584c6175b5b2fb040f5cbc00d06c",
-      "bytes": 59807,
-      "sha256": "931d5641956fa4325f30a548d1100182a5f7388486b10fcf4cc4a527931f523d"
+      "git_blob_sha": "302a31b567c49479edf815cae9cc7b0ae84c77d6",
+      "bytes": 62073,
+      "sha256": "e7e163212068619ac999ae16dcfc6eb722ab736244a57d9d18d87c20d238139f"
     },
     {
       "path": "book/28-别为了外形把身体搞坏.md",
@@ -226,15 +226,15 @@
     },
     {
       "path": "book/34-家里的常备药别吃出事.md",
-      "git_blob_sha": "22a1944a6105c2ee68719ce00d6aa0f7e42f3c0f",
-      "bytes": 46361,
-      "sha256": "fbf360640029d131794199cf28e6c43d8580246a7b40880821400169f5ec5f1e"
+      "git_blob_sha": "313c26f16ed5c023e1a42ca825e5fba9ff03d887",
+      "bytes": 48451,
+      "sha256": "9eb0be275c691c66d029d29a8b14f5448fdfa628dc2110762474a30599797de2"
     },
     {
       "path": "book/35-大灾难.md",
-      "git_blob_sha": "5309104d61b2490ae602b7644cf150fb095ab070",
-      "bytes": 47646,
-      "sha256": "0e118eaf066ea0ddc423bda2c498e722e1af1a2d446241329ea0b78b99f6491d"
+      "git_blob_sha": "d7e35f6948db644dbeef689af266e60796a4d7ae",
+      "bytes": 52248,
+      "sha256": "72d52b8d5011d7a1dd99fe1c4f14772c951235dc9ae74b40ae703fdfd9d487a0"
     }
   ]
 }

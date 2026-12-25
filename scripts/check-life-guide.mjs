@@ -48,6 +48,7 @@ const externalUrls = new Set();
 
 for (const route of routes) {
   const html = await readRoute(route);
+  assert.ok(html.includes('刘宇航'), `${route}: missing required author attribution`);
   const sidebar = html.match(/<aside\b[^>]*>[\s\S]*?<\/aside>/)?.[0];
   assert.ok(sidebar, `${route}: missing independent sidebar`);
   const sidebarPaths = new Set(links(sidebar).map(({href}) => new URL(href, origin).pathname.replace(/\/$/, '')));

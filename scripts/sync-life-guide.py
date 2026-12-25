@@ -81,7 +81,7 @@ def prepare_update(current, commit, tree, fetch, policy, imported_on):
     for name, expected in policy['license_sha256'].items():
         assert IMPORTER.digest(sources[name]) == expected, f'{name} changed: license review required'
     assert IMPORTER.digest(license_section(sources['README.md'].decode())) == policy['readme_license_sha256'], 'README licensing changed: review required'
-    meta = dict(current, commit=sha, upstream_committed_at=commit['commit']['committer']['date'],
+    meta = dict(current, commit=sha, author=IMPORTER.AUTHOR, upstream_committed_at=commit['commit']['committer']['date'],
                 imported_on=imported_on, sources=records)
     generated, report = IMPORTER.generate(sources, meta)
     generated['life/_meta/upstream.json'] = (json.dumps(meta, ensure_ascii=False, indent=2) + '\n').encode()

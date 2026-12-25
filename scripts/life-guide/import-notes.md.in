@@ -15,7 +15,7 @@ description: 高性价比人生指南全文的来源、许可证、固定版本�
 | 项目 | 记录 |
 | --- | --- |
 | 原作 | 《高性价比人生指南》（HowToLiveBetter） |
-| 作者 | eternity4719 及项目贡献者 |
+| 作者 | $author |
 | 上游 | [eternity4719/HowToLiveBetter（外链）](https://github.com/eternity4719/HowToLiveBetter) |
 | 导入日期 | $imported_on，Asia/Shanghai |
 | 固定提交 | [`$commit`（外链）](https://github.com/eternity4719/HowToLiveBetter/commit/$commit) |

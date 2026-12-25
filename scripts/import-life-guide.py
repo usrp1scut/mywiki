@@ -20,6 +20,7 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+AUTHOR = '刘宇航（eternity4719）及项目贡献者'
 ENTRY = re.compile(r'^(###\s+)(\d+)(\. .+)$', re.M)
 NUMBERS = r'\d+(?:\s*[、，,和及至到—–-]\s*\d+)*'
 REFERENCE = re.compile(
@@ -151,7 +152,7 @@ def render_chapter(name, source, chapters, meta):
     transformed_hash = digest(body.encode())
     notice = (
         '\n<!-- wiki-attribution:start -->\n'
-        f'> 原作：eternity4719 及项目贡献者《高性价比人生指南》；[本章上游原文（外链）]({REPO}/blob/{COMMIT}/{name})。'
+        f'> 原作：{AUTHOR}《高性价比人生指南》；[本章上游原文（外链）]({REPO}/blob/{COMMIT}/{name})。'
         '内容许可：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。\n>\n'
         f'> 导入：{meta["imported_on"]}（Asia/Shanghai）；版本：`{COMMIT[:7]}`。'
         '本站仅增加署名、导航及条目锚点，并转换站内交叉引用；[完整版本与改动说明](../收录说明.md)。\n>\n'
@@ -161,7 +162,7 @@ def render_chapter(name, source, chapters, meta):
     )
     body = body.replace(f'# {title}\n', f'# {title}\n{notice}', 1)
     sidebar_label = f'{number:02} · {title.split(". ", 1)[1]}'
-    description = f'《高性价比人生指南》第 {number} 章全文。作者 eternity4719 及项目贡献者，CC BY 4.0；固定版本 {COMMIT[:7]}，保留原文来源与风险提示。'
+    description = f'《高性价比人生指南》第 {number} 章全文。作者 {AUTHOR}，CC BY 4.0；固定版本 {COMMIT[:7]}，保留原文来源与风险提示。'
     front = (
         '---\n'
         f'id: chapter-{number:02}\n'
@@ -170,7 +171,7 @@ def render_chapter(name, source, chapters, meta):
         f'slug: /{number:02}\n'
         f'description: {json.dumps(description, ensure_ascii=False)}\n'
         'mdx:\n  format: md\n'
-        f'last_update:\n  date: {meta["imported_on"]}\n  author: eternity4719 及项目贡献者（本站收录）\n'
+        f'last_update:\n  date: {meta["imported_on"]}\n  author: {AUTHOR}（本站收录）\n'
         '---\n\n'
     )
     report = {'source': name, 'destination': f'life/chapters/{Path(name).name}',
@@ -196,7 +197,7 @@ def render_pages(root, meta, report, chapters):
         label = re.sub(r'([\\`*_{}\[\]()<>|])', r'\\\1', title)
         rows.append(f"| [{number:02} · {label}](./chapters/{Path(item['source']).name}) | {item['chapter_entries']} |")
     context = {
-        'commit': meta['commit'], 'short_commit': meta['commit'][:7],
+        'commit': meta['commit'], 'short_commit': meta['commit'][:7], 'author': AUTHOR,
         'imported_on': meta['imported_on'],
         'committed_at': datetime.fromisoformat(meta['upstream_committed_at'].replace('Z', '+00:00')).astimezone(ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M:%S'),
         'chapters': report['total_chapters'], 'entries': report['total_entries'],
