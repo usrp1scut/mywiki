@@ -1,16 +1,16 @@
 {
-  "commit": "008e5d20ca17d39f9ee666adc95e1d030159d0d3",
-  "imported_on": "2026-12-25",
+  "commit": "f47ddcde08955b6d89d22a3723bab213d01a6082",
+  "imported_on": "2026-12-27",
   "chapters": [
     {
       "source": "book/01-不要早死.md",
       "destination": "life/chapters/01-不要早死.md",
       "source_sha256": "163f6ddf09709eedccd24addc1483f0cbc509b5a1d35cc115e3ea0a9ac3af837",
-      "transformed_body_sha256": "703e5dfc42bc3d8ffc4a8fd50302fa0b2cf287e48ae5a7cf73f1f196b322d55f",
+      "transformed_body_sha256": "91e65c402a323df0d1031cee2fb79a2486165afb4be6508a937a54ceb32177e6",
       "chapter_entries": 50,
       "linked_references": 87,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/家庭应急装备清单.md"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/家庭应急装备清单.md"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
@@ -19,11 +19,11 @@
       "source": "book/02-不要慢慢死.md",
       "destination": "life/chapters/02-不要慢慢死.md",
       "source_sha256": "58827c6d7962fba3cf057d9a84f4a850c2fa22c5ac7701d4058d4bd6f7c58dd1",
-      "transformed_body_sha256": "eacd8f84704cab9cd78e271a1de7c6c357a3b20d593077f498dbbb0aab91b3e3",
+      "transformed_body_sha256": "637d9afa16f4e9df1723c9d60f58eb6afe4665dd53fa85a24b08acff751fe317",
       "chapter_entries": 47,
       "linked_references": 47,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/生物钟和夜班.md"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/生物钟和夜班.md"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
@@ -64,12 +64,12 @@
     {
       "source": "book/06-反面清单.md",
       "destination": "life/chapters/06-反面清单.md",
-      "source_sha256": "8dbd5db1c88ceef805dc9269e9812cf865ab696a218066c1b3b8fc8fca1e628a",
-      "transformed_body_sha256": "d9c74ed7213f7b7346ed7382b39a99d992931f0a6ef1561c40959f3cfe5333e2",
-      "chapter_entries": 37,
-      "linked_references": 91,
+      "source_sha256": "4a25997afc8cf4909f152257b4e5292b7858ce22c4a7fa3a763f4d4980b76b24",
+      "transformed_body_sha256": "92675feac3cbd8b54a0c2c0eec0564c0d40016e9574b79b70285284271735175",
+      "chapter_entries": 38,
+      "linked_references": 95,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/家庭应急装备清单.md"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/家庭应急装备清单.md"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
@@ -89,11 +89,11 @@
       "source": "book/08-别把自己搭进去.md",
       "destination": "life/chapters/08-别把自己搭进去.md",
       "source_sha256": "8291173460cd7d3e611e6273ae59bcef546be8ff067130abf34684acc3a27273",
-      "transformed_body_sha256": "95f925f40b1f1e929d9b498524c9614c3f7219089f048e49666f163240e900f0",
+      "transformed_body_sha256": "706662debb1511c02bc5e0ea4480ea90034f83ec82234b384f795e936862b033",
       "chapter_entries": 46,
       "linked_references": 86,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/遇到陌生人出事该不该停.md"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/遇到陌生人出事该不该停.md"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
@@ -113,12 +113,12 @@
       "source": "book/10-恋爱和结婚划不划算.md",
       "destination": "life/chapters/10-恋爱和结婚划不划算.md",
       "source_sha256": "25d9c8835145e9a54f53215ac5729a15b9747ecab56c38e513a3f21d1ae5716d",
-      "transformed_body_sha256": "a8a616605f5693a08d7a6741d2fce033b9c2a564d0a9045fff4f92b8a6a4e1fa",
+      "transformed_body_sha256": "b8e3d296c0f6e1695f0a772d4aae6450935f0a39a3ab0f303436695885ed48bd",
       "chapter_entries": 23,
       "linked_references": 23,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/结婚划不划算.md",
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/结婚划不划算.md"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/结婚划不划算.md",
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/结婚划不划算.md"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
@@ -149,11 +149,11 @@
       "source": "book/13-紧急情况.md",
       "destination": "life/chapters/13-紧急情况.md",
       "source_sha256": "f3d2b720701cfa5cf519a81a8369bbec3fc5f29bbaffcda31d8d1cb4cbc9b151",
-      "transformed_body_sha256": "347d88c880523cdc18f45c4d9a14232b99ae3bea36219046ce9fe08e485edc79",
+      "transformed_body_sha256": "253d7e50919191b3f6b148e691cac2b991d8efcf21089734ca82bf4c99dab0a0",
       "chapter_entries": 49,
       "linked_references": 77,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/遇到陌生人出事该不该停.md"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/遇到陌生人出事该不该停.md"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
@@ -294,12 +294,12 @@
       "source": "book/26-做一个网站或平台.md",
       "destination": "life/chapters/26-做一个网站或平台.md",
       "source_sha256": "f12bcad2170a95d1c545646658e94d442eb22e2a83006d149b8b62132b42d5f5",
-      "transformed_body_sha256": "957de5ad8b27c75b4ed42498cafef4c378b79bd4ff4097e9fc1b79cef220bec7",
+      "transformed_body_sha256": "2fd15330c1e59dec59054199f17504b0dc26146ef2af9dbc3c6967fbc9da2d59",
       "chapter_entries": 13,
       "linked_references": 6,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/做平台要办哪些证.md",
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/LICENSE-CODE"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/做平台要办哪些证.md",
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/LICENSE-CODE"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
@@ -396,18 +396,18 @@
       "source": "book/35-大灾难.md",
       "destination": "life/chapters/35-大灾难.md",
       "source_sha256": "72d52b8d5011d7a1dd99fe1c4f14772c951235dc9ae74b40ae703fdfd9d487a0",
-      "transformed_body_sha256": "ca4a342d658b5b83d5b6ed6fc866ea4904f2052c1901d6abd914edda9a3fdd0d",
+      "transformed_body_sha256": "b4b63ac0a683bf367599d6a3405c69da35d43dc894a7e821ea243dd7d965e8de",
       "chapter_entries": 9,
       "linked_references": 24,
       "externalized_links": [
-        "https://github.com/eternity4719/HowToLiveBetter/blob/008e5d20ca17d39f9ee666adc95e1d030159d0d3/docs/家庭应急装备清单.md"
+        "https://github.com/eternity4719/HowToLiveBetter/blob/f47ddcde08955b6d89d22a3723bab213d01a6082/docs/家庭应急装备清单.md"
       ],
       "unresolved_references": [],
       "removed_ad_blocks": 0
     }
   ],
   "total_chapters": 35,
-  "total_entries": 785,
-  "total_linked_references": 1125,
+  "total_entries": 786,
+  "total_linked_references": 1129,
   "ads_policy": "Only book/*.md imported; advertising sections are rejected. README promotions, ads/, code, skills and downloads excluded."
 }

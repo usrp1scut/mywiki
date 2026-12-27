@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/eternity4719/HowToLiveBetter",
-  "commit": "008e5d20ca17d39f9ee666adc95e1d030159d0d3",
-  "upstream_committed_at": "2026-12-23T12:17:55Z",
-  "imported_on": "2026-12-25",
+  "commit": "f47ddcde08955b6d89d22a3723bab213d01a6082",
+  "upstream_committed_at": "2026-12-26T06:32:47Z",
+  "imported_on": "2026-12-27",
   "timezone": "Asia/Shanghai",
   "author": "刘宇航（eternity4719）及项目贡献者",
   "content_license": "CC-BY-4.0",
@@ -22,9 +22,9 @@
     },
     {
       "path": "README.md",
-      "git_blob_sha": "a0efb981291cd10d088dfbeb280b64c7f022c2ed",
-      "bytes": 53831,
-      "sha256": "ba956cd34b3c681ab0148b7565941eaf8d8330e0c2ab34283b3065c0566e3095"
+      "git_blob_sha": "1cefe40f7353c5a5171f68e2a5c874065cb31017",
+      "bytes": 53864,
+      "sha256": "16e99aab2b0aece2a8915b7bd75b5d32252d46da80a7dfc4efd32dcee536cf62"
     },
     {
       "path": "book/01-不要早死.md",
@@ -58,9 +58,9 @@
     },
     {
       "path": "book/06-反面清单.md",
-      "git_blob_sha": "a6395d09b9d40fc5477db62edfd686a41ccc4157",
-      "bytes": 140063,
-      "sha256": "8dbd5db1c88ceef805dc9269e9812cf865ab696a218066c1b3b8fc8fca1e628a"
+      "git_blob_sha": "993721ad956505eead8cbc3eb2241b8b984ee27b",
+      "bytes": 144938,
+      "sha256": "4a25997afc8cf4909f152257b4e5292b7858ce22c4a7fa3a763f4d4980b76b24"
     },
     {
       "path": "book/07-没钱的时候怎么活.md",
