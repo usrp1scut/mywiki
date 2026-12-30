@@ -4,8 +4,6 @@ sidebar_position: 12
 description: Prometheus、OpenTelemetry、Loki、Tempo、Grafana 与 Nightingale 的 EKS 生产实践。
 ---
 
-import StudyEntry from '@site/src/components/Study/StudyEntry';
-
 # 在 EKS 上搭建一套 Metrics、Logs、Traces 一体化可观测平台
 
 > 一篇关于 Prometheus、OpenTelemetry、Loki、Tempo、Grafana 和 Nightingale 的生产实践笔记  
@@ -704,8 +702,6 @@ span_id
 3. 打开同一时间窗口的错误 Trace；
 4. 从 Trace 跳到同一 `trace_id` 的日志；
 5. 对照 Prometheus 中 Pod CPU、内存、重启和节点事件。
-
-<StudyEntry activity="on-call" />
 
 ## 十二、上线验证
 
