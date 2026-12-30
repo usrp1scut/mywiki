@@ -72,6 +72,15 @@ jobs:
     - name: Publish site
       if: steps.publish.outputs.current == 'true'
       run: ossutil64 cp -r -u build/ oss://xiebo-pro/
+    - name: Retire the six study files after restoring the wiki
+      if: steps.publish.outputs.current == 'true' && github.event_name == 'push' && github.event.before == 'f32a8cfca34ef043d4180f8255358131f7db3197'
+      run: |
+        set -eu
+        test ! -e build/study
+        test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        for file in study/index.html study/clock/index.html study/on-call/index.html study/cable/index.html study/clock.glb study/room.jpg; do
+          ossutil64 rm "oss://xiebo-pro/$file" -f
+        done
     - name: Remove temporary OSS credentials
       if: always()
       run: rm -f ~/.ossutilconfig
