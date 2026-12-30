@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useGlobalData from '@docusaurus/useGlobalData';
+import StudyEntry from '@site/src/components/Study/StudyEntry';
 import styles from './about.module.css';
 
 const CERTIFICATIONS = [
@@ -77,6 +78,8 @@ export default function AboutPage() {
             <span>CKS / CKA / RHCE</span>
           </div>
         </header>
+
+        <StudyEntry />
 
         <section className={styles.section} aria-labelledby="about-certs">
           <h2 id="about-certs">专业认证</h2>
