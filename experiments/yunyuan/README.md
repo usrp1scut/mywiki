@@ -3,10 +3,22 @@
 主站的原生搜索、阅读和技能树留在根路径。入口 `#daily-poetry` 使用飞桥静态图，打开 `/garden/` 才进入独立的三维游园页面。站点根目录执行 `yarn build`、`yarn check:garden` 后，可用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 本地预览。在本目录安装测试依赖后执行 `node --test tests/*.test.mjs`、`node tests/poetry.mjs`、`node tests/poetry-garden.mjs`、`node tests/poetry-trails.mjs` 和 `node tests/verse-scenes.mjs`。运行 `yarn start` 时会先构建园景，修改园内代码后重新启动。完整的旧文档书签映射由正式构建生成。
 
 - 总览中可直接点桃树、荷花、枫亭、雪梅月洞门、拱桥、松泉、楼阁、帆船、关城和草庐进入十景。也可以在底栏或「选景」中选择。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
-- 选景后可点「读全诗」「换一首」「接下句」。诗集支持按诗名、作者、正文、园景和体裁查找。入口例子有 [春桃](http://127.0.0.1:4179/garden/#spring) 与 [夏荷](http://127.0.0.1:4179/garden/#summer)。页面内手动调整天气后会保持选择，重新进入时恢复随诗变化。
+- 选景后可点「读全诗」「换一首」「接下句」。诗集支持按诗名、作者、正文、园景和体裁查找。入口例子有 [春桃](http://127.0.0.1:4179/garden/#spring) 与 [夏荷](http://127.0.0.1:4179/garden/#summer)。页面内手动调整天气后会保持选择，重新进入普通链接时恢复自动模式。
 - `garden-build.mjs` 生成游园页面，用 `src/poetry-tour.js` 驱动交互。模型、灯光和镜头复用原实验的三维渲染器。季节模型由 `model/seasons.py` 生成，使用与下文相同的 Blender 环境。网页使用仓库内的 GLB、缩略图与静态预览。
 - 原站 `src/data/精选诗词表.js` 保留 29 首。另有 2,962 篇选自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。初选十四组各一百篇，关山补选十二篇，续选 1,550 篇。选篇保留来源文件和从零起算的序号。加上八篇陶诗与杨万里[《小池》](https://zh.wikisource.org/zh-hans/小池)，共 3,000 首。全库尚未逐首校勘。
 - `src/poetry.mjs` 中的 `arrange` 依诗题、题句、正文意象和原始分组，把撤下的六个场景中的诗篇分入原有八景。原分组和顺序保留以兼容旧书签。构建时按 `subjects` 为特定景物选诗。
+
+## 岁时、每日题诗与本地分享
+
+`assets/almanac.json` 覆盖 1901 至 2100 年。每年按日记录二十四节气和除夕、春节、元宵、端午、七夕、中秋、重阳。以中国历法的公历日期为准，在设备当地零点切换，不计算交节的时分。日常构建无需生成日历。如要重建，在本目录运行 `uv run --with lunar-python==1.4.8 python model/almanac.py`。交节日与节日用香港天文台的[2026 年历](https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2026.pdf)和[2027 年历](https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf)抽查。
+
+`src/daily.mjs` 从 300 首精选中按季挑选常规题句，补入交节日与节日的指定作品，生成 `/garden/daily.json`。首页每日用本地日期选取一联，节日优先于节气。索引不可用时保留王维《终南别业》。点诗句进入同一作品，点桥图进入总览。中秋的 `?verse=moon#cloud/139` 取《水调歌头》的结尾两句，原作品编号与正文不变。
+
+`src/almanac.mjs` 决定当前天气与光线，`src/season-motion.js` 调整原有模型的顶点色、灯光、水面和点景动画。点「选景」标题旁的节气和时辰可临时预览，点「自动」清除手选。天气无需定位和网络请求。
+
+`src/postcard.js` 使用现有 WebGL 渲染器按版式重绘，再在浏览器叠加文字与可选二维码。二维码由本地 `qrcode` 包生成。普通书签继续用 `#景名/编号`，分享链接在井号前增加天气、节气序号、时辰序号与镜头参数。题记不写入 URL 或本地存储。二维码指向当前站点，本机预览的回环地址仅本机可用。
+
+在本目录运行 `node --test tests/seasons.test.mjs` 检查历日、选诗和参数边界。启动 4179 本地预览后运行 `node tests/poetry-seasons.mjs`，检查首页直达、岁时预览、环境声、三种图片尺寸、分享链接回访与静态回退，输出位于 `dist/review/seasons`。
 
 ## 园中藏诗、飞花令和知己诗集
 
@@ -44,7 +56,7 @@
 
 ## 观景与环境声
 
-镜头栏的四角图标切换沉浸观景。鼠标移动或触屏可唤回控件，Esc 退出。选择扬声器后才请求当前环境声，音源由 Sound 生成并制作成循环片段，叶风、溪水、细雨和傍晚四段放在 `assets/ambience/`。读取失败时可点按重试，页面切到后台时暂停。
+镜头栏的四角图标切换沉浸观景。鼠标移动或触屏可唤回控件，Esc 退出。选择扬声器后才请求当前环境声，音源由 Sound 生成并制作成循环片段，叶风、溪水、细雨、傍晚、晨鸟和夏蝉六段放在 `assets/ambience/`。读取失败时可点按重试，页面切到后台时暂停。
 
 东篱八首陶诗的焦点、光线和动作编排在 `src/verse-scene.js` 和 `src/dongli-motion.js`。在本地预览[篱边](http://127.0.0.1:4179/garden/#dongli/0)、[归鸟](http://127.0.0.1:4179/garden/#dongli/7)和[月下豆田](http://127.0.0.1:4179/garden/#dongli/2)。拖动、缩放或开始环游即可接管镜头。
 

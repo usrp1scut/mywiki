@@ -112,7 +112,7 @@ export async function unpackModel(bytes,loader,key,signal,print,landmarks){
     smoke.scale.set(1.33,1.52,1.33)
     root.add(smoke)
     parts.life=fieldLife(root,parts)
-    parts.scatter=t=>rise(smoke,t*(parts.detail==='chimney'?.64:.4),false)
+    parts.scatter=t=>rise(smoke,t*(parts.detail==='chimney'||parts.dusk?.64:.4),false)
   }
   if(key==='spring'||key==='autumn'||key==='winter'){
     const plum=key==='winter',blossom=key==='spring'
@@ -123,9 +123,9 @@ export async function unpackModel(bytes,loader,key,signal,print,landmarks){
     const transform=new T.Object3D()
     parts.scatter=time=>{
       const full=parts.detail==='blossom'||parts.detail==='maple'||parts.detail==='plum'
-      drift.visible=!plum||full
+      drift.visible=!plum||full||parts.seasonEffect==='plum'
       if(!drift.visible)return
-      drift.count=full||!parts.detail?drift.instanceMatrix.count:Math.ceil(drift.instanceMatrix.count*.42)
+      drift.count=full||parts.seasonEffect==='petal'||parts.seasonEffect==='maple'||!parts.detail?drift.instanceMatrix.count:Math.ceil(drift.instanceMatrix.count*.42)
       for(let i=0;i<drift.count;i++){
         const age=(time*(.121+.009*(i%6))+i*.618)%1
         const x=plum?-3.89:i%4===0?4.6:-4.35,phase=i*2.43+time*1.18

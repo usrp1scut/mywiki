@@ -1,4 +1,6 @@
 const paths={
+  share:'M12 15V3m-5 5 5-5 5 5M5 11H4v10h16V11h-1',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2',
   bookmark:'M6 3h12v18l-6-4-6 4V3Z',
   sound:'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
   silent:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5',

@@ -55,7 +55,7 @@ module.exports = function gardenHome({siteDir, siteConfig, generatedFilesDir, ou
             name: 'poetry-garden',
             middleware(req, res, next) {
               if (req.path === '/garden') return res.redirect('/garden/');
-              if (!/^\/garden\/(?:index\.html|bookmarks\.json|poetry-license\.txt|garden-assets\/[a-z]+-[a-f0-9]{16}\.(?:glb|js|css|jpg|json))?$/.test(req.path)) return next();
+              if (!/^\/garden\/(?:index\.html|daily\.json|bookmarks\.json|poetry-license\.txt|garden-assets\/[a-z]+-[a-f0-9]{16}\.(?:glb|js|css|jpg|json|woff2|mp3))?$/.test(req.path)) return next();
               return res.sendFile(req.path === '/garden/' ? 'garden/index.html' : req.path.slice(1), {root: outDir});
             },
           });

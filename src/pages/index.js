@@ -1,4 +1,5 @@
-import React, {useEffect, useMemo} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
+import {dailyPoem} from '../../experiments/yunyuan/src/daily.mjs';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -28,11 +29,32 @@ const noteLinks = [
 ];
 
 function GardenEntry() {
+  const [verse, setVerse] = useState({first: '行到水穷处', second: '坐看云起时', href: '/garden/#systems/233'});
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer, book;
+    function refresh() {
+      if (!book || controller.signal.aborted) return;
+      clearTimeout(timer);
+      const now = new Date();
+      setVerse(dailyPoem(book, now));
+      timer = setTimeout(refresh, new Date(now).setHours(24, 0, 0, 20) - now);
+    }
+    fetch('/garden/daily.json', {signal: controller.signal}).then(r => r.ok && r.json())
+      .then(data => { book = data; refresh(); })
+      .catch(() => {}); // The fallback couplet links to Wang Wei even offline.
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
   return (
-    <a id="daily-poetry" href="/garden/" className={styles.gardenEntry} aria-label="咫尺云园，入园赏诗">
+    <div id="daily-poetry" className={styles.gardenEntry}>
       <div className={styles.inscription}>
         <h2>咫尺云园</h2>
-        <p>行到水穷处<br />坐看云起时</p>
+        <p><a href={verse.href} title="读今日题诗" aria-label={`每日一诗，${verse.first}，${verse.second}`}>{verse.first}<br />{verse.second}</a></p>
         <span aria-hidden="true">诗境</span>
       </div>
       <svg className={styles.sky} viewBox="0 0 180 72" fill="none" aria-hidden="true">
@@ -42,13 +64,13 @@ function GardenEntry() {
         </g>
       </svg>
       <div className={styles.gardenPainting} aria-hidden="true" />
-      <strong className={styles.gardenCaption}>
+      <a href="/garden/" className={styles.gardenPortal} aria-label="咫尺云园，入园赏诗"><strong className={styles.gardenCaption}>
         入园赏诗
         <svg width="32" height="16" viewBox="0 0 32 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
           <path d="M2 8h27m-6-5 6 5-6 5" />
         </svg>
-      </strong>
-    </a>
+      </strong></a>
+    </div>
   );
 }
 

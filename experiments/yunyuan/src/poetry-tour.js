@@ -1,3 +1,6 @@
+import {calendar,terms,hours,atmosphere} from './almanac.mjs'
+import {seasonalPicker,readShare,shareURL} from './seasons.js'
+import {postcard} from './postcard.js'
 import {cabinet as createCabinet} from './cabinet.mjs'
 import {games} from './games.js'
 import {studio} from './studio.js'
@@ -63,7 +66,11 @@ const preview=(key,volume=key==='guanshan'?volumes[0]:undefined)=>
   picker.preview(key,key==='overview'?panoramas:collections[key],volume)
 const featured=i=>place==='guanshan'?collections[place][i*2+index%2]:book.picks[place]?.[i]||collections[place]?.[i]
 const at=(key,i)=>collections[key]?.find?.(p=>p.index===i)||book.picks[key]?.find?.(p=>p?.index===i)
-const current=()=>at(place,index)||overview
+function inscription(p){
+  return place==='cloud'&&p.index===139&&new URLSearchParams(location.search).get('verse')==='moon'
+    ?{...p,first:'但愿人长久',second:'千里共婵娟'}:p
+}
+const current=()=>inscription(at(place,index)||overview)
 function element(tag,text){
   const node=document.createElement(tag)
   node.textContent=text
@@ -89,10 +96,10 @@ function verseTitle(p){
   return p.kind==='宋词'?p.title.split('·')[0]+' · '+p.content.split(/[。？！、，]/)[0]:p.title.replace(/首 (?:其)?([一二三四五六七八九十]+)$/,'首·其$1')
 }
 const sound=soundscape(sounds,$('#sound'),icon)
-let cue
+let cue,air,clock=calendar(),chosenTime,shared,disposeShare
 function paint(){
-  drawSky($('#sky'),mood,place,cue)
-  sound(place,mood,cue)
+  drawSky($('#sky'),mood,place,air)
+  sound(place,mood,{...cue,accent:air?.accent})
 }
 let quiet=false,idleTimer
 function wake(){
@@ -121,15 +128,42 @@ $('#quiet').onclick=()=>immerse(!quiet)
 for(const event of ['pointermove','pointerdown','keydown','focusin'])document.addEventListener(event,wake,{passive:true})
 
 function weather(value){
-  mood=value
-  document.body.dataset.mood=value
-  for(const el of all('[data-weather]'))el.setAttribute('aria-pressed',el.dataset.weather===value)
+  clock={...calendar(),...chosenTime}
+  air={...atmosphere(clock,place,current(),cue,value,chosenTime?.preview),place}
+  mood=air.mood
+  const label=terms[clock.term]+' · '+hours[clock.hour]
+  $('#moments').textContent=label
+  $('#moments').title='选节气与时辰'
+  $('[data-weather=auto]').title='自动 · '+label
+  Object.assign(document.body.dataset,{mood,term:terms[clock.term],hour:hours[clock.hour]})
+  weatherButtons()
   paint()
-  scene?.theme(value)
-  if(seek?.mood!==value)seek=null
+  scene?.theme(mood)
+  if(seek?.mood!==mood)seek=null
   glints()
 }
-for(const el of all('[data-weather]'))el.onclick=()=>{manualWeather=true;weather(el.dataset.weather)}
+function weatherButtons(){
+  const active=manualWeather?mood:'auto'
+  for(const el of all('[data-weather]'))el.setAttribute('aria-pressed',el.dataset.weather===active)
+}
+function resetTime(){
+  chosenTime=shared=null
+  manualWeather=false
+  const url=new URL(location.href)
+  for(const name of ['sky','t','h','view','preview'])url.searchParams.delete(name)
+  history.replaceState(history.state,'',url)
+}
+for(const el of all('[data-weather]'))el.onclick=()=>{
+  if(el.dataset.weather==='auto'){resetTime();weather(null)}
+  else {manualWeather=true;weather(el.dataset.weather)}
+}
+function tick(){
+  if(document.hidden||!place||play||disposeShare||chosenTime)return
+  const now=calendar()
+  if(now.stamp!==clock.stamp||now.hour!==clock.hour)weather(manualWeather?mood:null)
+}
+document.addEventListener('visibilitychange',tick)
+setInterval(tick,30000)
 let timer
 window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paint,100)})
 function rotate(on){
@@ -200,11 +234,11 @@ async function launch(){
   try{
     const view=await startScene($('#stage'),key=>models[key].model,{
       places,landmarks:park,title:heading,place:()=>place,open:choose,tooltip:highlight,
-      mood:()=>mood,quiet:()=>quiet,fail:()=>poster()
+      mood:()=>mood,air:()=>air,quiet:()=>quiet,fail:()=>poster()
     },local.signal)
     if(local.signal.aborted){view.dispose();return}
     scene=view
-    scene.rotate(rotating);scene.pause(dialog.open);scene.recite(cue)
+    scene.rotate(rotating);scene.pause(dialog.open);recite()
     document.body.classList.remove('flat')
     glints()
     $('#loading').hidden=true;$('#poster').hidden=true;$('#pins').hidden=false
@@ -217,12 +251,20 @@ window.addEventListener('pagehide',e=>{
   if(!e.persisted){controller?.abort();scene?.dispose()}
 })
 
+function recite(){
+  if(!scene)return
+  scene.recite(cue)
+  if(shared?.view){
+    scene.recall(shared.view)
+    shared.view=null
+  }
+}
 async function render(key,i){
   clearTimeout(discoveryTimer)
   seek=null
   const origin=place,full=key==='overview'
   place=key
-  const p=full||i===undefined?preview(key):at(key,i)||at(key,0)
+  const p=inscription(full||i===undefined?preview(key):at(key,i)||at(key,0))
   index=p.index
   cue=verseScene(key,p)
   if(foundFocus){
@@ -251,11 +293,10 @@ async function render(key,i){
   $('.hint span').textContent=full?'点景入园 · 拖动环视':'点景物 · 读诗词'
   trip=tripAt(place,index)
   tripControls()
-  if(!manualWeather||!origin)weather(cue?.mood??p.mood)
-  else paint()
+  weather(manualWeather?mood:null)
   wake()
   glints()
-  if(key===origin){scene?.recite(cue);return}
+  if(key===origin){recite();return}
   const stamp=++sequence
   highlight(null)
   for(const b of all('[data-destination]'))b.setAttribute('aria-current',b.dataset.destination===key)
@@ -271,7 +312,7 @@ async function render(key,i){
   try{
     await scene.switchTo(key,depart)
     if(stamp===sequence){
-      scene.recite(cue)
+      recite()
       document.body.classList.remove('crossing','departing')
       $('#loading').hidden=true
     }
@@ -280,18 +321,26 @@ async function render(key,i){
 }
 async function restore(historyVisit=false){
   endStage(false)
-  const hash=location.hash
+  const {hash,href}=location
+  if(shared){chosenTime=null;manualWeather=false}
+  shared=readShare(location.search)
+  if(shared){
+    const {term,hour,preview}=shared
+    chosenTime={term,hour,preview}
+    mood=shared.mood
+    manualWeather=true
+  }
   const [,id,n]=/^#([a-z]+)(?:\/(\d+))?$/.exec(hash)||[]
   const key=Object.hasOwn(names,id)?id:'overview'
   const requested=n!==undefined?+n:historyVisit?history.state?.poem:undefined
   if((id&&key==='overview')||(requested!==undefined&&!at(key,requested)))await expand()
-  if(location.hash!==hash)return
+  if(location.href!==href)return
   if(dialog.open)dialog.close()
   const moved=redirects.get(id+'/'+(+n||0))
   if(moved)fly(moved.place,moved.index,true)
   else render(key,requested)
 }
-window.addEventListener('hashchange',()=>restore(true))
+window.addEventListener('popstate',()=>restore(true))
 $('#home').onclick=$('#backGarden').onclick=()=>fly('overview')
 for(const [key,[label,title]] of Object.entries(names)){
   const b=button(label,()=>choose(key))
@@ -331,7 +380,14 @@ document.addEventListener('keydown',e=>{
     fly(keys[(i+(right?1:i<0?0:-1)+keys.length)%keys.length])
   }
 })
+function closeShare(){
+  disposeShare?.()
+  disposeShare=null
+}
 function show(part,title){
+  closeShare()
+  $('#moments').hidden=part!==destinations
+  $('#share').hidden=true
   clearTimeout(discoveryTimer)
   endStage()
   previous(null)
@@ -350,7 +406,7 @@ function show(part,title){
   scene?.pause(true)
   $('#dismiss').focus({preventScroll:true})
 }
-dialog.onclose=()=>{if(!dialog.open){scene?.pause(false);wake()}}
+dialog.onclose=()=>{if(!dialog.open){closeShare();scene?.pause(false);tick();wake()}}
 dialog.onclick=e=>{
   if(e.target!==dialog)return
   const b=dialog.getBoundingClientRect()
@@ -553,6 +609,17 @@ function read(line,back=null){
   previous(back)
   log.read(p)
   saveState()
+  $('#share').hidden=false
+  $('#share').onclick=()=>{
+    page('分享诗笺',()=>read(line,back))
+    const today=calendar()
+    disposeShare=postcard(tools,{
+      poem:p,air,clock:{...today,term:clock.term,hour:clock.hour,simulated:clock.term!==today.term},
+      seal:$('#title b').textContent,still:models[place].still,
+      getScene:()=>document.body.classList.contains('crossing')?null:scene,
+      link:view=>shareURL(location.href,address(p),air,view,chosenTime?.preview)
+    })
+  }
   leaf.replaceChildren(element('h3',verseTitle(p)),element('small',p.author))
   const poem=element('div','')
   poem.className='lines'
@@ -798,6 +865,11 @@ function visit(row,found,back){
 }
 function glints(){
   const now=new Date()
+  if(chosenTime){
+    now.setHours(clock.hour*2)
+    // Use a representative day of the selected term for autumn discoveries.
+    now.setMonth(Math.floor(clock.term/2),15)
+  }
   const active=hiddenPoems.filter(r=>!trip&&!play&&r.place===place&&encounter(r,mood,now)
     &&!cabinet.data.finds.some(f=>f.id===r.id)
     &&(!current().volume||r.index%2===index%2)
@@ -840,6 +912,7 @@ async function discover(row){
   foundFocus=row
   fly(place,row.index,true)
   manualWeather=original
+  weatherButtons()
   $('.hint span').textContent='偶得一诗 · 已收入拾遗'
   const reveal=()=>{
     if(dialog.open||sequence!==stamp||index!==row.index)return
@@ -850,6 +923,12 @@ async function discover(row){
   else discoveryTimer=setTimeout(reveal,1050)
 }
 const tools={panel:parlor,page,make,button,ready,ref,heading,title:verseTitle,openPoem}
+$('#moments').onclick=()=>seasonalPicker(tools,clock,selection=>{
+  resetTime()
+  if(selection)chosenTime={...selection,preview:true}
+  weather(null)
+  dialog.close()
+},atlas)
 const {shelf,edit}=studio({...tools,cabinet,models,visit,library:()=>{
   show(library,'诗集')
   selectList('saved')

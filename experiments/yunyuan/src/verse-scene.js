@@ -72,7 +72,7 @@ export function soundscape(files,control,icon){
   })
   return (key,mood,cue)=>{
     const next=mood==='rain'?'rain':mood==='night'?'dusk':mood==='snow'?'leaves':
-      cue?.sound||(['weekly','systems','summer','network','overview'].includes(key)?'brook':'leaves')
+      cue?.accent||cue?.sound||(['weekly','systems','summer','network','overview'].includes(key)?'brook':'leaves')
     if(next!==desired){desired=next;if(enabled)play()}
   }
 }

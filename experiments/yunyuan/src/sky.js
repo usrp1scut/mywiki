@@ -15,6 +15,11 @@ const seasonalSkies={
 }
 // A fixed paper sky per poem. Sun height is a ratio of the viewport.
 const times={
+  midnight:['#0d1931','#224659','#0d293a','#84aebd','#ffefbf',.134],
+  deep:['#10192e','#263a52','#122237','#8db1bd','#f0e8bb',.206],
+  predawn:['#273653','#836e79','#31495c','#bdd0d2','#ffeaca',.241],
+  twilight:['#243754','#607080','#20384a','#c2d4cc','#ffdc9c',.245],
+  afternoon:['#d4e0ce','#fff2d4','#ebdfbd','#536b58','#efad4c',.166],
   storm:['#909da1','#ffdda8','#dfc197','#684a38','#c9532a',.222],
   snowDusk:['#95b1bf','#e1e7e7','#dce5eb','#345465','#fff3d9',.241],
   snowDawn:['#c7d2dc','#ffe7cc','#e1e9e8','#657387','#f69862',.24],
@@ -26,12 +31,14 @@ const times={
   morning:['#c2d1bd','#ffedbf','#dfdfae','#496954','#ed9246',.22],
   sunset:['#b39793','#ffc88b','#f4d3a6','#614d54','#d84a28',.28]
 }
-export function drawSky(canvas,mode,place,cue){
-  const dpr=scale(innerWidth,innerHeight), w=canvas.width=innerWidth*dpr,h=canvas.height=innerHeight*dpr
+export function drawSky(canvas,mode,place,cue,size){
+  const dpr=size?1:scale(innerWidth,innerHeight)
+  const w=canvas.width=size?.[0]||Math.round(innerWidth*dpr),h=canvas.height=size?.[1]||Math.round(innerHeight*dpr)
   const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  ctx.save()
   const hour=cue?.light
   const snowLight=hour==='snowDusk'||hour==='snowDawn'
-  const paper=mode==='snow'&&snowLight?times[hour]:mode==='sun'&&(!snowLight&&times[hour]||seasonalSkies[place])
+  const paper=mode==='night'?times[hour]:mode==='snow'&&snowLight?times[hour]:mode==='sun'&&(!snowLight&&times[hour]||seasonalSkies[place])
   const [top,mid,bottom,ink,sun,altitude]=paper||skies[mode]
   let state=817
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
@@ -63,7 +70,7 @@ export function drawSky(canvas,mode,place,cue){
       for(let k=0;k<7;k++) v+=Math.sin(x*(13*2.32**k)+phases[k])*.059/(2.1**k)
       return h*(base+v+Math.sin(t*Math.PI)*.065+.04*Math.sin(t*7+j)-Math.pow(Math.abs(t-.5)*2,4)*.05)
     }
-    ctx.fillStyle=fade(base-.065,.27);ctx.globalAlpha=(j===0?.105:.144)*(mode==='night'?.65:1)
+    ctx.fillStyle=fade(base-.065,.27);ctx.globalAlpha=(j===0?.105:.144)*(mode==='night'?.65:1)*(cue?.mist?.62:cue?.season==='winter'?.86:1)
     ctx.beginPath();ctx.moveTo(0,h)
     for(let x=0;x<w+3;x+=2)ctx.lineTo(x,profile(x/w))
     ctx.lineTo(w,h);ctx.fill()
@@ -75,6 +82,11 @@ export function drawSky(canvas,mode,place,cue){
       ctx.globalAlpha=.07
       ctx.beginPath();ctx.moveTo(x-size*.25,y+2);ctx.lineTo(x,y-size);ctx.lineTo(x+size*.32,y+3);ctx.fill()
     }
+  }
+  if(cue?.mist){
+    const mist=ctx.createLinearGradient(0,h*.26,0,h*.65)
+    mist.addColorStop(0,mid+'00');mist.addColorStop(.58,mid);mist.addColorStop(1,mid+'00')
+    ctx.fillStyle=mist;ctx.globalAlpha=.52;ctx.fillRect(0,0,w,h)
   }
   // Distant birds lead the eye towards the sun.
   ctx.lineCap='round';ctx.strokeStyle=mode==='night'?mid:'#334f4c'
@@ -91,4 +103,6 @@ export function drawSky(canvas,mode,place,cue){
     for(let k=0;k<3;k++)grain.data[i+k]+=d
   }
   ctx.putImageData(grain,0,0)
+  // A print can draw an opaque 3D model onto this same canvas next.
+  ctx.restore()
 }

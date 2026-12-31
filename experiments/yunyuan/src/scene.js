@@ -1,3 +1,4 @@
+import {seasonScene} from './season-motion.js'
 import {setPoemEffect} from './poem-motion.js'
 import {breeze} from './breeze.js'
 import {budget,scale,light} from './budget.js'
@@ -26,7 +27,7 @@ function glowTexture(){
 function river(){
   const shader={
     name:'Bridge water',
-    uniforms:{...Reflector.ReflectorShader.uniforms,t:{value:0},shade:{value:1},splash:{value:V(0,0,-10)},rain:{value:0},wake:{value:new T.Vector3()}},
+    uniforms:{...Reflector.ReflectorShader.uniforms,ice:{value:0},silver:{value:0},t:{value:0},shade:{value:1},splash:{value:V(0,0,-10)},rain:{value:0},wake:{value:new T.Vector3()}},
     vertexShader:`
       uniform mat4 textureMatrix;
       varying vec4 projected;
@@ -39,7 +40,7 @@ function river(){
     fragmentShader:`
       uniform sampler2D tDiffuse;
       uniform vec3 color;
-      uniform float t,shade;
+      uniform float t,shade,ice,silver;
       uniform vec3 wake,splash;
       uniform float rain;
       varying vec4 projected;
@@ -67,6 +68,7 @@ function river(){
           float drop=length(fract(tile)-.5+(jitter.xy-.5)*.35)-cycle*.295;
           shower=(1.-smoothstep(.003,.024,abs(drop)))*(1.-cycle)*.48;
         }
+        w*=1.-ice;
         vec2 distortion=vec2(.00092*w,.0039*(w+ring+shower))+
           .008*pulse*tap/max(r,.01);
         vec2 uv=projected.xy/projected.w+distortion;
@@ -84,6 +86,8 @@ function river(){
         vec3 result=mix(jade,ref.rgb,intensity*ref.a)*(1.-shadow)+vec3(glint*shade);
         result+=vec3(.72,.91,.83)*(max(pulse,0.)*.26+shower*.125)*(.32+.68*shade);
         result*=1.-.15*max(-pulse,0.);
+        result+=vec3(.48,.64,.72)*silver*glint*5.*exp(-.46*pow(abs(p.x-2.85),2.));
+        result=mix(result,vec3(.56,.73,.76)*(.25+.64*shade),ice*smoothstep(.25,1.,length(p/vec2(8.25,5.65)))*.81);
         gl_FragColor=vec4(result,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -387,6 +391,11 @@ export async function startScene(host,source,callbacks,signal){
         for(const mat of luminous)mat.emissiveIntensity=1.46
       }
     }
+    const air=callbacks.air?.()
+    if(air&&air.place===key){
+      parts.dusk=air.dim
+      seasonScene(key,root,parts,air,{hemi,rim,sun,lights,halos,luminous,water})
+    }
     weather.visible=mode!=='sun'
     weather.material.color.set(mode==='night'?0xffda7c:0xf3faff)
     weather.material.size=mode==='rain'?.042:mode==='snow'?.072:.045
@@ -490,6 +499,7 @@ export async function startScene(host,source,callbacks,signal){
     if(!still&&detail)verseTime+=delta
     const t=still?2.5:verseTime
     parts.effect?.update(t,mode)
+    parts.ambient?.effect?.update(still?2.5:phase,mode)
     if(parts.life){
       parts.life(verseTime,parts.detail,still,mode)
       if(!still&&parts.detail==='water'&&mode!=='snow'&&verseTime>1&&verseTime<1.12&&phase-water.material.uniforms.splash.value.z>2){
@@ -660,13 +670,51 @@ export async function startScene(host,source,callbacks,signal){
     renderer.shadowMap.needsUpdate=true
     drawFrame()
   }
+  function view(){
+    const a=new T.Spherical().setFromVector3(cam.position.clone().sub(ctrl.target))
+    return [a.theta,a.phi,a.radius/dist,...ctrl.target.toArray()].map(x=>+x.toFixed(4)).join(',')
+  }
+  function recall(values){
+    if(!values)return
+    const [theta,phi,zoom,x,y,z]=values
+    move=recital=null
+    ctrl.target.set(x,y,z)
+    cam.position.setFromSphericalCoords(zoom*dist,phi,theta).add(ctrl.target)
+    cam.lookAt(ctrl.target)
+    drawFrame()
+    if(paused)draw(performance.now(),true)
+  }
+  // Render the frozen scene at print resolution in the existing WebGL context.
+  // Never copy UI pixels or allocate a second scene, renderer or shadow map.
+  function capture(ctx,box,place){
+    if(place!==key||ended||renderer.getContext().isContextLost())return false
+    const w=ctx.canvas.width,h=ctx.canvas.height
+    const lens=cam.clone(),size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio()
+    const [x,y,width,height]=box
+    const frame=Math.max(17.9*h/width,10.5*h/height)
+    lens.clearViewOffset()
+    lens.fov=2*Math.atan(frame/(2*dist))*180/Math.PI
+    lens.setViewOffset(w,h,w/2-x-width/2,h/2-y-height/2,w,h)
+    try{
+      renderer.setDrawingBufferSize(w,h,1)
+      reflectionDirty=true
+      renderer.render(scene,lens)
+      ctx.drawImage(canvas,0,0,w,h)
+    }finally{
+      renderer.setDrawingBufferSize(size.x,size.y,ratio)
+      reflectionDirty=true
+      renderer.render(scene,cam)
+      drawFrame()
+    }
+    return true
+  }
   function drawFrame(){last=-1;reflectionDirty=true}
   updatePins()
   theme(callbacks.mood())
   host.append(canvas)
   draw(performance.now())
   return {
-    theme,recite,reset(){
+    theme,recite,view,recall,capture,reset(){
       if(!panel)return go(baseTarget,1)
       move=null
       ctrl.target.copy(baseTarget)

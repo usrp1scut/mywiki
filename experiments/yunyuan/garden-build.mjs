@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {buildDaily} from './src/daily.mjs'
 import {collections,park,arrange,subjects,fitsScene} from './src/poetry.mjs'
 
 const [out,source]=process.argv.slice(2)
@@ -29,7 +30,7 @@ for(const key of ['overview',...Object.keys(park)]){
 const bundle=await build({absWorkingDir:root,entryPoints:['src/poetry-tour.js'],bundle:true,
   write:false,minify:true,format:'iife',target:'es2022',legalComments:'inline'})
 const js=await asset('tour','js',bundle.outputFiles[0].contents)
-const css=await asset('garden','css',(await Promise.all(['main','gardens','finish','overview','poetry','pastime'].map(name=>read('src/'+name+'.css')))).join('\n'))
+const css=await asset('garden','css',(await Promise.all(['main','gardens','finish','overview','poetry','pastime','seasons'].map(name=>read('src/'+name+'.css')))).join('\n'))
 // Split by vocabulary so the overview doesn't fetch the entire anthology font.
 const faces=[]
 const ranges=JSON.parse(await read('assets/poetry-fonts/characters.json'))
@@ -39,7 +40,8 @@ for(const [name,chars] of Object.entries(ranges)){
   faces.push(`@font-face{font-family:'Noto Serif SC';font-weight:200 900;font-display:swap;src:url(${url.split('/').pop()}) format('woff2');unicode-range:${points}}`)
 }
 const font=await asset('lettering','css',faces.join('\n'))
-const notices=await readFile(join(createRequire(import.meta.url).resolve('three'),'../../LICENSE'),'utf8')+'\n'+await read('assets/poetry-fonts/LICENSE')
+const qrLicense=await readFile(join(createRequire(import.meta.url).resolve('qrcode'),'../../license'),'utf8')
+const notices=qrLicense+'\n'+await readFile(join(createRequire(import.meta.url).resolve('three'),'../../LICENSE'),'utf8')+'\n'+await read('assets/poetry-fonts/LICENSE')
 const manifest=source?JSON.parse(await readFile(source,'utf8')):null
 const sourceBook=JSON.parse(await read('assets/anthology/poems.json'))
 const {scenes,revision}=sourceBook
@@ -80,10 +82,11 @@ for(const [key,rows] of Object.entries(shelves)){
   more[key]=sample.map(({place,...p})=>p)
 }
 const sounds={}
-for(const name of ['leaves','rain','brook','dusk']){
+for(const name of ['leaves','rain','brook','dusk','birds','cicada']){
   sounds[name]=await asset(name,'mp3',await readFile(join(root,'assets/ambience',name+'.mp3')))
 }
 const guides=JSON.parse(await read('assets/anthology/guides.json'))
+await writeFile(join(out,'daily.json'),JSON.stringify(buildDaily(shelves,Object.keys(guides))))
 const book={
   selection:Object.keys(guides),guides:await asset('guides','json',JSON.stringify(guides)),
   picks,more,aliases,

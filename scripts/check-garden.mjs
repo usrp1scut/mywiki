@@ -11,7 +11,7 @@ const read=path=>readFileSync(join(out,path),'utf8')
 const home=load(read('index.html'))
 const wiki=JSON.parse(readFileSync('.docusaurus/yunyuan.json','utf8'))
 assert.equal(home('link[rel=canonical]').attr('href'),wiki.origin+'/')
-assert.equal(home('#daily-poetry').attr('href'),'/garden/')
+assert.equal(home('#daily-poetry > a').attr('href'),'/garden/')
 assert.equal(home('a[href="/garden/"]').length,1)
 assert.equal(home('#skill-tree').length,1)
 assert.equal(home('#home-note-query').length,1)
@@ -31,6 +31,9 @@ for(const path of readdirSync(gardenDir,{recursive:true})){
 console.log('Garden files:',footprint,'bytes / 12 MB target')
 if(footprint>12_000_000)console.warn('Garden exceeds the 12 MB target')
 const asset=src=>join('garden',src)
+assert.equal(home('#daily-poetry p a').attr('href'),'/garden/#systems/233')
+const daily=JSON.parse(read('garden/daily.json'))
+assert(Buffer.byteLength(JSON.stringify(daily))<40000)
 const {book,models,sounds}=JSON.parse(garden('#assets').text())
 assert.equal(garden('link[rel=canonical]').attr('href'),wiki.origin+'/garden/')
 assert.equal(garden('a#wiki').attr('href'),'/')
@@ -68,6 +71,11 @@ assert(read('garden/poetry-license.txt').includes('JackeyGao'))
 const poems=new Set(anthology.map(p=>p.content.replace(/[^\p{Script=Han}]/gu,'')))
 const {catalog,shelves,redirects}=arrange(data.scenes,true,data.supplement)
 assert.equal(catalog.length,book.count)
+for(const [id,lines] of Object.entries(daily.index)){
+  const [key,n]=id.split('/')
+  const p=shelves[key][Number(n)]
+  assert.deepEqual([p.first,p.second],lines)
+}
 assert.deepEqual(new Set(Object.keys(models)),new Set(['overview',...Object.keys(park)]))
 const glb=readFileSync(join(out,asset(models.overview.model)))
 const materials=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12))).materials
@@ -82,7 +90,7 @@ for(const key of ['overview',...Object.keys(park)]){
   for(const p of book.picks[key]||[])if(p)assert.deepEqual(shelves[key][p.index],p)
 
 }
-for(const key of ['leaves','brook','rain','dusk']){
+for(const key of ['leaves','brook','rain','dusk','birds','cicada']){
   assert(sounds[key].endsWith('.mp3'))
   assert(readFileSync(join(out,asset(sounds[key]))).length>1024)
 }

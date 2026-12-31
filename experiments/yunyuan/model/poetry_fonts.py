@@ -60,6 +60,8 @@ for name, file in [("trails", "src/trails.mjs"), ("guides", "assets/anthology/gu
     groups[name] = characters((root / file).read_text())
 groups["pastime"] = characters("".join((root / "src" / file).read_text() for file in
                                           ["pastime.mjs", "games.js", "studio.js", "cabinet.mjs"]))
+groups["seasons"] = characters("".join((root / "src" / file).read_text() for file in
+                                       ["almanac.mjs", "postcard.js", "seasons.js"]))
 ranges = {}
 covered = set()
 for name, chars in groups.items():
