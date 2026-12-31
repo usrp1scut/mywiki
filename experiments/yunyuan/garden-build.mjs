@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {anthology,seasons,park,arrange,subjects} from './src/poetry.mjs'
+import {anthology,collections,park,arrange,subjects} from './src/poetry.mjs'
 
 const [out,source]=process.argv.slice(2)
 const root=fileURLToPath(new URL('.',import.meta.url))
@@ -53,14 +53,18 @@ const picks=Object.fromEntries(Object.entries(subjects).map(([key,lines])=>[key,
   if(!poem)throw Error('Missing landscape poem: '+line)
   return poem
 })]))
+// The first visit must also have a choice before the full anthology arrives.
+// Keep each shelf's prefix in its original order so every poem URL stays valid.
+const sampleSize=8
+const opening=Object.fromEntries(Object.keys(park).map(key=>[
+  key,key==='guanshan'?shelves[key].slice(0,2*sampleSize):
+    scenes[key].slice(0,sampleSize-(collections[key]?.length||0))
+]))
 const book={
   picks,
   revision, src:await asset('poems','json',raw),
   count:anthology.length+Object.values(scenes).flat().length,
-  opening:{
-    ...Object.fromEntries(Object.keys(seasons).map(k=>[k,scenes[k].slice(0,3)])),
-    guanshan:shelves.guanshan.slice(0,8)
-  }
+  opening
 }
 await writeFile(join(out,'poetry-license.txt'),await read('assets/anthology/LICENSE.txt'))
 const html=(await read('src/poetry.html'))

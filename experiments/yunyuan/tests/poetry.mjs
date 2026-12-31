@@ -36,14 +36,17 @@ async function visitLandmarks(page,touch){
   }
   await page.waitForTimeout(380)
   for(const [key,xy] of Object.entries(points)){
+    let preview
     if(touch)await page.touchscreen.tap(...xy)
     else{
       await page.mouse.move(...xy)
       assert.equal(await page.locator('#walk .lit').first().getAttribute('data-enter',{timeout:1400}),key)
+      preview=await page.locator('#landmark small').textContent()
       await page.mouse.click(...xy)
     }
     assert.equal(await page.locator('body').getAttribute('data-place'),key,'Direct hit '+key)
     await ready(page,key)
+    if(!touch)assert.equal(await page.locator('.poem span').first().textContent(),preview)
     if(key==='guanshan')await checkVolumes(page,touch)
     if(key==='systems'){
       for(const [slot,line] of [['calc','日照香炉生紫烟'],['send','独坐幽篁里']]){
@@ -69,7 +72,11 @@ async function checkVolumes(page,touch){
   for(const [n,name] of ['边塞诗','爱国诗'].entries()){
     await press('#volumes button:nth-child('+(n+1)+')')
     assert.equal(await volume(),name)
-    assert.equal(await el('.poem span').first().textContent(),bodies[n][0])
+    const inscription=await el('.poem span').first().textContent()
+    await press('#read')
+    assert((await el('.lines').textContent()).includes(inscription))
+    assert((await el('#mapTitle').textContent()).includes(name))
+    await press('#dismiss')
     await page.evaluate(()=>document.fonts.ready)
     await shot(page,prefix+'pass-'+n)
     for(const [pin,slot] of ['notes','calc','send','extra'].entries()){
@@ -109,6 +116,71 @@ async function checkVolumes(page,touch){
   await shot(page,prefix+'nine')
   await press('#dismiss')
   console.log('PASS both volumes, 8 pin readings, 24 titles and deep links')
+}
+async function checkRandomEntrances(page){
+  const el=s=>page.locator(s)
+  const line=()=>el('.poem span').first().textContent()
+  const latest=new Map()
+  async function check(key){
+    const recent=latest.get(key)||[]
+    const text=await line()
+    assert(!recent.slice(-5).includes(text),key+' repeated '+text)
+    recent.push(text)
+    latest.set(key,recent)
+    return text
+  }
+  await page.emulateMedia({reducedMotion:'reduce'})
+  // Cold first visits still vary if the anthology cannot be fetched.
+  await page.route('**/poems-*.json',route=>route.abort())
+  await page.goto(base+'garden/')
+  await ready(page,'overview')
+  await check('overview')
+  for(let i=0;i<6;i++){
+    if(i===0){
+      await el('#atlas').click()
+      const caption=await el('[data-destination=spring] small').textContent()
+      await el('[data-destination=spring]').click()
+      await ready(page,'spring')
+      assert.equal(await line(),caption)
+    }else{
+      await page.reload()
+      await ready(page,'spring')
+    }
+    await check('spring')
+  }
+  await el('#read').click()
+  const url=page.url(),poem=await el('.lines').textContent()
+  assert.match(url,/#spring\/\d+$/)
+  await page.reload()
+  await ready(page,'spring')
+  await el('#read').click()
+  assert.equal(await el('.lines').textContent(),poem)
+  await el('#dismiss').click()
+  await page.unroute('**/poems-*.json')
+  await el('#backGarden').click()
+  await ready(page,'overview')
+  await check('overview')
+  await el('[data-enter=cloud]').click()
+  await ready(page,'cloud')
+  const visit=await line()
+  await page.keyboard.press('ArrowRight')
+  await ready(page,'weekly')
+  await page.goBack()
+  await ready(page,'cloud')
+  assert.equal(await line(),visit)
+  await page.goto(base+'garden/#cloud/0')
+  await page.waitForFunction(text=>document.querySelector('.poem span').textContent===text,collections.cloud[0].first)
+  await page.goto(base+'garden/#guanshan')
+  await ready(page,'guanshan')
+  await el('[data-weather=rain]').click()
+  for(let i=0;i<6;i++){
+    for(const volume of ['边塞诗','爱国诗']){
+      await page.getByRole('button',{name:volume,exact:true}).click()
+      await check(volume)
+      assert.equal(await el('body').getAttribute('data-mood'),'rain')
+    }
+  }
+  console.log('PASS random visits, offline openings, pinned URLs, history and volume separation')
 }
 async function checkPoemType(page){
   await page.goto(base+'garden/#cloud/1')
@@ -321,7 +393,7 @@ try{
       return kind.startsWith('webgl')?null:get.call(this,kind,...args)
     }
   })
-  await f.goto(base+'garden/#winter')
+  await f.goto(base+'garden/#winter/0')
   await f.locator('#poster img').evaluate(img=>img.decode())
   await f.locator('#read').click()
   assert.match(await f.locator('.lines').innerText(),/折竹声/)
@@ -331,6 +403,9 @@ try{
   await f.locator('#read').click()
   assert.match(await f.locator('.lines').innerText(),/醉里挑灯看剑/)
   await f.close()
+  const visits=await open()
+  await checkRandomEntrances(visits)
+  await visits.close()
   console.log('Checked touch, 14 viewports, static fallback',JSON.stringify(failures))
   assert.deepEqual(failures,[])
 }finally{await browser.close()}

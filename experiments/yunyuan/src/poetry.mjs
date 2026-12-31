@@ -59,6 +59,57 @@ export function shuffle(items){
   return copy
 }
 
+// An anthology can mention lotus flowers several stanzas away from the
+// inscription. Prefer pairs that evoke the landscape on their own.
+const motifs={
+  spring:/春|桃花|烟花三月|海棠|早莺|杏花|新燕|杨柳|芳菲/,
+  summer:/荷|莲|芙蓉|夏|暑|纳凉|菡萏|藕花|芰|绿阴/,
+  autumn:/秋|霜叶|枫|红叶|重阳|落木|叶声落|菊|寒蝉/,
+  winter:/冬|雪|寒梅|腊梅|冰|冻|腊月/,
+  network:/桥|渡|津|岸|水|溪|江|波/,
+  systems:/松|泉|竹|瀑|涧|山|溪|峰|壑|林|古木/,
+  cloud:/楼|阁|登|塔|高处|望远|云|台上|诸峰/,
+  weekly:/舟|帆|船|渔|两岸|烟涛|江上|江南|归去/
+}
+
+export function createPoemPicker(storage,random=Math.random){
+  const previews=new Map(),recent=new Map()
+  const scope=(key,volume)=>'yunyuan.poems.'+key+(volume?'.'+volume:'')
+  function historyFor(id){
+    if(!recent.has(id)){
+      let saved
+      try{saved=JSON.parse(storage?.getItem(id)??'[]')}catch{}
+      recent.set(id,Array.isArray(saved)?saved.filter(Number.isInteger).slice(0,5):[])
+    }
+    return recent.get(id)
+  }
+  function draw(key,items,volume,pattern){
+    const pool=items.filter(p=>p.volume===volume)
+    const skip=historyFor(scope(key,volume)).slice(0,Math.max(0,pool.length-1))
+    const choices=pool.filter(p=>!skip.includes(p.index))
+    const matched=pattern?choices.filter(p=>pattern.test(p.first+p.second)):[]
+    const options=matched.length?matched:choices
+    return options[Math.floor(random()*options.length)]
+  }
+  return {
+    // “换一首” and quizzes draw from the whole shelf or the active volume.
+    draw,
+    // Keep a preview stable until the visitor actually opens that scene.
+    preview(key,items,volume){
+      const id=scope(key,volume)
+      if(!previews.has(id))previews.set(id,draw(key,items,volume,motifs[key]))
+      return previews.get(id)
+    },
+    visited(key,poem){
+      const id=scope(key,poem.volume)
+      previews.delete(id)
+      const list=[poem.index,...historyFor(id).filter(i=>i!==poem.index)].slice(0,5)
+      recent.set(id,list)
+      try{storage?.setItem(id,JSON.stringify(list))}catch{}
+    }
+  }
+}
+
 export const seasons={
   spring:['春桃','桃溪春晓','芳菲',[[1.6,3.28,-1.72],[-4.4,3.5,-.42],[.26,.49,2.32]],[[.08,2.27,-.26],[3.15,2.27,-.26],[4.39,1.64,1.67]]],
   summer:['夏荷','荷风水亭','听荷',[[-2.4,1.96,1.96],[3.1,2.81,-1.89],[-4.66,3.51,-2]],[[1.81,1.74,-.47],[4.36,1.74,-.47]]],

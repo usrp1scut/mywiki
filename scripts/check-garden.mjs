@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {load} from 'cheerio'
-import {anthology,park,arrange,seasons,collections,verse,volumes} from '../experiments/yunyuan/src/poetry.mjs'
+import {anthology,park,arrange,collections,verse,volumes} from '../experiments/yunyuan/src/poetry.mjs'
 
 const out=resolve(process.argv[2]||'build')
 const read=path=>readFileSync(join(out,path),'utf8')
@@ -65,12 +65,12 @@ for(const key of ['overview',...Object.keys(park)]){
   assert(materials.some(m=>m.name===key),'Missing landmark in park model: '+key)
   for(const p of book.picks[key]||[])if(p)assert.deepEqual(shelves[key][p.index],p)
 
-  if(seasons[key])assert.deepEqual(book.opening[key],data.scenes[key].slice(0,3))
-  else if(key==='guanshan')assert.deepEqual(book.opening.guanshan,shelves.guanshan.slice(0,8))
-  else assert(collections[key].length)
 }
 const opening=arrange(book.opening)
-for(const p of opening.shelves.guanshan)assert.deepEqual(p,shelves.guanshan[p.index])
+for(const key of Object.keys(park)){
+  const size=key==='guanshan'?16:8
+  assert.deepEqual(opening.shelves[key],shelves[key].slice(0,size),'Opening poems changed on load: '+key)
+}
 assert.equal(new Set(shelves.guanshan.map(p=>p.content)).size,24)
 assert.equal(catalog.filter(p=>p.place==='guanshan').length,24)
 for(const [i,volume] of volumes.entries()){

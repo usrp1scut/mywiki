@@ -2,7 +2,7 @@ import {startScene} from './scene.js'
 import {drawSky} from './sky.js'
 import {icon} from './icons.js'
 import {views,slots} from './places.mjs'
-import {park,arrange,overview,scenes,seasons,volumes,shuffle} from './poetry.mjs'
+import {park,arrange,overview,scenes,seasons,volumes,shuffle,createPoemPicker} from './poetry.mjs'
 
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
@@ -31,6 +31,14 @@ const heading=k=>names[k]?.[1]||'咫尺云园'
 let place='',index=0,mood='sun',manualWeather=false,scene,controller,rotating=false,sequence=0
 let {shelves:collections,catalog,redirects}=arrange(book.opening)
 let pending,limit=20
+let storage
+try{storage=window.localStorage}catch{} // Private browsing may disable storage.
+const picker=createPoemPicker(storage)
+const panoramas=[overview,collections.spring[0],collections.summer[1],collections.autumn[0],
+  collections.winter[1],collections.systems[0],collections.weekly[0],collections.cloud[1]]
+  .map((p,index)=>({...p,index,mood:'sun'}))
+const preview=(key,volume=key==='guanshan'?volumes[0]:undefined)=>
+  picker.preview(key,key==='overview'?panoramas:collections[key],volume)
 const featured=i=>place==='guanshan'?collections[place][i*2+index%2]:book.picks[place]?.[i]||collections[place]?.[i]
 const at=(key,i)=>collections[key]?.[i]||book.picks[key]?.find(p=>p?.index===i)
 const current=()=>at(place,index)||overview
@@ -88,13 +96,13 @@ function highlight(area){
   marker.hidden=!(place==='overview'&&park[area])
   if(!marker.hidden){
     $('#landmark strong').textContent=heading(area)
-    $('#landmark small').textContent=collections[area][0].first
+    $('#landmark small').textContent=preview(area).first
   }
   for(const b of all('[data-enter]'))b.classList.toggle('lit',b.dataset.enter===area)
 }
-function fly(key,i=0,replace=false){
+function fly(key,i,replace=false){
   if(dialog.open)dialog.close()
-  const hash=key==='overview'?'':'#'+key+(i?'/'+i:'')
+  const hash=key==='overview'?'':'#'+key+(i===undefined?'':'/'+i)
   if(location.hash!==hash)history[replace?'replaceState':'pushState'](null,'',location.pathname+hash)
   render(key,i)
 }
@@ -149,8 +157,14 @@ window.addEventListener('pagehide',e=>{
 async function render(key,i){
   const origin=place,full=key==='overview'
   place=key
-  index=at(key,i)?i:0
-  const p=current()
+  const p=full||i===undefined?preview(key):at(key,i)||at(key,0)
+  index=p.index
+  picker.visited(key,p)
+  if(!full&&i===undefined){
+    // Back/forward restores the visit. A new visit to a bare scene draws again.
+    history.replaceState({poem:index},'')
+    expand()
+  }
   document.body.dataset.place=key
   document.body.classList.toggle('seasonal',!!seasons[place])
   document.title=heading(key)+' · '+(full?'游园赏诗':verseTitle(p))+" | Jacob's wiki"
@@ -193,18 +207,19 @@ async function render(key,i){
   }catch{if(stamp===sequence)poster()}
   finally{clearTimeout(slow)}
 }
-async function restore(){
+async function restore(historyVisit=false){
   const hash=location.hash
   const [,id,n]=/^#([a-z]+)(?:\/(\d+))?$/.exec(hash)||[]
   const key=Object.hasOwn(names,id)?id:'overview'
-  if((id&&key==='overview')||(n&&!at(key,+n)))await expand()
+  const requested=n!==undefined?+n:historyVisit?history.state?.poem:undefined
+  if((id&&key==='overview')||(requested!==undefined&&!at(key,requested)))await expand()
   if(location.hash!==hash)return
   if(dialog.open)dialog.close()
   const moved=redirects.get(id+'/'+(+n||0))
   if(moved)fly(moved.place,moved.index,true)
-  else render(key,+n||0)
+  else render(key,requested)
 }
-window.addEventListener('hashchange',restore)
+window.addEventListener('hashchange',()=>restore(true))
 $('#home').onclick=$('#backGarden').onclick=()=>fly('overview')
 for(const [key,[label,title]] of Object.entries(names)){
   const b=button(label,()=>fly(key))
@@ -217,13 +232,15 @@ for(const [key,[label,title]] of Object.entries(names)){
   $('#walk').append(b)
   const link=button('',()=>fly(key))
   link.dataset.destination=key
-  link.append(element('i',''),element('strong',title),element('small',key==='guanshan'?volumes.join(' · '):collections[key][0].first))
+  link.append(element('i',''),element('strong',title),element('small',key==='guanshan'?volumes.join(' · '):''))
   destinations.append(link)
   $('#filter').append(new Option(title,key))
 }
-volumes.forEach((title,i)=>{
+volumes.forEach(title=>{
   $('#volumes').append(button(title,()=>{
-    if(current().volume!==title)fly('guanshan',i)
+    if(current().volume===title)return
+    fly('guanshan',preview('guanshan',title).index)
+    expand()
   }))
   $('#filter').append(new Option('关山 · '+title,title))
 })
@@ -253,10 +270,18 @@ dialog.onclick=e=>{
 }
 $('#dismiss').onclick=()=>dialog.close()
 $('#atlas').onclick=()=>{
-  for(const el of destinations.children)el.firstChild.style.backgroundImage='url('+models[el.dataset.destination].thumb+')'
+  for(const el of destinations.children){
+    const key=el.dataset.destination
+    el.firstChild.style.backgroundImage='url('+models[key].thumb+')'
+    if(key!=='guanshan')el.querySelector('small').textContent=preview(key).first
+  }
   show(destinations,'四时九景')
 }
+function pinReading(){
+  if(location.hash==='#'+place)history.replaceState(null,'',location.pathname+'#'+place+'/'+index)
+}
 function read(line){
+  pinReading()
   const p=current()
   show(leaf,heading(place)+(p.volume?' · '+p.volume:''))
   leaf.replaceChildren(element('h3',verseTitle(p)),element('small',p.author))
@@ -284,6 +309,7 @@ function read(line){
 }
 $('#read').onclick=()=>read()
 function quiz(){
+  pinReading()
   const p=current()
   const pool=shuffle(catalog.filter(item=>(!p.volume||item.volume===p.volume)&&item.second!==p.second&&item.first!==p.first))
   const candidates=[...new Set(pool.map(item=>item.second))]
@@ -317,13 +343,12 @@ async function another(open=false,game=false){
   await expand()
   if(stamp!==sequence||index!==from||((open||game)&&!dialog.open))return
   const {volume}=current()
-  const choices=collections[place].filter(p=>p.index!==index&&p.volume===volume).map(p=>p.index)
-  if(!choices.length){
+  const next=picker.draw(place,collections[place],volume)?.index
+  if(next===undefined||next===index){
     show(leaf,'诗集暂未载入')
     leaf.replaceChildren(button('重试',()=>another(true)),button('读全诗',()=>read()))
     return
   }
-  const next=choices[Math.floor(Math.random()*choices.length)]
   if(open||game){
     history.replaceState(null,'',location.pathname+'#'+place+'/'+next)
     render(place,next)
