@@ -279,6 +279,9 @@ export async function startScene(host,source,callbacks,signal){
     if(key!=='dongli')setPoemEffect(root,parts,parts.detail)
     verseTime=0
     theme(mode)
+    // A poem chosen in the reading room can change the garden while its
+    // animation is paused. Paint the new scenery once behind the paper.
+    if(paused){last=-1;draw(performance.now(),true)}
     // If the reader pages through poems quickly, return to the same origin
     // instead of accumulating zoom or angle from every interrupted excursion.
     const home=recital?.position&&recital
@@ -470,10 +473,10 @@ export async function startScene(host,source,callbacks,signal){
     water.material.uniforms.splash.value.z=-10
     recital=null;theme(mode);resume()
   })
-  function draw(now){
-    if(ended||document.hidden||paused)return
-    frame=requestAnimationFrame(draw)
-    const still=reduce.matches
+  function draw(now,single=false){
+    if(ended||document.hidden||(paused&&!single))return
+    if(!single)frame=requestAnimationFrame(draw)
+    const still=reduce.matches||single
     if(!move&&!travel&&!touches.size&&last>=0&&now-last<(still?Infinity:rotation&&!light?15:budget.idle))return
     const delta=last<0?0:Math.min(.08,(now-last)/1000);last=now
     if(!still)phase+=delta

@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {anthology,collections,park,arrange,subjects,fitsScene} from './src/poetry.mjs'
+import {collections,park,arrange,subjects,fitsScene} from './src/poetry.mjs'
 
 const [out,source]=process.argv.slice(2)
 const root=fileURLToPath(new URL('.',import.meta.url))
@@ -45,9 +45,10 @@ const sourceBook=JSON.parse(await read('assets/anthology/poems.json'))
 const {scenes,revision}=sourceBook
 scenes.guanshan=JSON.parse(await read('assets/anthology/guanshan.json'))
 scenes.dongli=JSON.parse(await read('assets/anthology/dongli.json'))
+const supplement=sourceBook.supplement=JSON.parse(await read('assets/anthology/supplement.json'))
 const raw=JSON.stringify(sourceBook)
 // The object and its poem should share an image, even before the full book loads.
-const {shelves}=arrange(scenes,true)
+const {shelves,catalog}=arrange(scenes,true,supplement)
 const picks=Object.fromEntries(Object.entries(subjects).map(([key,lines])=>[key,lines.map(line=>{
   if(!line)return null
   const poem=shelves[key].find(item=>item.first===line)
@@ -82,10 +83,12 @@ const sounds={}
 for(const name of ['leaves','rain','brook','dusk']){
   sounds[name]=await asset(name,'mp3',await readFile(join(root,'assets/ambience',name+'.mp3')))
 }
+const guides=JSON.parse(await read('assets/anthology/guides.json'))
 const book={
+  selection:Object.keys(guides),guides:await asset('guides','json',JSON.stringify(guides)),
   picks,more,aliases,
   revision, src:await asset('poems','json',raw),
-  count:anthology.length+Object.values(scenes).flat().length,
+  count:catalog.length,
   opening
 }
 await writeFile(join(out,'poetry-license.txt'),await read('assets/anthology/LICENSE.txt'))

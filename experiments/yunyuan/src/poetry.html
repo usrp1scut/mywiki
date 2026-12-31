@@ -41,7 +41,7 @@
     </button>
     <div class="tour">
       <button id="backGarden" hidden><i data-icon="back"></i>全景</button>
-      <button id="atlas" aria-haspopup="dialog" aria-label="四时十景">选景<i data-icon="fold"></i></button>
+      <button id="atlas" aria-haspopup="dialog" aria-label="四时十景"><span>选景</span><i data-icon="fold"></i></button>
     </div>
   </div>
   <div class="top">
@@ -69,7 +69,7 @@
   <nav id="actions" aria-label="赏诗" hidden>
     <div id="volumes" role="group" aria-label="关山诗卷" hidden></div>
     <button id="read"><i data-icon="book"></i>读全诗</button>
-    <button id="another"><i data-icon="shuffle"></i>换一首</button>
+    <button id="another"><i data-icon="shuffle"></i><span>换一首</span></button>
     <button id="quiz"><i data-icon="play"></i>接下句</button>
   </nav>
   <button id="help"><i data-icon="scroll"></i>诗集</button>
@@ -78,17 +78,22 @@
   <div class="mapbar">
     <button id="toList" aria-label="返回诗集列表" hidden><i data-icon="back"></i></button>
     <h2 id="mapTitle">四时十景</h2>
+    <button id="browseRoutes" hidden>主题游园<i data-icon="fold"></i></button>
     <button id="savePoem" aria-pressed="false" hidden><i data-icon="bookmark"></i><span>收藏</span></button>
     <a id="poemSource" target="_blank" rel="noopener" hidden>诗词出处</a>
     <button id="dismiss" aria-label="关闭"><i data-icon="close"></i></button>
   </div>
   <div id="destinations"></div>
+  <div id="journeys" hidden></div>
   <div id="collection" hidden>
     <div id="books" role="group" aria-label="浏览诗集">
       <button data-list="all" aria-pressed="true">全部诗词</button>
+      <button data-list="choice" aria-pressed="false">精选</button>
+      <button data-list="poets" aria-pressed="false">诗人</button>
       <button data-list="saved" aria-pressed="false">收藏</button>
       <button data-list="recent" aria-pressed="false">足迹</button>
     </div>
+    <div id="authors" hidden></div>
     <input id="query" type="search" aria-label="搜诗名、诗人或诗句" placeholder="搜诗名、诗人、诗句或意象" autocomplete="off">
     <select id="filter" aria-label="选园景"><option value="">全园</option></select>
     <select id="genre" aria-label="选体裁"><option value="">全部</option><option>晋诗</option><option>唐诗</option><option>宋诗</option><option>宋词</option><option>原选</option></select>
@@ -97,7 +102,7 @@
     <div id="shelf"></div>
     <button id="more">再看二十首</button>
     <small id="localNote" hidden></small>
-    <small id="sources">原站精选、<a href="https://zh.wikisource.org/zh-hans/陶淵明集" target="_blank" rel="noopener">陶渊明集</a>及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
+    <small id="sources">原站精选、<a href="https://zh.wikisource.org/zh-hans/陶淵明集" target="_blank" rel="noopener">陶渊明集</a>、<a href="https://zh.wikisource.org/zh-hans/小池" target="_blank" rel="noopener">《小池》</a>及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
   </div>
   <article id="leaf" hidden></article>
 </dialog>

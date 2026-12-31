@@ -1,5 +1,6 @@
 import {verseScene,soundscape} from './verse-scene.js'
-import {findPoems,normalize,readingLog} from './reading.mjs'
+import {trails,poets} from './trails.mjs'
+import {findPoems,normalize,readingLog,address} from './reading.mjs'
 import {startScene} from './scene.js'
 import {drawSky} from './sky.js'
 import {icon} from './icons.js'
@@ -76,7 +77,7 @@ async function expand(){
     if(!res.ok)throw Error('诗集加载失败')
     return res.json()
   }).then(data=>{
-    ;({shelves:collections,catalog,redirects}=arrange(data.scenes,true))
+    ;({shelves:collections,catalog,redirects}=arrange(data.scenes,true,data.supplement))
   }).catch(()=>{pending=null})
   return pending
 }
@@ -149,10 +150,10 @@ function highlight(area){
   }
   for(const b of all('[data-enter]'))b.classList.toggle('lit',b.dataset.enter===area)
 }
-function fly(key,i,replace=false){
+function fly(key,i,replace=false,state=null){
   if(dialog.open)dialog.close()
   const hash=key==='overview'?'':'#'+key+(i===undefined?'':'/'+i)
-  if(location.hash!==hash)history[replace?'replaceState':'pushState'](null,'',location.pathname+hash)
+  history[replace||location.hash===hash?'replaceState':'pushState'](state,'',location.pathname+hash)
   render(key,i)
 }
 function choose(slot){
@@ -229,6 +230,8 @@ async function render(key,i){
   $('#walk').hidden=!full
   $('#backGarden').hidden=$('#actions').hidden=full
   $('.hint span').textContent=full?'点景入园 · 拖动环视':'点景物 · 读诗词'
+  trip=tripAt(place,index)
+  tripControls()
   if(!manualWeather||!origin)weather(cue?.mood??p.mood)
   else paint()
   wake()
@@ -303,12 +306,14 @@ document.addEventListener('keydown',e=>{
   if(quiet&&e.key==='Escape'){immerse(false);return}
   if(e.key==='Escape'&&place!=='overview')fly('overview')
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    if(trip){move(e.key==='ArrowRight'?1:-1);return}
     const keys=Object.keys(names),i=keys.indexOf(place),right=e.key==='ArrowRight'
     fly(keys[(i+(right?1:i<0?0:-1)+keys.length)%keys.length])
   }
 })
 function show(part,title){
-  for(const node of [leaf,library,destinations])node.hidden=node!==part
+  $('#browseRoutes').hidden=part!==destinations&&part!==journeys
+  for(const node of [leaf,library,destinations,journeys])node.hidden=node!==part
   if(!dialog.open)returnTo=null
   $('#toList').hidden=part!==leaf||!returnTo
   $('#savePoem').hidden=true
@@ -327,7 +332,175 @@ dialog.onclick=e=>{
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()
 }
 $('#dismiss').onclick=()=>dialog.close()
-$('#atlas').onclick=()=>{
+const journeys=$('#journeys')
+const ref=id=>{const [key,i]=id.split('/');return at(key,Number(i))}
+const identity=p=>book.aliases[address(p)]||address(p)
+const selection=new Map(book.selection.map(id=>[book.aliases[id]||id,id]))
+let trip,author,guideRequest
+function tripAt(key,i){
+  const id=history.state?.trail
+  const trail=trails[id]
+  if(!Number.isInteger(id)||!trail)return
+  const offset=trail.stops.findIndex(([target])=>target===key+'/'+i)
+  if(offset<0)return
+  return {...trail,id,offset,progress:(offset+1)+' / '+trail.stops.length,last:offset===trail.stops.length-1}
+}
+function tripControls(){
+  $('#atlas span').textContent=trip?trip.progress:'选景'
+  $('#atlas').setAttribute('aria-label',trip?trip.title+'，行程 '+trip.progress:'四时十景')
+  $('#another span').textContent=trip?trip.last?'收卷':'下一站':'换一首'
+  $('#another i').innerHTML=icon(trip?'fold':'shuffle')
+  document.body.classList.toggle('onTrail',!!trip)
+  if(trip)$('.hint span').textContent=trip.title+' · '+trip.progress
+}
+function stop(id,n){
+  const p=ref(trails[id].stops[n][0])
+  fly(p.place,p.index,false,{trail:id})
+}
+function move(delta){
+  const n=trip.offset+delta
+  if(n===trip.stops.length){finish();return}
+  if(n<0){itinerary(trip.id);return}
+  stop(trip.id,n)
+}
+function finish(){
+  history.replaceState(null,'')
+  trip=null
+  tripControls()
+  $('.hint span').textContent='点景物 · 读诗词'
+  if(dialog.open)dialog.close()
+}
+function routeRow(label,title,description,go){
+  const row=button('',go)
+  row.append(element('b',label),element('strong',title),element('span',description))
+  return row
+}
+function allTrails(){
+  show(journeys,'主题游园')
+  $('#browseRoutes').textContent='四时十景'
+  $('#browseRoutes').onclick=atlas
+  journeys.replaceChildren()
+  for(const [id,trail] of trails.entries()){
+    const row=routeRow('一二三四五六'[id],trail.title,trail.lead,()=>itinerary(id))
+    row.dataset.trail=id
+    row.append(element('small',trail.stops.length+' 站'))
+    journeys.append(row)
+  }
+}
+async function itinerary(id){
+  const trail=trails[id]
+  show(journeys,trail.title)
+  $('#browseRoutes').textContent='全部路线'
+  $('#browseRoutes').onclick=allTrails
+  journeys.replaceChildren(element('p',trail.lead))
+  const loading=element('p','正在展卷…')
+  loading.setAttribute('role','status')
+  journeys.append(loading)
+  await expand()
+  if(!dialog.open||journeys.hidden||!loading.isConnected)return
+  if(!pending){loading.replaceWith(button('诗集载入失败，点此重试',()=>itinerary(id)));return}
+  loading.remove()
+  for(const [n,[target,line]] of trail.stops.entries()){
+    const p=ref(target)
+    const row=routeRow(heading(p.place),line,p.author+' · '+verseTitle(p),()=>stop(id,n))
+    row.dataset.stop=n
+    const thumb=element('img','')
+    thumb.alt=''
+    thumb.src=models[p.place].thumb
+    row.prepend(thumb)
+    if(trip?.id===id&&trip.offset===n)row.setAttribute('aria-current','step')
+    journeys.append(row)
+  }
+  const bar=element('div','')
+  bar.className='trailActions'
+  if(trip?.id===id){
+    if(trip.offset)bar.append(button('上一站',()=>move(-1)))
+    bar.append(button('退出路线',finish))
+    if(!trip.last)bar.append(button('下一站',()=>move(1)))
+  }else bar.append(button('从第一站出发',()=>stop(id,0)))
+  journeys.append(bar)
+}
+function guidePanel(p){
+  const id=selection.get(identity(p))
+  if(!id)return
+  const details=element('details',''),summary=element('summary','赏析')
+  const body=element('div','')
+  details.className='appreciation'
+  details.append(summary,body)
+  details.ontoggle=async()=>{
+    if(!details.open||body.hasChildNodes())return
+    body.textContent='正在展卷…'
+    if(!guideRequest)guideRequest=fetch(book.guides).then(r=>{
+      if(!r.ok)throw Error()
+      return r.json()
+    }).catch(()=>{guideRequest=null})
+    const data=await guideRequest
+    if(!details.isConnected)return
+    if(!data){
+      body.replaceChildren(button('赏析载入失败，点此重试',()=>{body.replaceChildren();details.ontoggle()}))
+      return
+    }
+    const [text,gloss,translation,context,link]=data[id]
+    body.replaceChildren()
+    for(const [title,copy] of [['词句',gloss],['今译',translation],['背景',context],['赏读',text]]){
+      if(copy)body.append(element('h4',title),element('p',copy))
+    }
+    if(link){
+      const more=button('延伸阅读',async()=>{
+        await expand()
+        if(!more.isConnected)return
+        const other=ref(link[0])
+        if(!other){more.textContent='诗集载入失败，点此重试';return}
+        history.pushState(null,'',location.pathname+'#'+link[0])
+        render(other.place,other.index)
+        read()
+      })
+      more.textContent+=' · '+link[1]
+      body.append(more)
+    }
+    if(details.open&&details.isConnected)summary.scrollIntoView({block:'start'})
+  }
+  leaf.append(details)
+}
+function poetDirectory(){
+  const panel=$('#authors')
+  panel.hidden=section!=='poets'
+  const directory=!panel.hidden&&!author
+  library.classList.toggle('directory',directory)
+  panel.replaceChildren()
+  if(panel.hidden)return
+  if(author){
+    const back=button('全部诗人',()=>selectList('poets'))
+    const bio=element('p',author[2])
+    panel.append(back,element('strong',author[0]),bio)
+  }else{
+    for(const poet of poets){
+      const [name,tagline]=poet
+      const row=routeRow(name,tagline,'',()=>selectList('poets',poet))
+      row.dataset.author=name
+      row.lastChild.textContent=catalog.filter(p=>p.author.endsWith('·'+name)).length+' 首'
+      panel.append(row)
+    }
+  }
+}
+function poetWorks(){
+  const selected=author[3].map(ref).filter(Boolean)
+  const included=new Set(selected.map(p=>p.content))
+  return selected.concat(catalog.filter(p=>p.author.endsWith('·'+author[0])&&!included.has(p.content)))
+}
+function selectList(id,person){
+  author=person
+  section=id
+  $('#filter').value=$('#genre').value=$('#query').value=''
+  dialog.scrollTop=0
+  list()
+  if(id==='poets')$('#books [data-list=poets]').focus({preventScroll:true})
+}
+
+$('#atlas').onclick=()=>trip?itinerary(trip.id):atlas()
+function atlas(){
+  $('#browseRoutes').textContent='主题游园'
+  $('#browseRoutes').onclick=allTrails
   for(const el of destinations.children){
     const key=el.dataset.destination
     el.firstChild.style.backgroundImage='url('+models[key].thumb+')'
@@ -350,6 +523,7 @@ $('#savePoem').onclick=()=>{log.toggle(current());saveState()}
 function read(line){
   pinReading()
   const p=current()
+  const quote=trip?.stops[trip.offset][1]
   show(leaf,heading(place)+(p.volume?' · '+p.volume:''))
   log.read(p)
   saveState()
@@ -363,18 +537,27 @@ function read(line){
       if(phrase)row.append(element('span',phrase))
     }
     if(i===line)row.className='marked'
+    if(quote&&s.includes(quote)){
+      for(const span of row.children)if(span.textContent.includes(quote))span.className='marked'
+    }
     poem.append(row)
   })
+  if(trip){
+    const link=button(trip.title+' · '+trip.progress,()=>itinerary(trip.id))
+    link.className='trailLink'
+    leaf.prepend(link)
+  }
   leaf.append(poem)
+  guidePanel(p)
   if(p.file){
     const a=$('#poemSource')
-    a.href=p.kind==='晋诗'?'https://zh.wikisource.org/zh-hans/'+p.file:
+    a.href=p.kind==='晋诗'||p.file==='小池'?'https://zh.wikisource.org/zh-hans/'+p.file:
       'https://github.com/chinese-poetry/chinese-poetry/blob/'+book.revision+'/'+(p.kind==='宋词'?'宋词':'全唐诗')+'/'+p.file
     a.hidden=false
   }
   const bar=element('div','')
   bar.className='paperActions'
-  bar.append(button('换一首',()=>another(true)),button('接下句',quiz),button('回到园景',()=>dialog.close()))
+  bar.append(trip?button(trip.last?'收卷':'下一站',()=>move(1)):button('换一首',()=>another(true)),button('接下句',quiz),button('回到园景',()=>dialog.close()))
   leaf.append(bar)
 }
 $('#read').onclick=()=>read()
@@ -401,7 +584,7 @@ function quiz(){
     for(const el of choices.children)el.disabled=true
     target.className='matched'
     status.textContent='答对了。'+p.first+(p.punctuation||'，')+p.second+'。'
-    const next=button('下一题',()=>another(false,true))
+    const next=trip?button(trip.last?'收卷':'下一站',()=>move(1)):button('下一题',()=>another(false,true))
     status.after(next)
     next.focus({preventScroll:true})
   }))
@@ -425,17 +608,21 @@ async function another(open=false,game=false){
     if(dialog.open)game?quiz():read()
   }else fly(place,next,true)
 }
-$('#another').onclick=()=>another()
+$('#another').onclick=()=>trip?move(1):another()
 function list(reset=true){
   if(reset)limit=20
   const query=$('#query').value
   const type=$('#genre').value,filter=$('#filter').value
-  const personal=section!=='all'
+  const personal=section==='saved'||section==='recent'
   $('#mapTitle').textContent=!personal&&filter==='dongli'?'山水田园诗':'诗集'
   for(const tab of all('[data-list]'))tab.setAttribute('aria-pressed',tab.dataset.list===section)
-  let source=personal?log.rows(section,at):
+  poetDirectory()
+  if(section==='poets'&&!author)return
+  let source=section==='poets'?poetWorks():
+    section==='choice'?book.selection.map(ref).filter(Boolean):
+    personal?log.rows(section,at):
     volumes.includes(filter)?collections.guanshan:collections[filter]||catalog
-  if(!personal&&!filter&&/^(山水田园诗?|田园|归隐|隐逸)$/.test(normalize(query))){
+  if(section==='all'&&!filter&&/^(山水田园诗?|田园|归隐|隐逸)$/.test(normalize(query))){
     const included=new Set(collections.dongli.map(p=>p.content))
     source=collections.dongli.concat(source.filter(p=>!included.has(p.content)))
   }
@@ -445,7 +632,7 @@ function list(reset=true){
   const message=section==='saved'?'打开诗笺，点「收藏」留下喜欢的诗。':'读过的诗会留在这里。'
   $('#count').textContent=rows.length?'共 '+rows.length+' 首':
     personal&&!total?message:'没有找到，换个诗名或诗句试试。'
-  $('#topics').hidden=personal||!!filter||!!type||!!query
+  $('#topics').hidden=section!=='all'||!!filter||!!type||!!query
   $('#sources').hidden=personal
   $('#localNote').hidden=!personal
   $('#localNote').textContent=(section==='recent'?'只记录最近读过的 50 首。':'')+
@@ -478,12 +665,7 @@ $('#toList').onclick=()=>{
 for(const term of ['明月','思乡','送别','归隐','田园','风雪']){
   $('#topics').append(button(term,()=>{$('#query').value=term;list();$('#query').focus()}))
 }
-for(const tab of all('[data-list]'))tab.onclick=()=>{
-  if(section===tab.dataset.list&&section!=='all')return
-  section=tab.dataset.list
-  $('#filter').value=$('#genre').value=$('#query').value=''
-  list()
-}
+for(const tab of all('[data-list]'))tab.onclick=()=>selectList(tab.dataset.list)
 $('#clearRecent').onclick=e=>{
   if(e.currentTarget.textContent==='确认清空'){log.clear();list()}
   else e.currentTarget.textContent='确认清空'
@@ -494,6 +676,7 @@ $('#more').onclick=()=>{limit+=20;list(false)}
 $('#help').onclick=async()=>{
   if(section!=='all')$('#query').value=$('#genre').value=$('#filter').value=''
   section='all'
+  author=null
   if(current().volume||place==='dongli'){
     $('#query').value=$('#genre').value=''
     $('#filter').value=current().volume||place

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync,readdirSync,statSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {load} from 'cheerio'
+import {trails,poets} from '../experiments/yunyuan/src/trails.mjs'
 import {anthology,park,arrange,collections,verse,volumes} from '../experiments/yunyuan/src/poetry.mjs'
 
 const out=resolve(process.argv[2]||'build')
@@ -56,11 +57,16 @@ function checkType({title,author,content}){
   }
 }
 anthology.forEach(checkType)
+const guides=JSON.parse(read(asset(book.guides)))
+assert.deepEqual(book.selection,Object.keys(guides))
+for(const content of [JSON.stringify(guides),JSON.stringify({trails,poets})]){
+  checkType({title:'',author:'',content})
+}
 const data=JSON.parse(read(asset(book.src)))
 assert.equal(book.revision,data.revision)
 assert(read('garden/poetry-license.txt').includes('JackeyGao'))
 const poems=new Set(anthology.map(p=>p.content.replace(/[^\p{Script=Han}]/gu,'')))
-const {catalog,shelves,redirects}=arrange(data.scenes,true)
+const {catalog,shelves,redirects}=arrange(data.scenes,true,data.supplement)
 assert.equal(catalog.length,book.count)
 assert.deepEqual(new Set(Object.keys(models)),new Set(['overview',...Object.keys(park)]))
 const glb=readFileSync(join(out,asset(models.overview.model)))
@@ -115,6 +121,14 @@ for(const key of Object.keys(data.scenes)){
     const normalized=p.content.replace(/[^\p{Script=Han}]/gu,'')
     assert(!poems.has(normalized),p.title)
     poems.add(normalized)
+  }
+}
+for(const [key,rows] of Object.entries(data.supplement)){
+  for(const row of rows){
+    const p=verse(key,row)
+    checkType(p)
+    assert(p.content.replace(/\s/g,'').includes(p.first+p.punctuation+p.second),p.title)
+    poems.add(p.content.replace(/[^\p{Script=Han}]/gu,''))
   }
 }
 assert.equal(poems.size,book.count)

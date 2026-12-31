@@ -227,7 +227,7 @@ function bindVolumes(catalog){
     return item
   })
 }
-export function arrange(rows,full=false){
+export function arrange(rows,full=false,supplement={}){
   const shelves=Object.fromEntries(Object.keys(park).map(k=>[k,[]]))
   const redirects=new Map()
   const catalog=[]
@@ -265,6 +265,15 @@ export function arrange(rows,full=false){
     const content=new Set(rows.guanshan.map(p=>p.content))
     for(let i=catalog.length-1;i>=0;i--)if(content.has(catalog[i].content))catalog.splice(i,1)
     catalog.push(...rows.guanshan)
+  }
+  // Append only after legacy redirects and shared volumes have claimed their IDs.
+  for(const [place,additions] of Object.entries(supplement)){
+    const shelf=shelves[place]
+    for(const row of additions){
+      const p={...verse(place,row),place,index:shelf.length}
+      shelf.push(p)
+      catalog.push(p)
+    }
   }
   catalog.sort((a,b)=>Number(b.kind==='原选')-Number(a.kind==='原选'))
   return {shelves,catalog,redirects}

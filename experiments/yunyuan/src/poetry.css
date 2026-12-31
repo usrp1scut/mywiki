@@ -242,3 +242,70 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
   body #views{top:49%}
   #views #sound{margin-bottom:2px}
 }
+
+/* The map and the reading room share the original paper, ink and seals. */
+#map #browseRoutes,.trailActions button,#authors button{font:600 16px var(--serif);color:var(--jade)}
+#map #browseRoutes{padding-inline:10px;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--rule)}
+#map #browseRoutes:hover,.trailActions button:hover,#authors button:hover{color:var(--accent)}
+#journeys,#authors{font-family:var(--serif)}
+#journeys>p{font-size:16px;line-height:1.7;margin:14px 4px;color:var(--muted)}
+#journeys>button,#authors [data-author]{
+  display:grid;align-items:center;grid-template-columns:34px 1fr auto;
+  width:100%;text-align:left;column-gap:10px;row-gap:3px;
+  padding:14px 6px;border-bottom:1px solid var(--line)
+}
+#journeys>button:is(:hover,[aria-current]),#authors [data-author]:hover{background:var(--pale)}
+#journeys b,#authors b{font-weight:550;color:var(--accent)}
+#journeys [data-trail] b{font-size:19px;grid-row:1/3;text-align:center}
+#journeys strong{font-weight:650;letter-spacing:.07em;font-size:18px}
+#journeys span,#journeys small,#authors span{color:var(--muted);font:400 14px/1.6 var(--serif)}
+#journeys small{grid-row:1/3;grid-column:3}
+#journeys span{grid-column:2}
+#journeys>button[data-stop]{grid-template-columns:58px 1fr auto;padding-block:11px}
+#journeys [data-stop] img{width:50px;height:50px;object-fit:cover;border-radius:50%;grid-row:1/3}
+#journeys [data-stop] b{grid-column:3;grid-row:1;font-size:14px}
+#journeys [data-stop] span{grid-column:2/-1}
+#journeys [aria-current] strong::before{content:'• ';color:var(--accent)}
+.trailActions{display:flex;justify-content:space-evenly;padding-top:10px}
+.trailActions button{flex:1}
+.onTrail #another i{transform:rotate(-90deg)}
+#leaf .trailLink{color:var(--accent);font-size:15px;margin-top:-14px}
+#books{justify-content:space-between;gap:0}
+#authors{grid-column:1/-1}
+#authors [data-author]{grid-template-columns:4.6em 1fr auto;min-height:65px;letter-spacing:.03em}
+#authors b,#authors>strong{font-size:19px}
+#authors [data-author] strong{font-weight:500}
+#authors>button:not([data-author]){float:right;font-size:14px;text-decoration:underline;text-underline-offset:5px}
+#authors>strong{line-height:44px}
+#authors p{font-size:16px;line-height:1.85;color:var(--muted);margin:0 0 .7em}
+#collection.directory>:not(#books,#authors){display:none}
+.appreciation{margin:-.8em auto .4em}
+.appreciation summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;cursor:pointer;color:var(--jade);font:600 16px var(--serif);letter-spacing:.08em}
+.appreciation summary::-webkit-details-marker{display:none}
+.appreciation summary::after{content:'';height:7px;width:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.appreciation[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.appreciation summary:hover,.appreciation[open] summary{color:var(--accent)}
+.appreciation summary:focus-visible{outline:2px solid var(--accent)}
+.appreciation>div{padding:0 4% 1em;text-align:left}
+.appreciation h4{color:var(--accent);font-size:15px;letter-spacing:.15em;margin:1em 0 .25em}
+.appreciation p{margin:0;font:450 16px/1.95 var(--serif);text-align:justify}
+#leaf .appreciation button{font-size:15px;padding:0;text-align:left;margin-top:.6em;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:480px){
+  #journeys>button{padding:12px 0;grid-template-columns:24px 1fr auto;column-gap:7px}
+  #journeys small{grid-row:1}
+  #journeys span{grid-column:2/-1}
+  #journeys>button[data-stop]{grid-template-columns:42px 1fr auto}
+  #journeys [data-stop] img{width:38px;height:38px}
+  #journeys strong{font-size:16px;letter-spacing:0}
+  #authors [data-author]{grid-template-columns:3.5em 1fr auto;column-gap:4px;letter-spacing:0;padding:12px 0}
+  #authors b{font-size:17px}
+  #authors [data-author] strong{font-size:14px}
+  #map #browseRoutes,#books button{font-size:15px}
+  .appreciation>div{padding-inline:2%}
+}
+@media(max-width:370px){
+  #journeys [data-stop] b{font-size:12px}
+  #journeys [data-stop] strong{font-size:15px}
+  #authors [data-author] span{font-size:12px}
+  #books button{font-size:14px}
+}

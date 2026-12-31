@@ -54,6 +54,10 @@ by_scene = {key: characters("".join("".join(row[1:4]) for row in rows)) for key,
 usage = Counter(c for chars in by_scene.values() for c in chars)
 groups["shared"] = {c for c, count in usage.items() if count > 1}
 groups.update(by_scene)
+# Keep text unique to optional routes, essays and supplements off the first map.
+for name, file in [("trails", "src/trails.mjs"), ("guides", "assets/anthology/guides.json"),
+                   ("supplement", "assets/anthology/supplement.json")]:
+    groups[name] = characters((root / file).read_text())
 ranges = {}
 covered = set()
 for name, chars in groups.items():

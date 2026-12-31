@@ -1,11 +1,11 @@
 # 咫尺云园 · 诗词游园
 
-主站的原生搜索、阅读和技能树留在根路径。入口 `#daily-poetry` 使用飞桥静态图，打开 `/garden/` 才进入独立的三维游园页面。站点根目录执行 `yarn build`、`yarn check:garden` 后，可用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 本地预览。在本目录安装测试依赖后执行 `node --test tests/*.test.mjs`、`node tests/poetry.mjs`、`node tests/poetry-garden.mjs` 和 `node tests/verse-scenes.mjs`。运行 `yarn start` 时会先构建园景，修改园内代码后重新启动。完整的旧文档书签映射由正式构建生成。
+主站的原生搜索、阅读和技能树留在根路径。入口 `#daily-poetry` 使用飞桥静态图，打开 `/garden/` 才进入独立的三维游园页面。站点根目录执行 `yarn build`、`yarn check:garden` 后，可用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 本地预览。在本目录安装测试依赖后执行 `node --test tests/*.test.mjs`、`node tests/poetry.mjs`、`node tests/poetry-garden.mjs`、`node tests/poetry-trails.mjs` 和 `node tests/verse-scenes.mjs`。运行 `yarn start` 时会先构建园景，修改园内代码后重新启动。完整的旧文档书签映射由正式构建生成。
 
 - 总览中可直接点桃树、荷花、枫亭、雪梅月洞门、拱桥、松泉、楼阁、帆船、关城和草庐进入十景。也可以在底栏或「选景」中选择。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
 - 选景后可点「读全诗」「换一首」「接下句」。诗集支持按诗名、作者、正文、园景和体裁查找。入口例子有 [春桃](http://127.0.0.1:4179/garden/#spring) 与 [夏荷](http://127.0.0.1:4179/garden/#summer)。页面内手动调整天气后会保持选择，重新进入时恢复随诗变化。
 - `garden-build.mjs` 生成游园页面，用 `src/poetry-tour.js` 驱动交互。模型、灯光和镜头复用原实验的三维渲染器。季节模型由 `model/seasons.py` 生成，使用与下文相同的 Blender 环境。网页使用仓库内的 GLB、缩略图与静态预览。
-- 原站 `src/data/精选诗词表.js` 保留 29 首。另有 1,412 篇来自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。原始选集分为十四组，每组一百篇。篇名、断句和异文以数据源为基础，未逐篇校勘。选集包含记录所在的文件名、原文件从零起算的序号及仓库修订号。
+- 原站 `src/data/精选诗词表.js` 保留 29 首。另有 2,962 篇选自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。初选十四组各一百篇，关山补选十二篇，续选 1,550 篇。选篇保留来源文件和从零起算的序号。加上八篇陶诗与杨万里[《小池》](https://zh.wikisource.org/zh-hans/小池)，共 3,000 首。全库尚未逐首校勘。
 - `src/poetry.mjs` 中的 `arrange` 依诗题、题句、正文意象和原始分组，把撤下的六个场景中的诗篇分入原有八景。原分组和顺序保留以兼容旧书签。构建时按 `subjects` 为特定景物选诗。
 
 ## 随机入景与分享
@@ -17,6 +17,16 @@
 不带编号的链接（如 `#spring`）每次打开重新选诗。点「读全诗」或「接下句」后，地址带上作品编号。带编号的链接（含 `#spring/0`）、诗集点选、实景标记和旧书签始终定位到指定作品。不要为随机抽取重排书架，原顺序决定分享链接。
 - 在已安装 `bpy==4.5.3` 的 Python 3.11 环境中，分别运行 `python model/park.py` 和 `python model/landscapes.py` 生成总览、松间听泉和两岸归帆。输出的网页模型为 `assets/park.glb`、`assets/ravine.glb` 和 `assets/sail.glb`。更新实景后同步拍摄同名静态回退图及分景缩略图。旧实验仍可单独使用原模型。
 - 构建无需联网拉取诗库。如需重新选篇，在安装 Swift 和 Python 3 的 macOS 上检出上述修订，在本目录运行 `python3 model/anthology.py /path/to/chinese-poetry`。脚本读取《唐诗三百首》、唐诗、宋词与宋诗抽样文件，输出 `assets/anthology/`。更新选集后应复核四时的首篇与题句。
+
+## 续选、赏析和主题路线
+
+`assets/anthology/supplement.json` 单独保存 1,551 首续选，取自同一修订的唐诗、宋诗、宋词及《小池》。篇名、繁简、异体字、断句和个别明显讹字经过整理。例如《回乡偶书》采用 `poet.tang.5000.json` 第 475 号贺知章条目。和旧书架一样按题句安排园景。修改时只能在各景尾部追加，原书架迁移、关山双卷与东篱共用篇目先完成编号。不要用选诗脚本覆盖已经分配的书架。异文以题句为键，收在 `src/reading.mjs` 的 `variants`，不额外生成作品或足迹。
+
+`assets/anthology/guides.json` 的 300 个键是精选的阅读顺序。每条首项为原创短评，44 首另附词句、今译、背景与延伸阅读，长篇采用大意译述。链接用作品地址和显示标题表示。构建只将精选编号嵌进页面，首次展开「赏析」才请求静态导读。没有新增后端、账号或持久化记录。
+
+`src/trails.mjs` 保存六条主题路线及六个诗人专题。站点记录作品地址和正文中的题句，各专题先列四篇导读，再列作者的其他作品。路线进度仅由浏览器当前历史项和作品地址决定。刷新或前进后退可恢复站点，复制到新窗口只打开同一景同一首诗。
+
+在本目录执行 `node --test tests/trails.test.mjs` 校验旧书签、精选去重、延伸阅读、路线与诗人。用 `node tests/poetry-trails.mjs` 走查本地构建的六条路线与窄屏操作。检查全部诗篇、短评与路线的字形请在项目根目录运行 `yarn check:garden`。
 
 ## 诗集、收藏与足迹
 
