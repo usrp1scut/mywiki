@@ -9,6 +9,11 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+    inputs:
+      full_upload:
+        description: Re-upload all site files even if the cached hashes match
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -71,7 +76,9 @@ jobs:
           "$OSS_ENDPOINT" "$OSS_ACCESS_KEY_ID" "$OSS_ACCESS_KEY_SECRET" > ~/.ossutilconfig
     - name: Publish site
       if: steps.publish.outputs.current == 'true'
-      run: ossutil64 cp -r -u build/ oss://xiebo-pro/
+      env:
+        FULL_UPLOAD: ${{ inputs.full_upload || false }}
+      run: python3 -u scripts/publish_oss.py
     - name: Remove temporary OSS credentials
       if: always()
       run: rm -f ~/.ossutilconfig

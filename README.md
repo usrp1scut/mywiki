@@ -24,6 +24,18 @@ nvm use
 
  `yarn build`
 
+### 发布到 OSS
+
+`main` 的最新提交通过检查后，[Node.js CI](https://github.com/usrp1scut/mywiki/actions/workflows/node.js.yml) 调用
+`scripts/publish_oss.py`。构建与发布共用 60 分钟上限，普通推送与生活指南同步共用同一把发布锁。
+
+- 每次构建都计算文件内容的 SHA-256，对照 OSS 私有对象 `.deploy/site-sha256-v1.json`。首次发布或清单损坏时全量上传。只改文件时间不会触发上传。
+- 每批最多并发上传 16 个文件。静态资源全部成功后才上传 HTML，最后更新根目录的 `index.html`。Actions 的任务摘要记录改动文件数、字节数和分批耗时。
+- 上传前，清单仅保留内容未变的文件。全部成功后再写入完整清单。中途失败可重跑，已下线的文件不会从 OSS 自动删除，以便旧链接和缓存页面继续使用。
+- 如果有人在 OSS 手动修改或删除文件，可在 **Run workflow** 中选择 `main` 并勾选 `full_upload` 强制重传。常规发布无需勾选。
+
+本地运行 `python3 -B -m unittest discover -s tests -p 'test_publish_oss.py'`，测试使用临时目录，不访问 OSS。
+
 ### 首页与诗词游园
 
 [Wiki 首页](http://127.0.0.1:4179/) 直接提供搜索、笔记导航、技能树、博客与周报。原诗词位置的「入园赏诗」通往独立的[咫尺云园](http://127.0.0.1:4179/garden/)。首页只用静态插图，入园后按需加载三维模型和诗集。园内点右上角 Wiki 可以回到首页。旧的 `/directory/` 及其锚点仍然有效。
