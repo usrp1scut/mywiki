@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {anthology,collections,park,arrange,subjects} from './src/poetry.mjs'
+import {anthology,collections,park,arrange,subjects,fitsScene} from './src/poetry.mjs'
 
 const [out,source]=process.argv.slice(2)
 const root=fileURLToPath(new URL('.',import.meta.url))
@@ -61,8 +61,29 @@ const opening=Object.fromEntries(Object.keys(park).map(key=>[
   key,key==='guanshan'?shelves[key].slice(0,2*sampleSize):
     scenes[key].slice(0,sampleSize-(collections[key]?.length||0))
 ]))
+// Pick compact, complete poems across the shelf. Keep the original numbers
+// explicit so a cold preview can turn into a share link without renumbering.
+const more={},aliases={},works=new Map()
+for(const [key,rows] of Object.entries(shelves)){
+  for(const p of rows){
+    const ref=key+'/'+p.index
+    if(works.has(p.content))aliases[ref]=works.get(p.content)
+    else works.set(p.content,ref)
+  }
+  const rest=rows.slice(key==='guanshan'?2*sampleSize:sampleSize)
+  const topic=key==='dongli'||key==='guanshan'
+  let candidates=topic?rest:rest.filter(p=>fitsScene(key,p)&&p.content.length<=112)
+  if(!topic&&candidates.length<16)candidates=rest.filter(p=>fitsScene(key,p))
+  const count=Math.min(16,candidates.length)
+  const sample=Array.from({length:count},(_,i)=>candidates[Math.floor(i*candidates.length/count)])
+  more[key]=sample.map(({place,...p})=>p)
+}
+const sounds={}
+for(const name of ['leaves','rain','brook','dusk']){
+  sounds[name]=await asset(name,'mp3',await readFile(join(root,'assets/ambience',name+'.mp3')))
+}
 const book={
-  picks,
+  picks,more,aliases,
   revision, src:await asset('poems','json',raw),
   count:anthology.length+Object.values(scenes).flat().length,
   opening
@@ -71,7 +92,7 @@ await writeFile(join(out,'poetry-license.txt'),await read('assets/anthology/LICE
 const html=(await read('src/poetry.html'))
   .replace('/*CSS*/',css).replace('/*FONT*/',font).replace('/*JS*/',js)
   .replace('/*ORIGIN*/',manifest?.origin||'')
-  .replace('/*MODELS*/',()=>JSON.stringify({models,book}).replaceAll('<','\\u003c'))
+  .replace('/*MODELS*/',()=>JSON.stringify({models,book,sounds}).replaceAll('<','\\u003c'))
   .replace('/*NOTICES*/',()=>notices.replaceAll('--','—'))
 await writeFile(join(out,'index.html'),html)
 

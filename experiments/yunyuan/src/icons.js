@@ -1,4 +1,7 @@
 const paths={
+  bookmark:'M6 3h12v18l-6-4-6 4V3Z',
+  sound:'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+  silent:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5',
   play:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1',
   fold:'M5 9l7 7 7-7',
   layers:'M12 3 2 8l10 5 10-5-10-5M2 12l10 5 10-5M2 16l10 5 10-5',

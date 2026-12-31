@@ -1,6 +1,6 @@
 // Validate the production build without fetching anything from the live site.
 import assert from 'node:assert/strict'
-import {readFileSync,existsSync} from 'node:fs'
+import {readFileSync,existsSync,readdirSync,statSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {load} from 'cheerio'
 import {anthology,park,arrange,collections,verse,volumes} from '../experiments/yunyuan/src/poetry.mjs'
@@ -19,8 +19,18 @@ assert(!existsSync(join(out,'garden-assets')))
 const directory=load(read('directory/index.html'))
 assert(directory('a[href="/"]').length)
 const garden=load(read('garden/index.html'))
+// Report the full static deployment footprint, including optional media and
+// fallback posters. Transfer compression and browser cache are separate.
+const gardenDir=join(out,'garden')
+let footprint=0
+for(const path of readdirSync(gardenDir,{recursive:true})){
+  const stat=statSync(join(gardenDir,path))
+  if(stat.isFile())footprint+=stat.size
+}
+console.log('Garden files:',footprint,'bytes / 12 MB target')
+if(footprint>12_000_000)console.warn('Garden exceeds the 12 MB target')
 const asset=src=>join('garden',src)
-const {book,models}=JSON.parse(garden('#assets').text())
+const {book,models,sounds}=JSON.parse(garden('#assets').text())
 assert.equal(garden('link[rel=canonical]').attr('href'),wiki.origin+'/garden/')
 assert.equal(garden('a#wiki').attr('href'),'/')
 assert.equal(garden('#records,#toolsBundle,#term,iframe').length,0)
@@ -66,10 +76,20 @@ for(const key of ['overview',...Object.keys(park)]){
   for(const p of book.picks[key]||[])if(p)assert.deepEqual(shelves[key][p.index],p)
 
 }
+for(const key of ['leaves','brook','rain','dusk']){
+  assert(sounds[key].endsWith('.mp3'))
+  assert(readFileSync(join(out,asset(sounds[key]))).length>1024)
+}
 const opening=arrange(book.opening)
 for(const key of Object.keys(park)){
   const size=key==='guanshan'?16:8
   assert.deepEqual(opening.shelves[key],shelves[key].slice(0,size),'Opening poems changed on load: '+key)
+  const openingIds=new Set(opening.shelves[key].map(p=>p.index))
+  for(const p of book.more[key]){
+    assert.deepEqual({...p,place:key},shelves[key][p.index],key+'/'+p.index)
+    openingIds.add(p.index)
+  }
+  assert.equal(openingIds.size,key==='dongli'?12:24,'Incorrect number of opening poems: '+key)
 }
 assert.equal(new Set(shelves.guanshan.map(p=>p.content)).size,24)
 assert.equal(catalog.filter(p=>p.place==='guanshan').length,24)

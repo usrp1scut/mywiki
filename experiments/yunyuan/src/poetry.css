@@ -13,6 +13,8 @@ a{color:var(--jade);text-underline-offset:4px}
 #wiki{gap:4px;color:inherit;text-decoration:none}
 .mast .brand{gap:12px}
 .mast .brand span{font-size:21px}
+/* Focusing a moving landmark must never scroll the oversize mist layer. */
+#world,#stage,#pins{overflow:clip}
 #title b{top:calc(9em + 34px)}
 #pins button span{max-width:min(200px,65vw);text-overflow:ellipsis;overflow:hidden}
 #pins button.below span{bottom:auto;top:40px}
@@ -175,4 +177,68 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
 @media(max-width:740px) and (orientation:landscape){
   [data-place=guanshan] #actions button,#caption #volumes button{padding-inline:10px;font-size:14px}
   [data-place=guanshan] #actions i{display:none}
+}
+
+/* Reading stays on the existing sheet. Keep the landscape free of library controls. */
+#map .mapbar{gap:4px;justify-content:flex-start}
+.mapbar h2{margin-right:auto}
+#map .mapbar button,#poemSource{flex-shrink:0}
+#map #poemSource{margin-left:0}
+#map #savePoem,#map #toList{display:flex;align-items:center;justify-content:center;gap:5px;min-width:40px;color:var(--jade);font:500 14px var(--serif);padding:0 5px}
+#savePoem svg{width:16px;height:18px}
+#map #savePoem[aria-pressed=true]{color:var(--accent)}
+#savePoem[aria-pressed=true] svg{fill:currentColor}
+#books,#collection .shelfInfo,#topics{display:flex;grid-column:1/-1;align-items:center}
+#collection .shelfInfo{justify-content:space-between}
+#books{gap:24px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+#books button{min-width:44px}
+#topics button:hover{text-decoration:underline;text-underline-offset:4px}
+#books button,#topics button,#clearRecent{font:550 16px var(--serif);color:var(--muted)}
+#books button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px currentColor}
+#books button:hover,#clearRecent:hover,#topics button:hover{color:var(--accent)}
+#topics{gap:0 12px;flex-wrap:wrap}
+#topics button,#clearRecent{color:var(--jade);font-size:14px;min-width:40px}
+#topics:not([hidden]){grid-row:3;margin-bottom:-6px;justify-content:space-between}
+#collection #localNote{grid-column:1/-1}
+#query{font-size:16px}
+#map .mapbar:has(#savePoem:not([hidden])) h2{line-height:1.4}
+#leaf .choices~button+button{margin-left:10px}
+@media(max-width:660px){
+  #topics:not([hidden]){grid-row:4;gap:0 2px}
+  #map #savePoem span{display:none}
+  #map #savePoem,#map #toList{padding:0;min-width:34px}
+  #map .mapbar{gap:0}
+  #map #poemSource{font-size:13px;padding-inline:3px}
+  #map[data-page=leaf] .mapbar h2{font-size:15px;letter-spacing:0}
+}
+
+/* Clear the paper and keep orbit and zoom available while looking around. */
+#views{top:50%;transform:translateY(-50%)}
+#views button{border-radius:50%}
+#views #sound{position:relative;margin-bottom:6px}
+#sound::after{content:'';position:absolute;bottom:-4px;left:25%;width:50%;border-bottom:1px solid var(--line)}
+.immersed :is(.mast,#pins,#caption,#title){display:none}
+#viewHint{position:fixed;bottom:7vh;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--ink);background:var(--paper);font:500 15px var(--serif);padding:9px 18px;border-radius:22px;pointer-events:none}
+.immersed.atRest #views:not(:has(:focus-visible)){opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  #views,#pins button{transition:opacity .35s ease}
+  .atRest #pins button:not(:hover,:focus-visible,.hovered){opacity:.08}
+}
+@media(max-aspect-ratio:21/20){
+  body #views{top:auto;transform:translateX(-50%);flex-direction:row}
+  #views #sound{margin:0 6px 0 0}
+  #sound::after{left:auto;right:-4px;bottom:25%;height:50%;width:0;border-bottom:0;border-right:1px solid var(--line)}
+}
+@media(max-width:470px) and (orientation:portrait){
+  body #views,body[data-place=overview] #views{left:calc(50% - 19px)}
+  body #views button{width:clamp(34px,10vw,42px)}
+  #caption #help{right:6px}
+}
+@media(max-height:610px) and (orientation:landscape){
+  body #views{top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}
+  body #views button{min-height:clamp(30px,10vh,42px)}
+}
+@media(max-height:365px) and (orientation:landscape){
+  body #views{top:49%}
+  #views #sound{margin-bottom:2px}
 }

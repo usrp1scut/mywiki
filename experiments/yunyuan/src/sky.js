@@ -13,9 +13,26 @@ const seasonalSkies={
   summer:['#c6dedb','#f6f6df','#e1ebd9','#32695f','#e2a950'],
   autumn:['#edc49d','#fff0d5','#f0ddbf','#875744','#ce5730']
 }
-export function drawSky(canvas,mode,place){
+// A fixed paper sky per poem. Sun height is a ratio of the viewport.
+const times={
+  storm:['#909da1','#ffdda8','#dfc197','#684a38','#c9532a',.222],
+  snowDusk:['#95b1bf','#e1e7e7','#dce5eb','#345465','#fff3d9',.241],
+  snowDawn:['#c7d2dc','#ffe7cc','#e1e9e8','#657387','#f69862',.24],
+  haze:['#c2d6c9','#fff0c8','#e3e5c4','#38645d','#e99c43',.18],
+  dawn:['#bdcfd0','#ffe8c8','#eadaca','#496462','#e58348',.256],
+  amber:['#e7be96','#ffe1a5','#ead6b4','#754d39','#dd6438',.245],
+  noon:['#c6dfdd','#fff9de','#e5e6cb','#3a6257','#e8b554',.132],
+  clear:['#c0d2d3','#f7edcd','#d8ddc6','#355e53','#eda059',.157],
+  morning:['#c2d1bd','#ffedbf','#dfdfae','#496954','#ed9246',.22],
+  sunset:['#b39793','#ffc88b','#f4d3a6','#614d54','#d84a28',.28]
+}
+export function drawSky(canvas,mode,place,cue){
   const dpr=scale(innerWidth,innerHeight), w=canvas.width=innerWidth*dpr,h=canvas.height=innerHeight*dpr
-  const ctx=canvas.getContext('2d',{willReadFrequently:true}), [top,mid,bottom,ink,sun]=(mode==='sun'&&seasonalSkies[place])||skies[mode]
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  const hour=cue?.light
+  const snowLight=hour==='snowDusk'||hour==='snowDawn'
+  const paper=mode==='snow'&&snowLight?times[hour]:mode==='sun'&&(!snowLight&&times[hour]||seasonalSkies[place])
+  const [top,mid,bottom,ink,sun,altitude]=paper||skies[mode]
   let state=817
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
   const gradient=ctx.createLinearGradient(0,0,0,h)
@@ -23,7 +40,8 @@ export function drawSky(canvas,mode,place){
   ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
   const small=w/h<1.05
   const pass=place==='guanshan'
-  const skyX=small?w*.775:w*.77,skyY=h*(small?.186:h/dpr<550?.201:.176),radius=Math.min(h,w)*(pass?.056:.041)
+  const lowSun=!small&&pass&&hour==='sunset'&&mode==='sun'
+  const skyX=w*(small?.775:lowSun?.695:.77),skyY=h*(lowSun?.21:altitude||(small?.186:h/dpr<550?.201:.176)),radius=Math.min(h,w)*(pass?.056:.041)
   if(mode==='night'){
     ctx.fillStyle='#fff7cf'
     for(let i=0;i<180;i++){
@@ -60,7 +78,7 @@ export function drawSky(canvas,mode,place){
   }
   // Distant birds lead the eye towards the sun.
   ctx.lineCap='round';ctx.strokeStyle=mode==='night'?mid:'#334f4c'
-  for(const [a,b,k] of [[-.12,-.024,1],[-.145,.006,.67],[-.174,.025,.45],[-.088,-.005,.52],[-.059,.013,.31]]){
+  if(!['birds','geese','swallows','goose','egrets','passGeese','plume','gate','flurry','footprints'].includes(cue?.detail))for(const [a,b,k] of [[-.12,-.024,1],[-.145,.006,.67],[-.174,.025,.45],[-.088,-.005,.52],[-.059,.013,.31]]){
     const x=skyX+w*a,y=skyY+h*b,r=h*.014*k*(small?.65:1)
     ctx.globalAlpha=.82;ctx.lineWidth=Math.max(1,r*.13);ctx.beginPath()
     ctx.moveTo(x-r,y-r*.28);ctx.quadraticCurveTo(x-r*.18,y-r*.32,x,y+r*.26)

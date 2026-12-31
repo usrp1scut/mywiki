@@ -55,11 +55,14 @@
   </div>
 </header>
 <div id="views" role="group" aria-label="镜头控制">
+  <button id="quiet" title="沉浸观景" aria-label="沉浸观景" aria-pressed="false"><i data-icon="expand"></i></button>
+  <button id="sound" title="开启环境声" aria-label="开启环境声" aria-pressed="false"><i data-icon="silent"></i></button>
   <button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
   <button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
   <button id="reset" title="恢复视角" aria-label="恢复视角"><i data-icon="reset"></i></button>
   <button id="rotate" title="自动环游" aria-label="自动环游" aria-pressed="false"><i data-icon="orbit"></i></button>
 </div>
+<div id="viewHint" role="status" hidden>轻触画面唤回控件</div>
 <footer id="caption">
   <span class="hint"><i data-icon="hand"></i><span>点景寻诗 · 拖动环视</span></span>
   <nav id="walk" aria-label="四时十景"></nav>
@@ -73,19 +76,28 @@
 </footer>
 <dialog id="map" aria-labelledby="mapTitle">
   <div class="mapbar">
+    <button id="toList" aria-label="返回诗集列表" hidden><i data-icon="back"></i></button>
     <h2 id="mapTitle">四时十景</h2>
+    <button id="savePoem" aria-pressed="false" hidden><i data-icon="bookmark"></i><span>收藏</span></button>
     <a id="poemSource" target="_blank" rel="noopener" hidden>诗词出处</a>
     <button id="dismiss" aria-label="关闭"><i data-icon="close"></i></button>
   </div>
   <div id="destinations"></div>
   <div id="collection" hidden>
-    <input id="query" type="search" aria-label="搜诗名、诗人或诗句" placeholder="搜诗名、诗人或诗句" autocomplete="off">
+    <div id="books" role="group" aria-label="浏览诗集">
+      <button data-list="all" aria-pressed="true">全部诗词</button>
+      <button data-list="saved" aria-pressed="false">收藏</button>
+      <button data-list="recent" aria-pressed="false">足迹</button>
+    </div>
+    <input id="query" type="search" aria-label="搜诗名、诗人或诗句" placeholder="搜诗名、诗人、诗句或意象" autocomplete="off">
     <select id="filter" aria-label="选园景"><option value="">全园</option></select>
     <select id="genre" aria-label="选体裁"><option value="">全部</option><option>晋诗</option><option>唐诗</option><option>宋诗</option><option>宋词</option><option>原选</option></select>
-    <div id="count" role="status"></div>
+    <div class="shelfInfo"><div id="count" role="status"></div><button id="clearRecent" hidden>清空足迹</button></div>
+    <div id="topics" aria-label="按意象选诗"></div>
     <div id="shelf"></div>
     <button id="more">再看二十首</button>
-    <small>原站精选、<a href="https://zh.wikisource.org/zh-hans/陶淵明集" target="_blank" rel="noopener">陶渊明集</a>及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
+    <small id="localNote" hidden></small>
+    <small id="sources">原站精选、<a href="https://zh.wikisource.org/zh-hans/陶淵明集" target="_blank" rel="noopener">陶渊明集</a>及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
   </div>
   <article id="leaf" hidden></article>
 </dialog>

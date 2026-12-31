@@ -1,3 +1,5 @@
+import {verseScene,soundscape} from './verse-scene.js'
+import {findPoems,normalize,readingLog} from './reading.mjs'
 import {startScene} from './scene.js'
 import {drawSky} from './sky.js'
 import {icon} from './icons.js'
@@ -6,7 +8,7 @@ import {park,arrange,overview,scenes,seasons,volumes,shuffle,createPoemPicker} f
 
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
-const {models,book}=JSON.parse($('#assets').textContent)
+const {models,book,sounds}=JSON.parse($('#assets').textContent)
 const dialog=$('#map'),leaf=$('#leaf'),library=$('#collection'),destinations=$('#destinations')
 const marker=$('#landmark'),pins=all('[data-pin]'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const names={...seasons,...scenes}
@@ -34,17 +36,28 @@ for(const [key,[,title,,points,lights]] of Object.entries(seasons)){
 const heading=k=>names[k]?.[1]||'咫尺云园'
 let place='',index=0,mood='sun',manualWeather=false,scene,controller,rotating=false,sequence=0
 let {shelves:collections,catalog,redirects}=arrange(book.opening)
-let pending,limit=20
+// Supplement the offline prefix without ever treating an array position as a link ID.
+for(const [key,extra] of Object.entries(book.more)){
+  for(const row of extra){
+    const poem={...row,place:key}
+    collections[key].push(poem)
+    if(!catalog.some(p=>p.content===poem.content))catalog.push(poem)
+  }
+}
+let pending,limit=20,section='all',returnTo=null
 let storage
 try{storage=window.localStorage}catch{} // Private browsing may disable storage.
-const picker=createPoemPicker(storage)
+const log=readingLog(storage,book.aliases)
+const picker=createPoemPicker(storage,Math.random,()=>({
+  hour:new Date().getHours(),weather:manualWeather?mood:null
+}))
 const panoramas=[overview,collections.spring[0],collections.summer[1],collections.autumn[0],
   collections.winter[1],collections.systems[0],collections.weekly[0],collections.cloud[1]]
   .map((p,index)=>({...p,index,mood:'sun'}))
 const preview=(key,volume=key==='guanshan'?volumes[0]:undefined)=>
   picker.preview(key,key==='overview'?panoramas:collections[key],volume)
 const featured=i=>place==='guanshan'?collections[place][i*2+index%2]:book.picks[place]?.[i]||collections[place]?.[i]
-const at=(key,i)=>collections[key]?.[i]||book.picks[key]?.find(p=>p?.index===i)
+const at=(key,i)=>collections[key]?.find?.(p=>p.index===i)||book.picks[key]?.find?.(p=>p?.index===i)
 const current=()=>at(place,index)||overview
 function element(tag,text){
   const node=document.createElement(tag)
@@ -70,7 +83,38 @@ async function expand(){
 function verseTitle(p){
   return p.kind==='宋词'?p.title.split('·')[0]+' · '+p.content.split(/[。？！、，]/)[0]:p.title.replace(/首 (?:其)?([一二三四五六七八九十]+)$/,'首·其$1')
 }
-function paint(){drawSky($('#sky'),mood,place)}
+const sound=soundscape(sounds,$('#sound'),icon)
+let cue
+function paint(){
+  drawSky($('#sky'),mood,place,cue)
+  sound(place,mood,cue)
+}
+let quiet=false,idleTimer
+function wake(){
+  clearTimeout(idleTimer)
+  document.body.classList.remove('atRest')
+  if(!reduce.matches||quiet)idleTimer=setTimeout(()=>{
+    document.body.classList.add('atRest')
+    $('#viewHint').hidden=true
+  },quiet?2600:4200)
+}
+function immerse(on){
+  quiet=on
+  document.body.classList.toggle('immersed',on)
+  const control=$('#quiet')
+  control.setAttribute('aria-pressed',String(on))
+  control.title=on?'退出观景':'沉浸观景'
+  control.setAttribute('aria-label',control.title)
+  control.innerHTML=icon(on?'shrink':'expand')
+  $('#viewHint').hidden=!on
+  $('#viewHint').textContent=matchMedia('(pointer:coarse)').matches?'轻触画面唤回控件':'移动鼠标唤回控件，按 Esc 退出'
+  highlight()
+  scene?.emphasize(null)
+  wake()
+}
+$('#quiet').onclick=()=>immerse(!quiet)
+for(const event of ['pointermove','pointerdown','keydown','focusin'])document.addEventListener(event,wake,{passive:true})
+
 function weather(value){
   mood=value
   document.body.dataset.mood=value
@@ -90,6 +134,7 @@ $('#rotate').onclick=()=>rotate(!rotating)
 function motion(){
   $('#rotate').hidden=reduce.matches
   if(reduce.matches)rotate(false)
+  wake()
 }
 reduce.addEventListener('change',motion)
 motion()
@@ -111,6 +156,7 @@ function fly(key,i,replace=false){
   render(key,i)
 }
 function choose(slot){
+  if(quiet)return
   if(place==='overview'){
     if(park[slot])fly(slot)
     return
@@ -118,7 +164,7 @@ function choose(slot){
   const poem=featured(slots.indexOf(slot))
   if(!poem)return
   fly(place,poem.index,true)
-  read(place==='dongli'?poem.content.split('\n').findIndex(row=>row.includes(poem.first)):undefined)
+  read(poem.content.split('\n').findIndex(row=>row.includes(poem.first)))
 }
 pins.forEach((p,i)=>{
   p.onclick=()=>choose(slots[i])
@@ -126,6 +172,7 @@ pins.forEach((p,i)=>{
   p.onpointerleave=p.onblur=()=>scene?.emphasize(null)
 })
 function poster(retry=true){
+  if(quiet)immerse(false)
   controller?.abort()
   scene?.dispose();scene=null
   document.body.classList.remove('crossing','departing')
@@ -142,11 +189,11 @@ async function launch(){
   try{
     const view=await startScene($('#stage'),key=>models[key].model,{
       places,landmarks:park,title:heading,place:()=>place,open:choose,tooltip:highlight,
-      mood:()=>mood,fail:()=>poster()
+      mood:()=>mood,quiet:()=>quiet,fail:()=>poster()
     },local.signal)
     if(local.signal.aborted){view.dispose();return}
     scene=view
-    scene.rotate(rotating);scene.pause(dialog.open)
+    scene.rotate(rotating);scene.pause(dialog.open);scene.recite(cue)
     document.body.classList.remove('flat')
     $('#loading').hidden=true;$('#poster').hidden=true;$('#pins').hidden=false
   }catch(e){
@@ -163,6 +210,7 @@ async function render(key,i){
   place=key
   const p=full||i===undefined?preview(key):at(key,i)||at(key,0)
   index=p.index
+  cue=verseScene(key,p)
   picker.visited(key,p)
   if(!full&&i===undefined){
     // Back/forward restores the visit. A new visit to a bare scene draws again.
@@ -181,15 +229,16 @@ async function render(key,i){
   $('#walk').hidden=!full
   $('#backGarden').hidden=$('#actions').hidden=full
   $('.hint span').textContent=full?'点景入园 · 拖动环视':'点景物 · 读诗词'
-  if(!manualWeather||!origin)weather(p.mood)
-  else if(key!==origin)paint()
+  if(!manualWeather||!origin)weather(cue?.mood??p.mood)
+  else paint()
+  wake()
   pins.forEach((pin,n)=>{
     const poem=featured(n)
     const label=!full&&poem?verseTitle(poem):''
     pin.firstChild.textContent=label
     pin.setAttribute('aria-label','读《'+label+'》')
   })
-  if(key===origin)return
+  if(key===origin){scene?.recite(cue);return}
   const stamp=++sequence
   highlight(null)
   for(const b of all('[data-destination]'))b.setAttribute('aria-current',b.dataset.destination===key)
@@ -205,6 +254,7 @@ async function render(key,i){
   try{
     await scene.switchTo(key,depart)
     if(stamp===sequence){
+      scene.recite(cue)
       document.body.classList.remove('crossing','departing')
       $('#loading').hidden=true
     }
@@ -250,6 +300,7 @@ volumes.forEach(title=>{
 })
 document.addEventListener('keydown',e=>{
   if(dialog.open||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  if(quiet&&e.key==='Escape'){immerse(false);return}
   if(e.key==='Escape'&&place!=='overview')fly('overview')
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     const keys=Object.keys(names),i=keys.indexOf(place),right=e.key==='ArrowRight'
@@ -258,6 +309,9 @@ document.addEventListener('keydown',e=>{
 })
 function show(part,title){
   for(const node of [leaf,library,destinations])node.hidden=node!==part
+  if(!dialog.open)returnTo=null
+  $('#toList').hidden=part!==leaf||!returnTo
+  $('#savePoem').hidden=true
   $('#poemSource').hidden=true
   $('#mapTitle').textContent=title
   dialog.dataset.page=part.id
@@ -266,7 +320,7 @@ function show(part,title){
   scene?.pause(true)
   $('#dismiss').focus({preventScroll:true})
 }
-dialog.onclose=()=>scene?.pause(false)
+dialog.onclose=()=>{scene?.pause(false);wake()}
 dialog.onclick=e=>{
   if(e.target!==dialog)return
   const b=dialog.getBoundingClientRect()
@@ -284,10 +338,21 @@ $('#atlas').onclick=()=>{
 function pinReading(){
   if(location.hash==='#'+place)history.replaceState(null,'',location.pathname+'#'+place+'/'+index)
 }
+function saveState(){
+  const saved=log.has(current()),el=$('#savePoem')
+  el.hidden=false
+  el.setAttribute('aria-pressed',String(saved))
+  el.title=saved?'取消收藏':'收藏这首诗'
+  el.setAttribute('aria-label',el.title)
+  el.querySelector('span').textContent=saved?'已收藏':'收藏'
+}
+$('#savePoem').onclick=()=>{log.toggle(current());saveState()}
 function read(line){
   pinReading()
   const p=current()
   show(leaf,heading(place)+(p.volume?' · '+p.volume:''))
+  log.read(p)
+  saveState()
   leaf.replaceChildren(element('h3',verseTitle(p)),element('small',p.author))
   const poem=element('div','')
   poem.className='lines'
@@ -363,37 +428,72 @@ async function another(open=false,game=false){
 $('#another').onclick=()=>another()
 function list(reset=true){
   if(reset)limit=20
-  const term=$('#query').value.trim().toLowerCase().replace(/\s/g,'')
-  const author=term==='陶潜'?'陶渊明':term
+  const query=$('#query').value
   const type=$('#genre').value,filter=$('#filter').value
-  $('#mapTitle').textContent=filter==='dongli'?'山水田园诗':'诗集'
-  // A shared work remains discoverable under its old garden, too.
-  const source=volumes.includes(filter)?collections.guanshan:collections[filter]||catalog
-  let rows=source.filter(p=>(!type||p.kind===type)&&(!filter||p.place===filter||p.volume===filter)&&
-    (!term||p.author.includes(author)||[p.title,p.content,p.volume||''].some(s=>s.replace(/\s/g,'').toLowerCase().includes(term))))
-  if((!filter||filter==='dongli')&&['山水田园','山水田园诗','田园','归隐','隐逸'].includes(term)){
-    const featured=collections.dongli.filter(p=>!type||p.kind===type)
-    const included=new Set(featured.map(p=>p.content))
-    rows=featured.concat(rows.filter(p=>!included.has(p.content)))
+  const personal=section!=='all'
+  $('#mapTitle').textContent=!personal&&filter==='dongli'?'山水田园诗':'诗集'
+  for(const tab of all('[data-list]'))tab.setAttribute('aria-pressed',tab.dataset.list===section)
+  let source=personal?log.rows(section,at):
+    volumes.includes(filter)?collections.guanshan:collections[filter]||catalog
+  if(!personal&&!filter&&/^(山水田园诗?|田园|归隐|隐逸)$/.test(normalize(query))){
+    const included=new Set(collections.dongli.map(p=>p.content))
+    source=collections.dongli.concat(source.filter(p=>!included.has(p.content)))
   }
-  if(author)rows.sort((a,b)=>Number(b.author.endsWith('·'+author))-Number(a.author.endsWith('·'+author)))
-  $('#count').textContent=rows.length?'共 '+rows.length+' 首':'没有找到，换个诗名或诗句试试。'
+  const total=source.length
+  if(filter)source=source.filter(p=>p.place===filter||p.volume===filter)
+  const rows=findPoems(source,query,type,filter)
+  const message=section==='saved'?'打开诗笺，点「收藏」留下喜欢的诗。':'读过的诗会留在这里。'
+  $('#count').textContent=rows.length?'共 '+rows.length+' 首':
+    personal&&!total?message:'没有找到，换个诗名或诗句试试。'
+  $('#topics').hidden=personal||!!filter||!!type||!!query
+  $('#sources').hidden=personal
+  $('#localNote').hidden=!personal
+  $('#localNote').textContent=(section==='recent'?'只记录最近读过的 50 首。':'')+
+    (log.persistent?'仅保存在此浏览器。':'浏览器存储不可用，记录只保留到本页关闭。')
+  $('#clearRecent').hidden=section!=='recent'||!total
+  $('#clearRecent').textContent='清空足迹'
   const shelf=$('#shelf')
   shelf.replaceChildren()
   for(const p of rows.slice(0,limit)){
     const link=button('',()=>{
+      returnTo={top:dialog.scrollTop,id:p.place+'/'+p.index}
       history.pushState(null,'',location.pathname+'#'+p.place+'/'+p.index)
       render(p.place,p.index)
       read()
     })
+    link.dataset.poem=p.place+'/'+p.index
     link.append(element('strong',verseTitle(p)),element('small',p.author+' · '+(p.volume||heading(p.place))),element('span',p.first+(p.punctuation||'，')+p.second+'。'))
     shelf.append(link)
   }
   $('#more').hidden=rows.length<=limit
 }
+$('#toList').onclick=()=>{
+  const {top,id}=returnTo
+  show(library,'诗集')
+  list(false)
+  dialog.scrollTop=top
+  const focus=all('[data-poem]').find(el=>el.dataset.poem===id)
+  ;(focus||$('#query')).focus({preventScroll:true})
+}
+for(const term of ['明月','思乡','送别','归隐','田园','风雪']){
+  $('#topics').append(button(term,()=>{$('#query').value=term;list();$('#query').focus()}))
+}
+for(const tab of all('[data-list]'))tab.onclick=()=>{
+  if(section===tab.dataset.list&&section!=='all')return
+  section=tab.dataset.list
+  $('#filter').value=$('#genre').value=$('#query').value=''
+  list()
+}
+$('#clearRecent').onclick=e=>{
+  if(e.currentTarget.textContent==='确认清空'){log.clear();list()}
+  else e.currentTarget.textContent='确认清空'
+}
+$('#clearRecent').onblur=e=>e.currentTarget.textContent='清空足迹'
 $('#query').oninput=$('#filter').onchange=$('#genre').onchange=()=>list()
 $('#more').onclick=()=>{limit+=20;list(false)}
 $('#help').onclick=async()=>{
+  if(section!=='all')$('#query').value=$('#genre').value=$('#filter').value=''
+  section='all'
   if(current().volume||place==='dongli'){
     $('#query').value=$('#genre').value=''
     $('#filter').value=current().volume||place

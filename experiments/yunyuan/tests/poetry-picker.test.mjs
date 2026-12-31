@@ -36,7 +36,10 @@ test('preview follows the visitor into the scene when the full book arrives',()=
   const picker=createPoemPicker(memory(),()=>.99999)
   const poems=shelves.spring
   const first=picker.preview('spring',poems.slice(0,8))
-  assert.equal(first,poems[7])
+  // Spring wind in the snow song is a simile, not a spring opening.
+  assert.equal(poems[7].title,'白雪歌送武判官归京')
+  assert.equal(poems[7].mood,'snow')
+  assert.equal(first,poems[6])
   assert.equal(picker.preview('spring',poems),first)
   picker.visited('spring',first)
   assert.equal(picker.draw('spring',poems),poems.at(-1))
@@ -116,4 +119,26 @@ test('Dongli adds eight Jin poems without duplicating shared works or moving old
   for(const [key,rows] of Object.entries(original.shelves)){
     if(key!=='dongli')assert.deepEqual(shelves[key],rows)
   }
+})
+
+test('one full Dongli cycle before repeats, then keep five recent poems out',()=>{
+  const storage=memory(),items=shelves.dongli
+  const history=[]
+  for(let i=0;i<19;i++){
+    const picker=createPoemPicker(storage,()=>0)
+    const p=picker.preview('dongli',items)
+    assert(!history.slice(-5).includes(p.index))
+    history.push(p.index)
+    picker.visited('dongli',p)
+  }
+  assert.equal(new Set(history.slice(0,12)).size,12)
+})
+
+test('weather and local hour weight but do not force random openings',()=>{
+  const items=[{index:0,mood:'sun',first:'晨起',second:'山水'},{index:1,mood:'rain',first:'夜雨',second:'清溪'}]
+  const choose=(ctx,roll)=>createPoemPicker(memory(),()=>roll,()=>ctx).draw('systems',items)
+  assert.equal(choose({weather:'rain'},.34),items[1])
+  assert.equal(choose({weather:'rain'},.02),items[0])
+  assert.equal(choose({hour:8},.62),items[0])
+  assert.equal(choose({hour:22},.62),items[1])
 })

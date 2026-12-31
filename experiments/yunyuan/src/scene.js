@@ -1,3 +1,4 @@
+import {setPoemEffect} from './poem-motion.js'
 import {breeze} from './breeze.js'
 import {budget,scale,light} from './budget.js'
 import {views,landmarks as originalLandmarks,slots} from './places.mjs'
@@ -195,7 +196,7 @@ export async function startScene(host,source,callbacks,signal){
   const pins=slots.map(name=>({name,p:V(),el:document.querySelector('[data-pin="'+name+'"]')}))
   let width,height,dist,frameRect,frame=0,last=-1,phase=0,mode='sun',paused=false,ended=false,move=null,drag=null
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  let activity=null,drift=0
+  let activity=null,drift=0,recital=null,verseTime=0,skiff=0
   let panel=false,rotation=false,selected=null
   const bounds=document.querySelector('#frame')
   const marker=document.querySelector('#landmark')
@@ -226,6 +227,8 @@ export async function startScene(host,source,callbacks,signal){
   function layout(){
     const old=dist?cam.position.distanceTo(ctrl.target)/dist:1
     const box=bounds.getBoundingClientRect()
+    // The observer also fires once immediately after mount, at identical size.
+    if(width!==innerWidth||height!==innerHeight||box.width!==frameRect?.width||box.height!==frameRect?.height)recital=null
     frameRect=box
     width=innerWidth;height=innerHeight
     const ratio=width/height
@@ -263,8 +266,57 @@ export async function startScene(host,source,callbacks,signal){
   ctrl.target.copy(baseTarget);cam.position.copy(homeDir).add(baseTarget)
   layout()
   function go(to,zoom,dir=homeDir,duration=390){
+    recital=null
     move={duration,from:cam.position.clone(),focus:ctrl.target.clone(),end:dir.clone().multiplyScalar(zoom*dist).add(to),to,time:performance.now()}
     last=-1
+  }
+  // One slow excursion from the reader's current angle, then precisely back.
+  // Use render time, so reading a poem or switching tabs pauses the camera.
+  function recite(cue){
+    if(key==='overview')return
+    parts.detail=cue?.detail
+    parts.hour=cue?.light
+    if(key!=='dongli')setPoemEffect(root,parts,parts.detail)
+    verseTime=0
+    theme(mode)
+    // If the reader pages through poems quickly, return to the same origin
+    // instead of accumulating zoom or angle from every interrupted excursion.
+    const home=recital?.position&&recital
+    recital=null
+    if(!cue||reduce.matches||rotation||touches.size)return
+    recital={cue,home,elapsed:0,duration:4.8}
+  }
+  function glance(delta){
+    const r=recital
+    if(!r.position){
+      r.position=r.home?.position||cam.position.clone()
+      r.target=r.home?.target||ctrl.target.clone()
+      r.home=null
+      r.start=cam.position.clone();r.from=ctrl.target.clone()
+      const offset=r.position.clone().sub(r.target)
+      const ratio=offset.length()/dist
+      if(ratio<.82){recital=null;return}
+      r.focus=V(...r.cue.focus)
+      const small=width/height<1.35||light
+      // Leave a strip of paper between the water, vertical toolbar and dock.
+      const field=key==='dongli',bound=field?(small?1:1.6):small?.57:.94
+      r.focus.x=T.MathUtils.clamp(r.focus.x,-bound,bound)
+      r.focus.y=T.MathUtils.clamp(r.focus.y,.76,2.15)
+      r.focus.z=T.MathUtils.clamp(r.focus.z,field?-1.3:-.68,2.4)
+      const angle=new T.Spherical().setFromVector3(offset)
+      angle.theta+=r.cue.arc*(small?.82:1)
+      angle.phi=T.MathUtils.clamp(angle.phi-(r.cue.tilt||0)*(small?.72:1),ctrl.minPolarAngle,ctrl.maxPolarAngle)
+      const zoom=field?(small?.956:.923):small?.98:r.focus.y>2?.968:.949
+      r.offset=offset.setFromSpherical(angle).multiplyScalar(zoom)
+      r.focus.lerp(r.target,.63)
+      r.offset.add(r.focus)
+    }
+    r.elapsed+=delta
+    const progress=Math.min(1,r.elapsed/r.duration)
+    const f=Math.sin(Math.PI*progress)**2
+    ctrl.target.lerpVectors(progress<.5?r.from:r.target,r.focus,f)
+    cam.position.lerpVectors(progress<.5?r.start:r.position,r.offset,f)
+    if(progress===1)recital=null
   }
   function theme(name){
     const [a,b,c,d,e,f]=moods[name]
@@ -287,6 +339,50 @@ export async function startScene(host,source,callbacks,signal){
       halo.visible=!!pos&&mode==='night'
       if(pos)halo.position.set(...pos)
       halo.material.opacity=.59
+    }
+    if(key==='dongli'){
+      const warm=['birds','wine'].includes(parts.detail)
+      if(mode==='sun'&&(warm||parts.detail==='chimney')){
+        sun.color.set(warm?0xffbf73:0xffdb9d)
+        rim.intensity=warm?1.04:.7
+        hemi.intensity=warm?1.56:1.85
+        water.material.uniforms.color.value.set(warm?0x93ad98:0x82b4ad)
+        if(warm){
+          for(const mat of luminous)mat.emissiveIntensity=.83
+          lights[0].intensity=1.8
+          if(parts.detail==='wine'){
+            lights[2].position.set(4.32,2.13,1.88)
+            lights[2].intensity=1.65
+          }
+        }
+      }
+    }
+    const {detail,hour}=parts
+    if(key!=='dongli'&&mode==='sun'){
+      if(hour==='amber'||hour==='sunset'||hour==='storm'||hour==='dawn'){
+        const late=hour==='sunset'||hour==='storm'
+        sun.color.set(late?0xffbe7c:0xffdeaa)
+        hemi.intensity=late?1.56:1.85
+        rim.intensity=late?.96:.73
+        water.material.uniforms.color.value.set(late?0x92a89a:0x89bab3)
+        if(late)for(const mat of luminous)mat.emissiveIntensity=.86
+      }
+    }
+    if(mode==='snow'&&hour==='snowDusk'){
+      hemi.color.set(0xc2dbf0);hemi.intensity=1.46
+      sun.color.set(0xbcd5eb);sun.intensity=1.35
+      water.material.uniforms.color.value.set(0x608690)
+    }
+    const warmth=detail==='beacon'||detail==='watch'||detail==='hearth'||detail==='footprints'||detail==='bell'
+    if(warmth||detail==='flurry'&&hour==='snowDusk'){
+      const i=detail==='watch'?3:0
+      const lit=mode==='night'||mode==='snow'&&hour==='snowDusk'||detail==='beacon'
+      if(lit){
+        lights[i].intensity=5.1
+        halos[i].visible=true
+        halos[i].material.opacity=.68
+        for(const mat of luminous)mat.emissiveIntensity=1.46
+      }
     }
     weather.visible=mode!=='sun'
     weather.material.color.set(mode==='night'?0xffda7c:0xf3faff)
@@ -327,12 +423,12 @@ export async function startScene(host,source,callbacks,signal){
   let picked=null
   on(canvas,'pointerdown',e=>{
     picked=null
-    touches.add(e.pointerId);move=null
+    touches.add(e.pointerId);move=recital=null
     drag=touches.size===1&&e.button===0?[e.clientX,e.clientY]:null
   })
   on(canvas,'pointermove',e=>{
     if(drag&&Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)>6)drag=null
-    if(e.pointerType==='mouse'&&!e.buttons){
+    if(e.pointerType==='mouse'&&!e.buttons&&!callbacks.quiet?.()){
       const area=pick(e)
       if(hovered!==area&&!panel){hovered=area;lightSelection()}
       callbacks.tooltip(area,e)
@@ -358,11 +454,11 @@ export async function startScene(host,source,callbacks,signal){
   on(canvas,'click',()=>{
     const area=picked
     picked=null
-    if(area&&!panel)callbacks.open(area)
+    if(area&&!panel&&!callbacks.quiet?.())callbacks.open(area)
   })
   on(canvas,'webglcontextlost',e=>{e.preventDefault();paused=true;callbacks.fail()})
   on(window,'resize',layout)
-  ctrl.addEventListener('start',()=>{move=null;last=-1})
+  ctrl.addEventListener('start',()=>{move=recital=null;last=-1})
   ctrl.addEventListener('change',()=>{if(reduce.matches||paused)last=-1})
   function resume(){
     cancelAnimationFrame(frame)
@@ -372,7 +468,7 @@ export async function startScene(host,source,callbacks,signal){
   on(document,'visibilitychange',resume)
   on(reduce,'change',()=>{
     water.material.uniforms.splash.value.z=-10
-    theme(mode);resume()
+    recital=null;theme(mode);resume()
   })
   function draw(now){
     if(ended||document.hidden||paused)return
@@ -386,15 +482,46 @@ export async function startScene(host,source,callbacks,signal){
       cam.position.lerpVectors(move.from,move.end,f);ctrl.target.lerpVectors(move.focus,move.to,f)
       if(f>=1)move=null
     }
+    if(recital&&!move&&!still)glance(delta)
+    const detail=parts.detail
+    if(!still&&detail)verseTime+=delta
+    const t=still?2.5:verseTime
+    parts.effect?.update(t,mode)
+    if(parts.life){
+      parts.life(verseTime,parts.detail,still,mode)
+      if(!still&&parts.detail==='water'&&mode!=='snow'&&verseTime>1&&verseTime<1.12&&phase-water.material.uniforms.splash.value.z>2){
+        water.material.uniforms.splash.value.set(1.52,-4.9,phase)
+      }
+    }
+    if(detail&&!still&&mode!=='snow'){
+      // Use the same water displacement as a tap. Never overwrite a fresh tap.
+      const hit=water.material.uniforms.splash.value
+      const contact=(x,z,age)=>{
+        if(age>=0&&age<.11&&phase-hit.z>2.18)hit.set(x,-z,phase)
+      }
+      if(detail==='dragonfly'&&mode==='sun')contact(-1.27,3.44,t%6.8-2.26)
+      if(detail==='dew')contact(4.51,.23,t%3.85-.885)
+      if(detail==='springWater'||detail==='cascade')contact(.03,1.05,t%4-.89)
+      if(detail==='arch'||detail==='crossing')contact(-1.59,1.57,t%5-1.42)
+      if(detail==='bell')contact(-.48,3.7,t%4-1.25)
+      if(detail==='petals'||detail==='lotus')contact(-.69,3.9,t%5-1.39)
+      if(detail==='ford')contact(-2.49,2.51,t%5-1.14)
+      if(detail==='wake'||detail==='sail')contact(-3.44+drift,1.29,t%4.8-1.26)
+      if(detail==='skiff')contact(-.59+skiff,3.14,t%4.8-1.37)
+    }
     ctrl.autoRotate=rotation&&!panel&&!move&&!still&&!travel
     ctrl.update(delta)
-    document.body.classList.toggle('closeup',cam.position.distanceTo(ctrl.target)<dist*.94)
-    tick(parts,phase,hovered,delta,activity,still)
+    document.body.classList.toggle('closeup',!recital&&cam.position.distanceTo(ctrl.target)<dist*.94)
+    tick(parts,phase,hovered,delta,activity,still,t)
     breeze(parts,phase,mode==='rain')
+    if(boats.length){
+      const to=detail==='skiff'?1.37*ease(t/4.8):0
+      skiff=still?0:T.MathUtils.damp(skiff,to,3,delta)
+    }
     for(const o of boats){
       o.position.y=.025*Math.sin(phase*1.65)
       o.rotation.z=.028*Math.cos(phase*1.2)
-      o.position.x=.56+.19*Math.sin(.44*phase)
+      o.position.x=.56+skiff+.19*Math.sin(.44*phase)
     }
     if(key==='overview'){
       for(const sail of parts.weekly){
@@ -405,14 +532,15 @@ export async function startScene(host,source,callbacks,signal){
       positionMarker()
     }
     if(key==='weekly'){
-      const offset=activity?.voyage??0
-      drift=still?offset:T.MathUtils.damp(drift,offset,4,delta)
+      const offset=activity?.voyage??(detail==='sail'?.63*ease(t/4.35):detail==='shore'?-.49:0)
+      drift=still?(activity?.voyage??0):T.MathUtils.damp(drift,offset,4,delta)
+      const travelX=drift+(detail==='sail'?.124:.26)*Math.sin(.41*phase)
       for(const ship of parts.A){
-        ship.position.x=-.763+drift+.26*Math.sin(.41*phase)
+        ship.position.x=-.763+travelX
         ship.position.y=.033*Math.sin(1.09*phase)
         ship.rotation.z=.017*Math.sin(.93*phase)
       }
-      lights[0].position.x=halos[0].position.x=places.weekly.lights[0][0]+drift+.26*Math.sin(.41*phase)
+      lights[0].position.x=halos[0].position.x=places.weekly.lights[0][0]+travelX
     }
     if(boats.length){
       const x=boats[0].position.x+1.078
@@ -425,10 +553,11 @@ export async function startScene(host,source,callbacks,signal){
       if(f>=1){travel.done();travel=null;packet.visible=trail.visible=false}
     }
     if(weather.visible){
-      const v=mode==='snow'?.79:mode==='rain'?6.72:.21
+      const bluster=mode==='snow'&&(detail==='flurry'||detail==='banner'||detail==='footprints')
+      const v=bluster?1.29:mode==='snow'?.79:mode==='rain'?6.72:.21
       for(let i=0;i<drops.drawRange.count;i++){
         const [x,y,z,k]=seeds[i]
-        coords.setXYZ(i,x+.39*Math.sin(k*79+phase),((y+phase*v*(.71+k*.35))%10)*(mode==='night'?.48:1)*-1+(mode==='night'?5.3:10),z)
+        coords.setXYZ(i,x+.39*Math.sin(k*79+phase)+(bluster?1.21*Math.sin(phase*.82+y):0),((y+phase*v*(.71+k*.35))%10)*(mode==='night'?.48:1)*-1+(mode==='night'?5.3:10),z)
       }
       coords.needsUpdate=true
     }
@@ -481,6 +610,7 @@ export async function startScene(host,source,callbacks,signal){
     reflectionDirty=true;last=-1
   }
   async function switchTo(next,depart){
+    recital=null
     const seq=++ticket
     pending?.abort()
     pending=new AbortController()
@@ -505,6 +635,7 @@ export async function startScene(host,source,callbacks,signal){
     retain(next,model)
     water.material.uniforms.splash.value.z=-10
     key=next
+    skiff=drift=0
     ;({root,luminous,pickable,parts}=model)
     scene.add(root)
     boats=parts.Boat||[]
@@ -532,14 +663,14 @@ export async function startScene(host,source,callbacks,signal){
   host.append(canvas)
   draw(performance.now())
   return {
-    theme,reset(){
+    theme,recite,reset(){
       if(!panel)return go(baseTarget,1)
       move=null
       ctrl.target.copy(baseTarget)
       cam.position.copy(homeDir).multiplyScalar(dist).add(baseTarget)
       last=-1
     },
-    rotate(v){rotation=v;last=-1},
+    rotate(v){rotation=v;if(v)recital=null;last=-1},
     zoom(f){const d=T.MathUtils.clamp(cam.position.distanceTo(ctrl.target)*f,ctrl.minDistance,ctrl.maxDistance)
       go(ctrl.target.clone(),d/dist,cam.position.clone().sub(ctrl.target).normalize())},
     switchTo,

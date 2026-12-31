@@ -65,33 +65,61 @@ export function shuffle(items){
 // inscription. Prefer pairs that evoke the landscape on their own.
 const motifs={
   spring:/春|桃花|烟花三月|海棠|早莺|杏花|新燕|杨柳|芳菲/,
-  summer:/荷|莲|芙蓉|夏|暑|纳凉|菡萏|藕花|芰|绿阴/,
+  summer:/荷(?!锄|笠|担|薪|戈|衣|恩|重|蓑)|莲(?!花峰)|芙蓉|夏|暑|纳凉|菡萏|藕花|芰|绿阴/,
   autumn:/秋|霜叶|枫|红叶|重阳|落木|叶声落|菊|寒蝉/,
   winter:/冬|雪|寒梅|腊梅|冰|冻|腊月/,
-  network:/桥|渡|津|岸|水|溪|江|波/,
+  network:/桥|渡|津渡|岸|水|溪|江|波/,
   systems:/松|泉|竹|瀑|涧|山|溪|峰|壑|林|古木/,
   cloud:/楼|阁|登|塔|高处|望远|云|台上|诸峰/,
-  weekly:/舟|帆|船|渔|两岸|烟涛|江上|江南|归去/
+  weekly:/舟|帆|船|渔|两岸|烟涛|江上|江岸|江水|浦口|兰桡|扁舟|归棹/
 }
 
-export function createPoemPicker(storage,random=Math.random){
+const blizzard=p=>p.title==='白雪歌送武判官归京'
+export function fitsScene(key,p){
+  const image=p.first+p.second
+  if(key==='spring'&&(blizzard(p)||/冬日|冬夜|寒冬|暮雪|塞上雪/.test(p.title+image)))return false
+  if(key==='summer'&&/秋|冬|霜|莲花峰/.test(image))return false
+  if(key==='cloud'&&/青楼|云鬟/.test(image))return false
+  return !motifs[key]||motifs[key].test(p.first+p.second)
+}
+// Weights favour the chosen weather and the time of day without locking out variety.
+function affinity(p,{weather,hour}={}){
+  const line=p.first+p.second
+  let weight=weather&&weather===p.mood?4:1
+  if(!weather){
+    if(hour<6||hour>=20)weight+=(p.mood==='night'||/思乡|不寐|夜静/.test(line))?2:0
+    else if(hour<10)weight+=/晓|晨|早|朝阳|初日|新晴/.test(line)?2:0
+    else if(hour>=17)weight+=/晚|暮|斜阳|落日|日夕|归鸟|思归|乡愁/.test(line)?2:0
+    else if(p.mood==='sun')weight++
+  }
+  return weight
+}
+
+export function createPoemPicker(storage,random=Math.random,context=()=>({})){
   const previews=new Map(),recent=new Map()
   const scope=(key,volume)=>'yunyuan.poems.'+key+(volume?'.'+volume:'')
-  function historyFor(id){
+  function historyFor(id,limit=5){
     if(!recent.has(id)){
       let saved
       try{saved=JSON.parse(storage?.getItem(id)??'[]')}catch{}
-      recent.set(id,Array.isArray(saved)?saved.filter(Number.isInteger).slice(0,5):[])
+      recent.set(id,Array.isArray(saved)?saved.filter(Number.isInteger).slice(0,limit):[])
     }
     return recent.get(id)
   }
-  function draw(key,items,volume,pattern){
-    const pool=items.filter(p=>p.volume===volume&&p.aliasOf===undefined)
-    const skip=historyFor(scope(key,volume)).slice(0,Math.max(0,pool.length-1))
+  function draw(key,items,volume,match=false){
+    const id=scope(key,volume)
+    const pool=items.filter(p=>p.volume===volume&&p.aliasOf===undefined&&!(key==='spring'&&blizzard(p)))
+    const skip=historyFor(id).slice(0,Math.max(0,pool.length-1))
     const choices=pool.filter(p=>!skip.includes(p.index))
-    const matched=pattern?choices.filter(p=>pattern.test(p.first+p.second)):[]
-    const options=matched.length?matched:choices
-    return options[Math.floor(random()*options.length)]
+    const matched=match?choices.filter(p=>fitsScene(key,p)):[]
+    const eligible=matched.length?matched:choices
+    const seen=historyFor(id+'.seen',120)
+    const fresh=eligible.filter(p=>!seen.includes(p.index))
+    const options=fresh.length?fresh:eligible
+    const timing=context()
+    const weights=options.map(p=>affinity(p,timing))
+    let roll=random()*weights.reduce((a,b)=>a+b,0)
+    return options.find((p,i)=>(roll-=weights[i])<0)||options.at(-1)
   }
   return {
     // “换一首” and quizzes draw from the whole shelf or the active volume.
@@ -99,7 +127,7 @@ export function createPoemPicker(storage,random=Math.random){
     // Keep a preview stable until the visitor actually opens that scene.
     preview(key,items,volume){
       const id=scope(key,volume)
-      if(!previews.has(id))previews.set(id,draw(key,items,volume,motifs[key]))
+      if(!previews.has(id))previews.set(id,draw(key,items,volume,true))
       return previews.get(id)
     },
     visited(key,poem){
@@ -107,8 +135,13 @@ export function createPoemPicker(storage,random=Math.random){
       previews.delete(id)
       const index=poem.aliasOf??poem.index
       const list=[index,...historyFor(id).filter(i=>i!==index)].slice(0,5)
+      const seen=[index,...historyFor(id+'.seen',120).filter(i=>i!==index)].slice(0,120)
       recent.set(id,list)
-      try{storage?.setItem(id,JSON.stringify(list))}catch{}
+      recent.set(id+'.seen',seen)
+      try{
+        storage?.setItem(id,JSON.stringify(list))
+        storage?.setItem(id+'.seen',JSON.stringify(seen))
+      }catch{}
     }
   }
 }
@@ -121,7 +154,7 @@ export const seasons={
 }
 export function verse(place,row){
   const [kind,title,author,content,first,second,file,offset=null]=row
-  const mood=place==='winter'||/雪/.test(first+second)?'snow':/夜|星|(?<![一二三四五六七八九十正腊])月/.test(first+second)?'night':/雨/.test(first+second)?'rain':'sun'
+  const mood=place==='winter'||blizzard({title})||/雪/.test(first+second)?'snow':/夜|星|(?<![一二三四五六七八九十正腊])月/.test(first+second)?'night':/雨/.test(first+second)?'rain':'sun'
   const punctuation=content.replace(/\s/g,'').includes(first+'。'+second)?'。':'，'
   const dynasty=kind==='晋诗'?'东晋':kind==='唐诗'?'唐':'宋'
   return {kind,title,punctuation,author:dynasty+'·'+author,content,first,second,mood,file,offset}

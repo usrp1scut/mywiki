@@ -1,3 +1,4 @@
+import {fieldLife} from './dongli-motion.js'
 import {rig,vapor,rise} from './breeze.js'
 import {resource} from './resources.js'
 import * as T from 'three'
@@ -65,7 +66,7 @@ export async function unpackModel(bytes,loader,key,signal,print,landmarks){
     }
     if(o.userData.area)pickable.push(o)
   })
-  rig(parts)
+  rig(parts,key)
   if(current)parts.current=current
   if(key==='tools')toolTiles.forEach((_,i)=>character(parts['Sort'+i][0],i,print))
   if(key==='life'){
@@ -91,10 +92,12 @@ export async function unpackModel(bytes,loader,key,signal,print,landmarks){
     smoke.frustumCulled=false
     const puff=new T.Object3D()
     parts.scatter=time=>{
+      const straight=parts.detail==='plume',wind=parts.detail==='banner'
+      smoke.material.opacity=straight?.121:.068
       for(let i=0;i<smoke.count;i++){
         const age=(i/smoke.count+time*.19)%1
-        const r=(.12+.32*age)*Math.sin(Math.PI*age)**.48
-        puff.position.set(-5.22-.53*age*age+.073*Math.sin(9*age-time),3.39+age*2.65,-1.18+.11*Math.cos(12*age))
+        const r=(.12+(straight?.106:.32)*age)*Math.sin(Math.PI*age)**.48
+        puff.position.set(-5.22-(straight?.064:wind?1.42:.53)*age*age+.073*Math.sin(9*age-time),3.39+age*(straight?3.33:2.65),-1.18+.11*Math.cos(12*age))
         puff.scale.set(r,.31,r)
         puff.rotation.set(0,i,time*.34)
         puff.updateMatrix()
@@ -108,21 +111,26 @@ export async function unpackModel(bytes,loader,key,signal,print,landmarks){
     smoke.position.set(-.71,3.88,-1.73)
     smoke.scale.set(1.33,1.52,1.33)
     root.add(smoke)
-    parts.scatter=t=>rise(smoke,t*.45,false)
+    parts.life=fieldLife(root,parts)
+    parts.scatter=t=>rise(smoke,t*(parts.detail==='chimney'?.64:.4),false)
   }
-  if(key==='spring'||key==='autumn'){
-    const blossom=key==='spring'
+  if(key==='spring'||key==='autumn'||key==='winter'){
+    const plum=key==='winter',blossom=key==='spring'
     const drift=new T.InstancedMesh(new T.SphereGeometry(1,5,3),
-      new T.MeshStandardMaterial({color:blossom?0xffb5ac:0xc45823}),blossom?27:15)
+      new T.MeshStandardMaterial({color:plum?0xc53b38:blossom?0xffb5ac:0xc45823}),plum?9:blossom?27:15)
     drift.frustumCulled=false
     root.add(drift)
     const transform=new T.Object3D()
     parts.scatter=time=>{
+      const full=parts.detail==='blossom'||parts.detail==='maple'||parts.detail==='plum'
+      drift.visible=!plum||full
+      if(!drift.visible)return
+      drift.count=full||!parts.detail?drift.instanceMatrix.count:Math.ceil(drift.instanceMatrix.count*.42)
       for(let i=0;i<drift.count;i++){
         const age=(time*(.121+.009*(i%6))+i*.618)%1
-        const x=i%4===0?4.6:-4.35,phase=i*2.43+time*1.18
+        const x=plum?-3.89:i%4===0?4.6:-4.35,phase=i*2.43+time*1.18
         const y=4.14-4.3*age+Math.sin(phase*1.5)*.08
-        const radius=(blossom?.078:.123)*Math.min(1,age*12,(1-age)*10)
+        const radius=(plum?.071:blossom?.095:.123)*Math.min(1,age*12,(1-age)*10)
         transform.position.set(x+Math.cos(phase)*.78+age*1.18,Math.max(.055,y),Math.sin(i*.71)+age*2.6)
         transform.rotation.set(phase,2*age+2*i,time*.74+i)
         transform.scale.set(radius,radius*.13,radius*.53)
@@ -140,9 +148,12 @@ export function setLevels(parts,n){
   const sum=1.185*(.89**n-.89**7)/.11
   for(const item of parts.ACap)item.position.y=-sum
 }
-export function tick(parts,t,hovered,dt,state,still){
+export function tick(parts,t,hovered,dt,state,still,verseTime){
   parts.scatter?.(t)
-  if(parts.current)parts.current.value=t
+  if(parts.current){
+    if(parts.detail)parts.current.value+=still?0:dt*(parts.detail==='cascade'?1.51:parts.detail==='springWater'?1:.68)
+    else parts.current.value=t
+  }
   if(parts.BGateL)for(const side of ['BGateL','BGateR']){
     const gate=parts[side][0]
     const target=gate.userData.goal||0
@@ -174,10 +185,24 @@ export function tick(parts,t,hovered,dt,state,still){
   }
   if(parts.BWheel&&!still)parts.BWheel[0].rotation.z-=(state?.speed??.245)*dt
   if(parts.ASphere)for(const o of parts.ASphere)o.rotation.y=.327*t
+  if(parts.ACap&&parts.detail){
+    // Follow the travelling sunlight along the five visible eaves.
+    const climb=parts.detail==='climb'
+    const floor=.52+Math.min(1,verseTime/3.5)*5.52
+    for(let n=1;n<=5;n++){
+      const glow=climb?.26*Math.max(0,1-Math.abs(n-floor)/1.33):0
+      for(const mesh of parts['AFloor'+n]){
+        if(!mesh.material.name.includes('Glow')&&hovered!=='notes')
+          mesh.material.emissive.setRGB(glow,glow*.44,glow*.115)
+      }
+    }
+  }
   if(parts.ACap)for(const i of [-1,1]){
     const mist=parts['Mist'+i][0]
     mist.position.x=.39*Math.sin(.45*t+i)
     mist.position.y=.09*Math.cos(.6*t+i)
+    if(parts.detail==='clouds'||parts.detail==='climb')
+      mist.position.y+=.74+.71*Math.sin(verseTime*.65-.93+i*.39)
   }
   if(parts.Sort0)toolTiles.forEach(([id],i)=>{
     const item=parts['Sort'+i][0]

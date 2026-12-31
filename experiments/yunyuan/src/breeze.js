@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Bending is authored relative to the root of the grove. Sine/cosine weights
 // give a travelling gust without touching the CPU position buffer each frame.
-function bend(grove,flag){
+function bend(grove,flag,lotus=false){
   const g=grove.geometry,p=g.getAttribute('position')
   g.computeBoundingBox()
   const {min,max}=g.boundingBox
@@ -17,7 +17,7 @@ function bend(grove,flag){
       }
       const h=(p.getY(i)-min.y)/(max.y-min.y)
       const phase=offset+.78*p.getX(i)+.44*h+.25*p.getZ(i)
-      const gain=h*h
+      const gain=lotus?.87*h:h*h
       data.setXYZ(i,.165*gain*Math.sin(phase),.044*gain*Math.cos(phase+.7),.06*gain*Math.cos(phase))
     }
     return data
@@ -27,7 +27,7 @@ function bend(grove,flag){
   grove.updateMorphTargets()
 }
 
-export function rig(parts){
+export function rig(parts,key){
   const groups=Object.entries(parts)
   parts.lanterns=[]
   parts.reeds=[]
@@ -36,8 +36,9 @@ export function rig(parts){
     for(const mesh of meshes){
       const detail=mesh.material.name.split('/')[1]
       const flag=detail?.startsWith('Flag')
-      if(detail==='Bamboo'||flag){
-        bend(mesh,flag)
+      const lotus=key==='summer'&&name==='A'
+      if(detail==='Bamboo'||flag||lotus){
+        bend(mesh,flag,lotus)
         parts.reeds.push(mesh)
       }
       if(!detail?.startsWith('Lantern'))continue
@@ -66,7 +67,9 @@ export function rig(parts){
 }
 
 export function breeze(parts,t,rain){
-  const gust=(rain?1.2:.8)+.26*Math.sin(.88*t)+.15*Math.sin(1.42*t)
+  const d=parts.detail
+  const wind=d==='banner'?1.72:d==='grove'||d==='bamboo'||d==='lotus'?1.48:d==='plume'?.42:1
+  const gust=wind*((rain?1.2:.8)+.26*Math.sin(.88*t)+.15*Math.sin(1.42*t))
   const wave=t*1.93+.26*Math.sin(t*.84)
   for(const mesh of parts.reeds){
     mesh.morphTargetInfluences[0]=Math.cos(wave)*gust
