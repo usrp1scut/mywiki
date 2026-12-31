@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f8f0df">
 <title>咫尺云园 · 游园赏诗 | Jacob's wiki</title>
 <link rel="canonical" href="/*ORIGIN*//garden/">
-<meta name="description" content="流连四时九景，读唐诗宋词，试着接出下一句。">
+<meta name="description" content="流连四时十景，读陶诗与唐诗宋词，试着接出下一句。">
 <link rel="icon" href="/img/favicon.svg">
 <link rel="stylesheet" href="/*CSS*/">
 <link rel="stylesheet" href="/*FONT*/">
@@ -41,7 +41,7 @@
     </button>
     <div class="tour">
       <button id="backGarden" hidden><i data-icon="back"></i>全景</button>
-      <button id="atlas" aria-haspopup="dialog" aria-label="四时九景">选景<i data-icon="fold"></i></button>
+      <button id="atlas" aria-haspopup="dialog" aria-label="四时十景">选景<i data-icon="fold"></i></button>
     </div>
   </div>
   <div class="top">
@@ -62,7 +62,7 @@
 </div>
 <footer id="caption">
   <span class="hint"><i data-icon="hand"></i><span>点景寻诗 · 拖动环视</span></span>
-  <nav id="walk" aria-label="四时九景"></nav>
+  <nav id="walk" aria-label="四时十景"></nav>
   <nav id="actions" aria-label="赏诗" hidden>
     <div id="volumes" role="group" aria-label="关山诗卷" hidden></div>
     <button id="read"><i data-icon="book"></i>读全诗</button>
@@ -73,7 +73,7 @@
 </footer>
 <dialog id="map" aria-labelledby="mapTitle">
   <div class="mapbar">
-    <h2 id="mapTitle">四时九景</h2>
+    <h2 id="mapTitle">四时十景</h2>
     <a id="poemSource" target="_blank" rel="noopener" hidden>诗词出处</a>
     <button id="dismiss" aria-label="关闭"><i data-icon="close"></i></button>
   </div>
@@ -81,11 +81,11 @@
   <div id="collection" hidden>
     <input id="query" type="search" aria-label="搜诗名、诗人或诗句" placeholder="搜诗名、诗人或诗句" autocomplete="off">
     <select id="filter" aria-label="选园景"><option value="">全园</option></select>
-    <select id="genre" aria-label="选体裁"><option value="">全部</option><option>唐诗</option><option>宋诗</option><option>宋词</option><option>原选</option></select>
+    <select id="genre" aria-label="选体裁"><option value="">全部</option><option>晋诗</option><option>唐诗</option><option>宋诗</option><option>宋词</option><option>原选</option></select>
     <div id="count" role="status"></div>
     <div id="shelf"></div>
     <button id="more">再看二十首</button>
-    <small>原站精选及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
+    <small>原站精选、<a href="https://zh.wikisource.org/zh-hans/陶淵明集" target="_blank" rel="noopener">陶渊明集</a>及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
   </div>
   <article id="leaf" hidden></article>
 </dialog>

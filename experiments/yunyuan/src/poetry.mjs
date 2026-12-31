@@ -12,7 +12,7 @@ const poem=(title,line,mood='sun')=>{
 export const overview=poem('终南别业','行到水穷处')
 // Centres and crown heights of the mesh groups in model/park.py.
 export const park={
-  spring:['春桃',[-5.14,1.79,1.3],3.32],
+  spring:['春桃',[-5.42,1.72,1.08],3.17],
   summer:['夏荷',[3.06,.75,3.15],1.51],
   autumn:['秋枫',[-5.09,1.87,-2.01],2.78],
   winter:['冬雪',[3.74,1.31,-1.96],2.55],
@@ -20,14 +20,16 @@ export const park={
   systems:['松泉',[-2.48,1.24,-1.82],2.89],
   cloud:['叠阁',[.21,1.99,-3.51],4.13],
   weekly:['归帆',[-.33,.74,3.54],1.88],
-  guanshan:['关山',[2.53,2.05,-4.14],3.23]
+  guanshan:['关山',[2.53,2.05,-4.14],3.23],
+  dongli:['东篱',[-3.96,.88,2.52],1.56]
 }
 export const scenes={
   network:['飞桥','飞桥水脉','听澜'],
   systems:['松泉','松间听泉','山居'],
   cloud:['叠阁','云中叠阁','登高'],
   weekly:['归帆','两岸归帆','行舟'],
-  guanshan:['关山','关山落照','边塞']
+  guanshan:['关山','关山落照','边塞'],
+  dongli:['东篱','东篱南山','守拙']
 }
 // The source books retain their original keys and order for shared URLs.
 export const collections={
@@ -118,14 +120,16 @@ export const seasons={
   winter:['冬雪','踏雪寻梅','暗香',[[.8,3.98,-1.07],[-3.98,3.35,.18],[4.1,1.8,2.18]],[[4.1,1.8,2.18]]]
 }
 export function verse(place,row){
-  const [kind,title,author,content,first,second,file,offset]=row
+  const [kind,title,author,content,first,second,file,offset=null]=row
   const mood=place==='winter'||/雪/.test(first+second)?'snow':/夜|星|(?<![一二三四五六七八九十正腊])月/.test(first+second)?'night':/雨/.test(first+second)?'rain':'sun'
   const punctuation=content.replace(/\s/g,'').includes(first+'。'+second)?'。':'，'
-  return {kind,title,punctuation,author:(kind==='唐诗'?'唐':'宋')+'·'+author,content,first,second,mood,file,offset}
+  const dynasty=kind==='晋诗'?'东晋':kind==='唐诗'?'唐':'宋'
+  return {kind,title,punctuation,author:dynasty+'·'+author,content,first,second,mood,file,offset}
 }
 
 // Extra inscriptions for particular objects. Null uses the scene's usual poem.
 export const subjects={
+  dongli:['采菊东篱下','开荒南野际','晨兴理荒秽','且共欢此饮'],
   systems:[null,'日照香炉生紫烟','独坐幽篁里'],
   winter:[null,'忽惊林下发寒梅',null],
   autumn:[null,'醉貌如霜叶',null],
@@ -214,6 +218,15 @@ export function arrange(rows,full=false){
     })
   }
   if(full&&rows.guanshan)shelves.guanshan=bindVolumes(catalog)
+  // Shared Tang poems keep their original addresses and single catalog entries.
+  if(full&&rows.dongli){
+    const shelf=shelves.dongli
+    for(const line of ['田夫荷锄至','绿树村边合','闲依农圃邻','不爱人间紫与绯']){
+      const poem=catalog.find(p=>p.first===line)
+      if(!poem)throw Error('东篱选诗缺失 '+line)
+      shelf.push({...poem,place:'dongli',index:shelf.length})
+    }
+  }
   if(!full&&rows.guanshan){
     shelves.guanshan=rows.guanshan
     const content=new Set(rows.guanshan.map(p=>p.content))

@@ -135,13 +135,13 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
   .mast{top:5px}
 }
 
-/* The seasonal shore and the four sights share a single, stable dock. */
+/* The seasonal shore and the other sights share a single, stable dock. */
 #caption #walk{gap:1px}
 #caption #walk button{padding-inline:clamp(12px,1.42vw,25px)}
 #walk [data-enter=network]::before{display:block}
 #destinations button:is(:hover,[aria-current=true]){background:var(--pale)}
 @media(max-width:660px) and (orientation:portrait), (max-width:660px) and (min-height:611px){
-  #caption #walk{width:min(94%,430px);grid-template-columns:repeat(4,1fr)}
+  #caption #walk{width:min(94%,430px);grid-template-columns:repeat(5,1fr)}
   #caption #walk button{padding-inline:0}
   #walk [data-enter=network]::before{display:none}
 }
@@ -151,8 +151,7 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
 #shelf button strong{min-width:0;grid-column:1;grid-row:1}
 #shelf button,#leaf .paperActions button{touch-action:manipulation}
 
-/* The pass completes the second row. Its two volumes share one reading dock. */
-#destinations [data-destination=guanshan]{grid-column:1/-1}
+/* The two volumes share one reading dock. */
 [data-place=guanshan][data-mood=sun] .mast{--accent:#812c19}
 #caption #volumes button[aria-pressed=true]:focus-visible{outline-color:currentColor}
 #caption #volumes{display:flex;align-items:center}
@@ -166,10 +165,6 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
   [data-place=guanshan] #actions button,#caption #volumes button{padding-inline:12px}
 }
 @media(max-width:660px) and (orientation:portrait), (max-width:660px) and (min-height:611px){
-  #caption #walk{grid-template-columns:repeat(10,1fr)}
-  #caption #walk button{grid-column:span 2}
-  #caption #walk button:first-child{grid-column:2/span 2}
-  #caption #walk button:nth-child(5){grid-column:1/span 2}
   [data-place=guanshan] #actions{display:grid;grid-template-columns:repeat(3,1fr);border-radius:25px;bottom:0}
   [data-place=guanshan] #actions button{height:44px;padding-inline:2px}
   #caption #volumes{grid-column:1/-1;justify-content:center;padding-bottom:3px}

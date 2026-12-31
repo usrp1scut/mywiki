@@ -6,6 +6,7 @@ from gardens import ring,beam,ink,wood,ivory,red,tile
 from miniature import crag,bank,path,place,slab,lamp,hall,tower,bridge,boat
 from seasons import lily,floret
 from guanshan import outpost
+from dongli import hamlet
 
 reset()
 objects['Ground'][1].pop()
@@ -125,24 +126,31 @@ for i in range(6):
     cyl(3.52+.36*sin(.68*i),.12,-1.781+i*.28,.18,.29,snow,8)
 place('winter',4.46,-2,-.29)
 
-# The pink grove reaches out over the shallows on the near left bank.
+# Keep the shared bank neutral so the cottage and peach trees can be picked
+# independently, including the touch margin around each silhouette.
+group('Ground')
+bank(-4.72,1.33,[(-7.36,-.43),(-5.38,-.97),(-4.03,-.63),(-3.17,-.83),
+                 (-1.68,-.44),(-1.75,.74),(-2.64,1.46),(-2.48,2.49),
+                 (-2.79,3.58),(-3.89,3.99),(-5.19,3.52),(-6.61,2.35),
+                 (-7.49,.88)],.325,'a6bd78')
 group('spring')
-bank(-4.72,1,[(-7.36,-.43),(-5.38,-.97),(-4.03,-.63),(-3.17,-.83),(-1.68,-.44),(-1.75,.74),(-3.08,1.52),(-3.74,2.57),(-4.61,3.46),(-6.53,2.27),(-7.49,.88)],.325,'a6bd78')
-tree(-5.31,.29,1.82,1.088,'peach',-1)
-tree(-3.72,.29,.99,.78,'peach',1)
-cobbles(-5.79,1.6,.52,.31)
-cobbles(-4.21,2.05,.25,.301)
+tree(-5.61,.29,1.39,1.015,'peach',-1)
+tree(-4.09,.29,.74,.713,'peach',1)
+cobbles(-6.15,1.56,.428,.31)
+rock(-5.2,.318,2.12,.194,.159,.254,'97a17b')
 for j in range(15):
     a=tau*j/15
-    rock(-5.34+cos(a)*.8,.341,1.83+sin(a)*.78,.06,.012,.041,'ffae99')
+    rock(-5.61+cos(a)*.8,.341,1.35+sin(a)*.78,.06,.012,.041,'ffae99')
+group('Ground')
 cobbles(-2.74,.84,.379,.095)
-for i in range(9):
-    t=i/8
-    cyl(-4.76+t*2.11,.004,3.15+.71*sin(t*pi)-1.92*t,.191,.152,'d4ceb5',9)
-path([(-4.73,3.14),(-4.67,1.62),(-4.59,.07),(-3.64,-.31),(-1.96,.22)],.33,.217)
-for i in range(36):
-    a=rng.uniform(-4.6,-1.88)
-    rock(a,.021,rng.uniform(1.92,3.44),.049,.014,.04,'ffb6a1')
+path([(-1.96,.22),(-3.41,.18),(-3.13,1.09),(-2.936,2.22),(-3.05,2.81),(-3.69,3.093)],.332,.184)
+# Fallen petals follow the curve of the cove, out of the boat's path.
+for i in range(18):
+    t=i/17
+    r=rng.uniform(.022,.054)
+    x=-2.31+.41*sin(pi*t)+rng.uniform(-.21,.21)
+    rock(x,.021,1.27+2.244*t+rng.uniform(-.19,.19),r,.012,r*.72,'ffb6a1')
+hamlet()
 
 # Summer: a single tea pavilion and scattered, raised lotus flowers.
 group('summer')

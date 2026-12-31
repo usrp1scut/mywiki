@@ -25,8 +25,9 @@ data = json.loads(subprocess.check_output([
 ], cwd=root))
 scenes = json.loads((root / "assets/anthology/poems.json").read_text())["scenes"]
 scenes["guanshan"] = json.loads((root / "assets/anthology/guanshan.json").read_text())
+scenes["dongli"] = json.loads((root / "assets/anthology/dongli.json").read_text())
 ui = (root / "src/poetry.html").read_text() + (root / "src/poetry-tour.js").read_text()
-ui += "".join(data["volumes"])
+ui += "".join(data["volumes"]) + "东晋"
 for key in ("scenes", "seasons"):
     for scene in data[key].values():
         ui += "".join(scene[:3])

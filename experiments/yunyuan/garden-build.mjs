@@ -44,6 +44,7 @@ const manifest=source?JSON.parse(await readFile(source,'utf8')):null
 const sourceBook=JSON.parse(await read('assets/anthology/poems.json'))
 const {scenes,revision}=sourceBook
 scenes.guanshan=JSON.parse(await read('assets/anthology/guanshan.json'))
+scenes.dongli=JSON.parse(await read('assets/anthology/dongli.json'))
 const raw=JSON.stringify(sourceBook)
 // The object and its poem should share an image, even before the full book loads.
 const {shelves}=arrange(scenes,true)

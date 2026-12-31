@@ -103,6 +103,13 @@ export async function unpackModel(bytes,loader,key,signal,print,landmarks){
       smoke.instanceMatrix.needsUpdate=true
     }
   }
+  if(key==='dongli'){
+    const smoke=vapor()
+    smoke.position.set(-.71,3.88,-1.73)
+    smoke.scale.set(1.33,1.52,1.33)
+    root.add(smoke)
+    parts.scatter=t=>rise(smoke,t*.45,false)
+  }
   if(key==='spring'||key==='autumn'){
     const blossom=key==='spring'
     const drift=new T.InstancedMesh(new T.SphereGeometry(1,5,3),

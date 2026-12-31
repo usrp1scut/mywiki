@@ -6,6 +6,7 @@ import {arrange,createPoemPicker,volumes} from '../src/poetry.mjs'
 const load=file=>JSON.parse(readFileSync(new URL('../assets/anthology/'+file+'.json',import.meta.url)))
 const {scenes}=load('poems')
 scenes.guanshan=load('guanshan')
+scenes.dongli=load('dongli')
 const {shelves}=arrange(scenes,true)
 function memory(){
   const values=new Map()
@@ -91,5 +92,28 @@ test('blocked or malformed storage falls back to in-memory history',()=>{
     assert.equal(picker.preview('cloud',items),items[1])
     picker.visited('cloud',items[1])
     assert.equal(picker.preview('cloud',items),items[0])
+  }
+})
+
+test('Dongli adds eight Jin poems without duplicating shared works or moving old links',()=>{
+  const {catalog,shelves}=arrange(scenes,true)
+  const {dongli,...oldRows}=scenes
+  const original=arrange(oldRows,true)
+  assert.equal(catalog.length,original.catalog.length+8)
+  assert.equal(shelves.dongli.length,12)
+  assert.equal(new Set(shelves.dongli.map(p=>p.content)).size,12)
+  assert.deepEqual(shelves.dongli.slice(0,8),arrange({dongli}).shelves.dongli)
+  for(const [i,p] of shelves.dongli.entries()){
+    assert.equal(p.index,i)
+    assert.equal(p.place,'dongli')
+    assert.equal(catalog.filter(other=>other.content===p.content).length,1)
+    if(i<8){
+      assert.equal(p.kind,'晋诗')
+      assert.equal(p.author,'东晋·陶渊明')
+      assert(p.content.includes(p.first+'，'+p.second))
+    }
+  }
+  for(const [key,rows] of Object.entries(original.shelves)){
+    if(key!=='dongli')assert.deepEqual(shelves[key],rows)
   }
 })

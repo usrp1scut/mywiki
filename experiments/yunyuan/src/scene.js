@@ -299,6 +299,20 @@ export async function startScene(host,source,callbacks,signal){
     ray.setFromCamera({x:(e.clientX+dx)/width*2-1,y:1-(e.clientY+dy)/height*2},cam)
     return ray.intersectObjects(pickable,false).find(hit=>hit.object.visible)?.object.userData.area
   }
+  function pick(e){
+    const exact=hit(e)
+    if(exact)return exact
+    // A few pixels between petals or bean leaves should still hit the plant.
+    // Keep hover and click in sync, with the wider finger margin on touch.
+    const touch=e.pointerType==='touch'
+    if(!touch&&key!=='dongli')return
+    const radius=touch?10:5,steps=touch?8:4
+    for(let i=0;i<steps;i++){
+      const a=i*2*Math.PI/steps
+      const near=hit(e,radius*Math.cos(a),radius*Math.sin(a))
+      if(near&&(touch||near==='notes'||near==='send'))return near
+    }
+  }
   const abort=new AbortController(),on=(o,n,f)=>o.addEventListener(n,f,{signal:abort.signal})
   const touches=new Set()
   function ripple(e){
@@ -319,7 +333,7 @@ export async function startScene(host,source,callbacks,signal){
   on(canvas,'pointermove',e=>{
     if(drag&&Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)>6)drag=null
     if(e.pointerType==='mouse'&&!e.buttons){
-      const area=hit(e)
+      const area=pick(e)
       if(hovered!==area&&!panel){hovered=area;lightSelection()}
       callbacks.tooltip(area,e)
       last=-1
@@ -332,12 +346,7 @@ export async function startScene(host,source,callbacks,signal){
   on(canvas,'pointerup',e=>{
     touches.delete(e.pointerId)
     if(drag&&Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)<6){
-      let which=hit(e)
-      // The hull is only a few CSS pixels deep on small screens. Always prefer
-      // exact hits, then allow a finger-width margin along the silhouette.
-      if(!which&&e.pointerType==='touch'){
-        for(let i=0;i<8&&!which;i++)which=hit(e,10*Math.cos(i*Math.PI/4),10*Math.sin(i*Math.PI/4))
-      }
+      const which=pick(e)
       // In search mode the highlighted result badge is the only active target.
       if(which&&!panel)picked=which
       else if(!which)ripple(e)

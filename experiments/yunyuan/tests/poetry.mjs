@@ -29,10 +29,10 @@ async function shot(p,name){
 async function visitLandmarks(page,touch){
   const points=touch?{
     spring:[53,454],summer:[291,474],autumn:[55,387],winter:[277,416],
-    network:[194,458],systems:[146,415],cloud:[203,378],weekly:[187,510],guanshan:[256,367]
+    network:[194,458],systems:[146,415],cloud:[203,378],weekly:[187,510],guanshan:[256,367],dongli:[101,485]
   }:{
     spring:[437,459],summer:[973,581],autumn:[455,295],winter:[994,331],
-    network:[795,441],systems:[661,366],cloud:[810,286],weekly:[766,592],guanshan:[944,263]
+    network:[795,441],systems:[661,366],cloud:[810,286],weekly:[766,592],guanshan:[944,263],dongli:[524,535]
   }
   await page.waitForTimeout(380)
   for(const [key,xy] of Object.entries(points)){
@@ -48,6 +48,7 @@ async function visitLandmarks(page,touch){
     await ready(page,key)
     if(!touch)assert.equal(await page.locator('.poem span').first().textContent(),preview)
     if(key==='guanshan')await checkVolumes(page,touch)
+    if(key==='dongli')await checkDongli(page,touch)
     if(key==='systems'){
       for(const [slot,line] of [['calc','日照香炉生紫烟'],['send','独坐幽篁里']]){
         await page.locator('[data-pin='+slot+']').click()
@@ -58,7 +59,60 @@ async function visitLandmarks(page,touch){
     await page.locator('#backGarden').click()
     await ready(page,'overview')
   }
-  console.log('PASS all nine landmarks',touch?'touch':'mouse')
+  console.log('PASS all ten landmarks',touch?'touch':'mouse')
+}
+async function checkDongli(page,touch){
+  const $=s=>page.locator(s)
+  const press=s=>touch?$(s).tap():$(s).click()
+  const prefix=touch?'mobile-':''
+  const lines=['采菊东篱下','守拙归园田','带月荷锄归','吾驾不可回']
+  assert.equal(await $('#title b').textContent(),'守拙')
+  assert(await $('#volumes').isHidden())
+  for(const [n,slot] of ['notes','calc','send','extra'].entries()){
+    await press('[data-pin='+slot+']')
+    assert.equal(new URL(page.url()).hash,'#dongli/'+n)
+    assert.equal(await $('#leaf small').textContent(),'东晋·陶渊明')
+    assert((await $('.lines .marked').textContent()).includes(lines[n]))
+    assert.match(await $('#poemSource').getAttribute('href'),/^https:\/\/zh\.wikisource\.org\//)
+    if(n===3)await shot(page,prefix+'dongli-wine')
+    await press('#dismiss')
+  }
+  await press('#help')
+  assert.equal(await $('#filter').inputValue(),'dongli')
+  await page.waitForFunction(()=>document.querySelectorAll('#shelf button').length===12)
+  await shot(page,prefix+'dongli-book')
+  await $('#genre').selectOption('晋诗')
+  assert.equal(await $('#shelf button').count(),8)
+  await $('#genre').selectOption('')
+  await $('#filter').selectOption('')
+  for(const name of ['陶潜','陶渊明']){
+    await $('#query').fill(name)
+    const authors=await $('#shelf button small').allTextContents()
+    assert.equal(authors.filter(text=>text.startsWith('东晋·陶渊明')).length,8)
+    assert(authors.slice(0,8).every(text=>text.startsWith('东晋·陶渊明')))
+  }
+  await $('#query').fill('山水田园')
+  assert.equal(await $('#shelf button').count(),12)
+  await $('#shelf button').last().click()
+  assert.equal(new URL(page.url()).hash,'#dongli/11')
+  const content=await $('.lines').textContent()
+  assert(content.includes('不爱人间紫与绯'))
+  await page.reload()
+  await ready(page,'dongli')
+  await press('#read')
+  assert.equal(await $('.lines').textContent(),content)
+  await press('#dismiss')
+  await press('#quiz')
+  const choices=await $('.choices button').allTextContents()
+  const n=choices.findIndex(text=>content.includes(text))
+  assert.notEqual(n,-1)
+  await $('.choices button').nth(n).click()
+  await $('.choices .matched').waitFor()
+  await press('#dismiss')
+  await press('#help')
+  await $('#filter').selectOption('')
+  await press('#dismiss')
+  console.log('PASS Dongli, 4 pins, 8 Jin poems, shared works, search, quiz and deep link')
 }
 async function checkVolumes(page,touch){
   const el=s=>page.locator(s)
@@ -113,7 +167,7 @@ async function checkVolumes(page,touch){
     assert.equal(await volume(),name)
   }
   await press('#atlas')
-  await shot(page,prefix+'nine')
+  await shot(page,prefix+'ten')
   await press('#dismiss')
   console.log('PASS both volumes, 8 pin readings, 24 titles and deep links')
 }
@@ -300,6 +354,7 @@ try{
   }
   await $('#help').click()
   await $('#query').fill('')
+  await $('#filter').selectOption('')
   await $('#genre').selectOption('宋词')
   await $('#shelf button').first().click()
   await $('#leaf').waitFor()
@@ -323,7 +378,7 @@ try{
   await $('#dismiss').click()
   await p.goto(base+'#rj45')
   await $('.theme-doc-markdown').waitFor()
-  console.log('PASS nine gardens and linked poems, genre filter, legacy pages')
+  console.log('PASS ten gardens and linked poems, genre filter, legacy pages')
   await p.close()
 
   const m=await open({isMobile:true,hasTouch:true,viewport:{width:390,height:844}})
@@ -363,7 +418,7 @@ try{
   }
   for(const [width,height] of [[320,568],[360,760],[390,844],[436,890],[568,320],[667,375],[710,832],[768,1024],[844,390],[900,600],[1024,768],[1121,780],[1181,720],[1440,900]]){
     await m.setViewportSize({width,height})
-    for(const k of ['cloud','guanshan','overview']){
+    for(const k of ['cloud','guanshan','dongli','overview']){
       await m.goto(base+'garden/#'+k)
       await ready(m,k)
       const issues=await m.evaluate(()=>{
@@ -402,6 +457,11 @@ try{
   await f.locator('#poster img[src*="guanshan-"]').evaluate(img=>img.decode())
   await f.locator('#read').click()
   assert.match(await f.locator('.lines').innerText(),/醉里挑灯看剑/)
+  await f.locator('#dismiss').click()
+  await f.goto(base+'garden/#dongli/0')
+  await f.locator('#poster img[src*="dongli-"]').evaluate(img=>img.decode())
+  await f.locator('#read').click()
+  assert.match(await f.locator('.lines').innerText(),/采菊东篱下/)
   await f.close()
   const visits=await open()
   await checkRandomEntrances(visits)

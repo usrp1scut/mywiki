@@ -2,7 +2,7 @@
 
 主站的原生搜索、阅读和技能树留在根路径。入口 `#daily-poetry` 使用飞桥静态图，打开 `/garden/` 才进入独立的三维游园页面。站点根目录执行 `yarn build`、`yarn check:garden` 后，可用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 本地预览。在本目录安装测试依赖后执行 `node tests/poetry.mjs`。运行 `yarn start` 时会先构建园景，修改园内代码后重新启动。完整的旧文档书签映射由正式构建生成。
 
-- 总览中可直接点桃树、荷花、枫亭、雪梅月洞门、拱桥、松泉、楼阁、帆船和关城进入九景。也可以在底栏或「选景」中选择。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
+- 总览中可直接点桃树、荷花、枫亭、雪梅月洞门、拱桥、松泉、楼阁、帆船、关城和草庐进入十景。也可以在底栏或「选景」中选择。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
 - 选景后可点「读全诗」「换一首」「接下句」。诗集支持按诗名、作者、正文、园景和体裁查找。入口例子有 [春桃](http://127.0.0.1:4179/garden/#spring) 与 [夏荷](http://127.0.0.1:4179/garden/#summer)。页面内手动调整天气后会保持选择，重新进入时恢复随诗变化。
 - `garden-build.mjs` 生成游园页面，用 `src/poetry-tour.js` 驱动交互。模型、灯光和镜头复用原实验的三维渲染器。季节模型由 `model/seasons.py` 生成，使用与下文相同的 Blender 环境。网页使用仓库内的 GLB、缩略图与静态预览。
 - 原站 `src/data/精选诗词表.js` 保留 29 首。另有 1,412 篇来自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。原始选集分为十四组，每组一百篇。篇名、断句和异文以数据源为基础，未逐篇校勘。选集包含记录所在的文件名、原文件从零起算的序号及仓库修订号。
@@ -27,9 +27,26 @@
 | 军旗 | 王昌龄《从军行》 | 岳飞《满江红》 |
 | 驼队 | 岑参《逢入京使》 | 陆游《诉衷情》 |
 
-两卷复用原诗库 12 首，新增 12 首，合计全园 1,441 首。新增文本及出处在 `assets/anthology/guanshan.json`，按上文固定版本运行 `python3 model/guanshan_poems.py /path/to/chinese-poetry` 可更新。保留来源异文，统一简体和题名空白。两卷取自 `src/poetry.mjs` 中的 `pairs`，前四对绑定实景。每对先边塞后爱国。追加新诗时保留已有顺序，避免改变分享链接。
+两卷复用原诗库 12 首，新增 12 首，两卷共 24 首。新增文本及出处在 `assets/anthology/guanshan.json`，按上文固定版本运行 `python3 model/guanshan_poems.py /path/to/chinese-poetry` 可更新。保留来源异文，统一简体和题名空白。两卷取自 `src/poetry.mjs` 中的 `pairs`，前四对绑定实景。每对先边塞后爱国。追加新诗时保留已有顺序，避免改变分享链接。
 
 使用同一 Blender 环境运行 `python model/guanshan.py` 生成关城，再运行 `python model/park.py` 将缩小的关城建入总览。海报和缩略图取自本地三维实景。更新诗词或按钮后需同步生成字体并执行下文验收。
+
+## 第十景 · 东篱南山
+
+点总览桃林前的茅屋、底栏「东篱」或「选景」里的「东篱南山」进入[山水田园诗](http://127.0.0.1:4179/garden/#dongli)。朱印取「守拙」。点菊篱、草庐、豆田或酒案时，诗笺以朱色标出与眼前景物相应的一联。
+
+| 景物 | 作品 | 题句 |
+| --- | --- | --- |
+| 菊篱 | [饮酒·其五](http://127.0.0.1:4179/garden/#dongli/0) | 采菊东篱下，悠然见南山。 |
+| 草庐 | [归园田居·其一](http://127.0.0.1:4179/garden/#dongli/1) | 开荒南野际，守拙归园田。 |
+| 豆田 | [归园田居·其三](http://127.0.0.1:4179/garden/#dongli/2) | 晨兴理荒秽，带月荷锄归。 |
+| 酒案 | [饮酒·其九](http://127.0.0.1:4179/garden/#dongli/3) | 且共欢此饮，吾驾不可回。 |
+
+新增陶渊明 8 首，取自《陶渊明集》的[饮酒](https://zh.wikisource.org/zh-hans/飲酒二十首)、[归园田居](https://zh.wikisource.org/zh-hans/歸園田居)和[移居](https://zh.wikisource.org/zh-hans/移居)。古诗原作属公有领域，正文采用简体和现代标点，异文以站内选本为准。选文和各首的对读页保存在 `assets/anthology/dongli.json`。另选原园王维、孟浩然、柳宗元、雍陶的 4 首唐诗。东篱共 12 首，原景编号不变，全园去重后 1,449 首。保留东篱已有的 0 至 11 号分享链接。
+
+「诗集」默认筛选东篱，切到「全园」可查其他园景。搜索「陶潜」或「陶渊明」优先列出本人作品，搜索「山水田园」可直达专题。点「换一首」仍避开最近五首。
+
+运行 `python model/dongli.py` 和 `python model/park.py` 生成分景与总览。静态图 `assets/dongli.jpg`、`assets/park.jpg` 及 `assets/dongli-thumb.jpg` 由本地浏览器在晴日隐藏控件后从 WebGL 实景拍摄，远山由 `src/sky.js` 绘制。大图为 1440 × 900，缩略图为 320 × 200。
 
 ## 园景和诗笺字体
 

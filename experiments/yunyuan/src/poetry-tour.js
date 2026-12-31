@@ -16,6 +16,10 @@ const places={
     lights:[[5.33,1.67,1.05]]},
   weekly:{...views.weekly,actions:[[null,null,[-.31,2.9,1.16]],[null,null,[-5.38,1.44,1.54]],[null,null,[4.66,3.45,-1.62]]],
     lights:[[1.73,1.38,.65],[-5.35,1.45,1.44]]},
+  dongli:{height:1.45,pitch:13.8,actions:[
+    [null,null,[-1.88,1.24,2.28]],[null,null,[.61,3.29,-1.31]],
+    [null,null,[-4.93,1.12,.34]],[null,null,[4.25,1.24,1.57]]
+  ],lights:[[-.65,1.65,-.016],[1.8,1.65,-.22]]},
   guanshan:{height:1.54,pitch:11.6,actions:[
     [null,null,[0,3.65,-.49]],[null,null,[-5.22,3.62,-1.18]],
     [null,null,[5.32,4.67,-1.31]],[null,null,[.85,1.18,2.88]]
@@ -114,7 +118,7 @@ function choose(slot){
   const poem=featured(slots.indexOf(slot))
   if(!poem)return
   fly(place,poem.index,true)
-  read()
+  read(place==='dongli'?poem.content.split('\n').findIndex(row=>row.includes(poem.first)):undefined)
 }
 pins.forEach((p,i)=>{
   p.onclick=()=>choose(slots[i])
@@ -275,7 +279,7 @@ $('#atlas').onclick=()=>{
     el.firstChild.style.backgroundImage='url('+models[key].thumb+')'
     if(key!=='guanshan')el.querySelector('small').textContent=preview(key).first
   }
-  show(destinations,'四时九景')
+  show(destinations,'四时十景')
 }
 function pinReading(){
   if(location.hash==='#'+place)history.replaceState(null,'',location.pathname+'#'+place+'/'+index)
@@ -299,7 +303,8 @@ function read(line){
   leaf.append(poem)
   if(p.file){
     const a=$('#poemSource')
-    a.href='https://github.com/chinese-poetry/chinese-poetry/blob/'+book.revision+'/'+(p.kind==='宋词'?'宋词':'全唐诗')+'/'+p.file
+    a.href=p.kind==='晋诗'?'https://zh.wikisource.org/zh-hans/'+p.file:
+      'https://github.com/chinese-poetry/chinese-poetry/blob/'+book.revision+'/'+(p.kind==='宋词'?'宋词':'全唐诗')+'/'+p.file
     a.hidden=false
   }
   const bar=element('div','')
@@ -358,12 +363,20 @@ async function another(open=false,game=false){
 $('#another').onclick=()=>another()
 function list(reset=true){
   if(reset)limit=20
-  const term=$('#query').value.trim().toLowerCase()
+  const term=$('#query').value.trim().toLowerCase().replace(/\s/g,'')
+  const author=term==='陶潜'?'陶渊明':term
   const type=$('#genre').value,filter=$('#filter').value
+  $('#mapTitle').textContent=filter==='dongli'?'山水田园诗':'诗集'
   // A shared work remains discoverable under its old garden, too.
   const source=volumes.includes(filter)?collections.guanshan:collections[filter]||catalog
-  const rows=source.filter(p=>(!type||p.kind===type)&&(!filter||p.place===filter||p.volume===filter)&&
-    (!term||[p.title,p.content,p.author,p.volume||''].some(s=>s.replace(/\s/g,'').toLowerCase().includes(term.replace(/\s/g,'')))))
+  let rows=source.filter(p=>(!type||p.kind===type)&&(!filter||p.place===filter||p.volume===filter)&&
+    (!term||p.author.includes(author)||[p.title,p.content,p.volume||''].some(s=>s.replace(/\s/g,'').toLowerCase().includes(term))))
+  if((!filter||filter==='dongli')&&['山水田园','山水田园诗','田园','归隐','隐逸'].includes(term)){
+    const featured=collections.dongli.filter(p=>!type||p.kind===type)
+    const included=new Set(featured.map(p=>p.content))
+    rows=featured.concat(rows.filter(p=>!included.has(p.content)))
+  }
+  if(author)rows.sort((a,b)=>Number(b.author.endsWith('·'+author))-Number(a.author.endsWith('·'+author)))
   $('#count').textContent=rows.length?'共 '+rows.length+' 首':'没有找到，换个诗名或诗句试试。'
   const shelf=$('#shelf')
   shelf.replaceChildren()
@@ -381,10 +394,10 @@ function list(reset=true){
 $('#query').oninput=$('#filter').onchange=$('#genre').onchange=()=>list()
 $('#more').onclick=()=>{limit+=20;list(false)}
 $('#help').onclick=async()=>{
-  if(current().volume){
+  if(current().volume||place==='dongli'){
     $('#query').value=$('#genre').value=''
-    $('#filter').value=current().volume
-  }else if(volumes.includes($('#filter').value))$('#filter').value=''
+    $('#filter').value=current().volume||place
+  }else if(volumes.includes($('#filter').value)||$('#filter').value==='dongli')$('#filter').value=''
   show(library,'诗集')
   list()
   if(!matchMedia('(pointer:coarse)').matches)$('#query').focus()

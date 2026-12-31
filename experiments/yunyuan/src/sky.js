@@ -7,6 +7,7 @@ export const skies = {
   night: ['#101e30','#2f5966','#122836','#8bb8bd','#ffe5a0']
 }
 const seasonalSkies={
+  dongli:['#ccd8cb','#fff0cb','#e9e3c7','#365d58','#e89549'],
   guanshan:['#e4b68f','#ffe5b0','#f4dec1','#935134','#ce4824'],
   spring:['#f4e4d5','#fff5e2','#ebe8ce','#456d59','#e48a67'],
   summer:['#c6dedb','#f6f6df','#e1ebd9','#32695f','#e2a950'],
