@@ -3,6 +3,31 @@ import assert from 'node:assert/strict';
 import {gzipSync} from 'node:zlib';
 import {createSearchClient} from '../src/search/client.mjs';
 import {loadSearchIndex} from '../src/search/load-index.mjs';
+import {orderedDocuments} from '../scripts/search-index.mjs';
+import stableGlobalData from '../plugins/stable-global-data.js';
+
+test('repeated builds preserve page order, description IDs and heading parents', () => {
+  const entries = urls => [
+    {documents: urls.map((u, n) => ({u, i: n * 3 + 1}))},
+    {documents: urls.flatMap((u, n) => ['Intro', 'Body'].map((t, j) =>
+      ({u, t, i: n * 3 + j + 2, p: n * 3 + 1})))},
+    {documents: urls.map((u, n) => ({u, i: n * 3 + 1, p: n * 3 + 1}))},
+  ];
+  const sorted = orderedDocuments(entries(['/z', '/a']));
+  assert.deepEqual(sorted, orderedDocuments(entries(['/a', '/z'])));
+  const [titles, headings, descriptions] = sorted;
+  assert.deepEqual(headings.map(h => h.t), ['Intro', 'Body', 'Intro', 'Body']);
+  for (const h of headings) assert.equal(titles.find(t => t.i === h.p).u, h.u);
+  assert.deepEqual(descriptions.map(d => d.i), titles.map(t => t.i));
+  assert.throws(() => orderedDocuments([{documents: [{i: 2, p: 1, u: '/gone'}]}]), /Missing search parent/);
+});
+
+test('global data is stable across plugin completion orders, without sorting UI lists', () => {
+  const plugin = stableGlobalData({generatedFilesDir: '.docusaurus'});
+  const {parse} = plugin.configureWebpack().module.rules[0].parser;
+  const data = parse('{"skills":["z","a"],"posts":[2,1]}');
+  assert.equal(JSON.stringify(data), '{"posts":[2,1],"skills":["z","a"]}');
+});
 
 const url = new URL('https://wiki.example/search-index.json?_=version');
 const index = [{documents: [{t: '中文与 nginx'}], index: {invertedIndex: []}}];

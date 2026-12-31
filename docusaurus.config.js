@@ -1,5 +1,6 @@
 import math from 'remark-math';
 import katex from 'rehype-katex';
+import {indexOptions} from './scripts/search-index.mjs';
 
 // Both modes use semantic tokens, so syntax colors follow the surface immediately.
 const readingPrismTheme = {
@@ -46,9 +47,7 @@ module.exports = {
         // ... Your options.
         // `hashed` is recommended as long-term-cache of index file is possible.
         hashed: true,
-        // For Docs using Chinese, The `language` is recommended to set to:
-        // ```
-        language: ["en", "zh"],
+        ...indexOptions,
         indexDocs: true,
         indexBlog: true,
         docsRouteBasePath: ["docs", "life"],
@@ -60,7 +59,6 @@ module.exports = {
         searchResultContextMaxLength: 100,
         highlightSearchTermsOnTargetPage: true,
         ignoreCssSelectors: ['[data-search-exclude]'],
-        // ```
       },
     ],
   ],
@@ -206,6 +204,7 @@ module.exports = {
       },
     ],
     require.resolve('./plugins/font-assets'),
+    require.resolve('./plugins/stable-global-data'),
     require.resolve('./plugins/unicode-ssr'),
     require.resolve('./plugins/recent-blog-posts'),
     require.resolve('./plugins/skill-tree'),
