@@ -188,6 +188,45 @@ async function run(width,height){
   }
   await page.close()
 }
+async function sharedDiscovery(){
+  const page=await browser.newPage({viewport:{width:1024,height:768},timezoneId:'Asia/Shanghai'})
+  page.setDefaultTimeout(10000)
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.clock.setFixedTime(new Date('2026-09-25T12:00:00+08:00'))
+  const $=s=>page.locator(s)
+  const ready=place=>$('body[data-place='+place+']:not(.crossing,.flat) #stage canvas').waitFor()
+  const openClue=async()=>{
+    await $('#quiz').click()
+    await $('.albumLink').click()
+    await $('[data-seek="summer/8"]').click()
+    await ready('summer')
+    assert.equal(await $('body').getAttribute('data-mood'),'rain')
+    assert.equal(await $('[data-weather=rain]').getAttribute('aria-pressed'),'true')
+    assert.equal(await $('body').getAttribute('data-hour'),'午时')
+  }
+  const shared=base+'?sky=sun&t=19&h=9&preview=1#dongli/0'
+  await page.goto(shared)
+  await ready('dongli')
+  await openClue()
+  assert.equal(await $('#seekHint').isVisible(),true)
+  await $('[data-pin=send].gleam').click()
+  await $('.finding').waitFor()
+  assert.equal(new URL(page.url()).hash,'#summer/8')
+  await $('#dismiss').click()
+  await page.goBack()
+  await ready('dongli')
+  assert.equal(page.url(),shared)
+  assert.equal(await $('body').getAttribute('data-hour'),'酉时')
+  assert.equal(await $('body').getAttribute('data-mood'),'sun')
+  await openClue()
+  await $('#leaf').waitFor()
+  assert.equal(new URL(page.url()).hash,'#summer/8')
+  await $('#dismiss').click()
+  await $('[data-weather=auto]').click()
+  assert.equal(await $('[data-weather=auto]').getAttribute('aria-pressed'),'true')
+  await page.close()
+  console.log('PASS shared scene to guided rain discovery, back and revisit')
+}
 async function fallback(staticView){
   const page=await browser.newPage({viewport:{width:1024,height:768}})
   page.setDefaultTimeout(10000)
@@ -224,6 +263,7 @@ async function fallback(staticView){
   console.log('PASS discovery timing, return after game',staticView?'static':'WebGL')
 }
 try{
+  await sharedDiscovery()
   await fallback(false)
   await fallback(true)
   await run(1440,900)

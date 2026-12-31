@@ -688,6 +688,9 @@ export async function startScene(host,source,callbacks,signal){
     }
     renderer.shadowMap.needsUpdate=true
     drawFrame()
+    // With no transition the first pointer event can precede the next frame.
+    // Publish the new camera and mesh transforms before picking resumes.
+    if(reduce.matches&&!paused)draw(performance.now(),true)
   }
   function view(){
     const a=new T.Spherical().setFromVector3(cam.position.clone().sub(ctrl.target))

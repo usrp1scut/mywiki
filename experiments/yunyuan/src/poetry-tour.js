@@ -195,12 +195,18 @@ function highlight(area){
   }
   for(const b of all('[data-enter]'))b.classList.toggle('lit',b.dataset.enter===area)
 }
-function fly(key,i,replace=false,state=null){
-  if(dialog.open)dialog.close()
+function prepareVisit(key,requiredMood){
+  // Discard the previous scene's shared settings before applying a clue
+  // or a recorded discovery. Leave its history entry intact for Back.
   if(shared){
     shared.view=null
     if(key!==place){chosenTime=shared=null;manualWeather=false}
   }
+  if(requiredMood){manualWeather=true;mood=requiredMood}
+}
+function fly(key,i,{replace=false,state=null,requiredMood}={}){
+  if(dialog.open)dialog.close()
+  prepareVisit(key,requiredMood)
   const hash=key==='overview'?'':'#'+key+(i===undefined?'':'/'+i)
   const nextURL=location.pathname+searchFor(key,i)+hash
   history[replace||location.pathname+location.search+location.hash===nextURL?'replaceState':'pushState'](state,'',nextURL)
@@ -217,7 +223,7 @@ function choose(slot){
   if(row){discover(row);return}
   const poem=featured(slots.indexOf(slot))
   if(!poem)return
-  fly(place,poem.index,true)
+  fly(place,poem.index,{replace:true})
   read(poem.content.split('\n').findIndex(row=>row.includes(poem.first)))
 }
 pins.forEach((p,i)=>{
@@ -348,7 +354,7 @@ async function restore(historyVisit=false){
   if(location.href!==href)return
   if(dialog.open)dialog.close()
   const moved=redirects.get(id+'/'+(+n||0))
-  if(moved)fly(moved.place,moved.index,true)
+  if(moved)fly(moved.place,moved.index,{replace:true})
   else render(key,requested)
 }
 window.addEventListener('popstate',()=>restore(true))
@@ -447,7 +453,7 @@ function tripControls(){
 }
 function stop(id,n){
   const p=ref(trails[id].stops[n][0])
-  fly(p.place,p.index,false,{trail:id})
+  fly(p.place,p.index,{state:{trail:id}})
 }
 function move(delta){
   const n=trip.offset+delta
@@ -723,7 +729,7 @@ async function another(open=false,game=false){
     history.replaceState(null,'',location.pathname+'#'+place+'/'+next)
     render(place,next)
     if(dialog.open)game?quiz():read()
-  }else fly(place,next,true)
+  }else fly(place,next,{replace:true})
 }
 $('#another').onclick=()=>trip?move(1):another()
 function list(reset=true){
@@ -836,9 +842,9 @@ async function ready(retry){
 }
 function openPoem(p,back,line,row){
   endStage(false)
-  if(row){manualWeather=true;mood=row.mood}
+  prepareVisit(p.place,row?.mood)
   history.pushState(null,'',location.pathname+searchFor(p.place,p.index)+'#'+address(p))
-  render(p.place,p.index,row?.mood)
+  render(p.place,p.index)
   read(line,back)
 }
 function stage(row,mode,check,exit){
@@ -865,9 +871,7 @@ function endStage(restore=true){
 function visit(row,found,back){
   if(found){openPoem(ref(row.id),back,undefined,{mood:found.mood});return}
   const target=collections[row.place].find(p=>p.index!==row.index&&p.volume===ref(row.id).volume)
-  manualWeather=true
-  mood=row.mood
-  fly(row.place,target.index)
+  fly(row.place,target.index,{requiredMood:row.mood})
   seek=row
   glints()
 }
@@ -917,7 +921,7 @@ async function discover(row){
   const original=manualWeather
   manualWeather=true
   foundFocus=row
-  fly(place,row.index,true)
+  fly(place,row.index,{replace:true})
   manualWeather=original
   weatherButtons()
   $('.hint span').textContent='偶得一诗 · 已收入拾遗'

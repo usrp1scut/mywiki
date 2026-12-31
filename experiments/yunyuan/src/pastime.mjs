@@ -118,7 +118,9 @@ export function verseIndex(poems){
       }
     }
   }
-  return {lines,pairs}
+  // Display the source text, but look up both typed and reconstructed lines
+  // by the same normalized key (including attested alternate readings).
+  return {lines,pairs,lookup:text=>lines.get(fold(text))}
 }
 
 export function flowerRound(index,word){
@@ -148,9 +150,9 @@ export function flowerRound(index,word){
   function play(text){
     const clean=normalize(text),cleanChars=[...clean]
     if(!clean.includes(word))return '这句还缺一个「'+word+'」字。'
-    const key=fold(clean)
+    const line=index.lookup(clean)
     let rows
-    if(index.lines.has(key))rows=[index.lines.get(key)]
+    if(line)rows=[line]
     else if([10,12,14].includes(cleanChars.length)){
       for(const n of [5,7]){
         rows=index.pairs.get(fold(cleanChars.slice(0,n).join(''))+fold(cleanChars.slice(n).join('')))
@@ -177,15 +179,15 @@ export function flowerRound(index,word){
       const mask=s=>{const a=[...s];a[n]='□';return a.join('')}
       const choices=[]
       for(const r of others){
-        const otherChars=[...r.key]
+        const otherChars=[...r.text]
         if(otherChars.length!==chars.length||used.has(r.key))continue
         otherChars[n]=word
-        if(index.lines.has(fold(otherChars.join(''))))continue
+        if(index.lookup(otherChars.join('')))continue
         choices.push(r)
         if(choices.length===800)break
       }
       const foils=shuffle(choices)
-      const a=foils[0],b=foils.find(r=>mask(r.key)!==mask(a.key))
+      const a=foils[0],b=foils.find(r=>mask(r.text)!==mask(a.text))
       const hidden=history.length>1&&a&&b
       const label=r=>hidden?mask(r.text):r.text
       return {answer,options:shuffle([answer,a,b].filter(Boolean)),label,hidden:!!hidden}

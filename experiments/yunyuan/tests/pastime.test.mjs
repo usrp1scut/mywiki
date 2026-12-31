@@ -43,18 +43,42 @@ test('all sixty riddles are distinct and thirty discoveries have a real anchor, 
   assert(hintFor(riddles.find(r=>r.id==='guanshan/14'),'spring').includes('塞外飞雪'))
 })
 
+function assertUniqueCompletion(book,turn,word){
+  const {options,answer,label}=turn
+  const matches=options.filter(r=>book.lookup(label(r).replace('□',word)))
+  assert.deepEqual(matches.map(r=>r.text),[answer.text])
+}
+
+test('a wind clue displays 著 and accepts both 著 and 着 as one answer',()=>{
+  // The host opens with 夜来风雨声 and answers from the other poem.
+  // This leaves one possible wind line regardless of the shuffle.
+  const book=verseIndex([
+    {content:'夜来风雨声。春风又绿江南岸。更著风和雨。'},
+    {content:'大风起兮云飞扬。白日依山尽。黄河入海流。'}
+  ])
+  const game=flowerRound(book,'风')
+  assert.equal(game.play('春风又绿江南岸'),'')
+  const turn=game.next()
+  assert.equal(turn.hidden,true)
+  assert.equal(turn.label(turn.answer),'更著□和雨')
+  assertUniqueCompletion(book,turn,'风')
+  assert.equal(game.play('更著风和雨'),'')
+  assert.match(game.play('更着風和雨'),/用过/)
+})
+
 test('each word offers a unique choice and each turn alternates without reusing a line',()=>{
   assert(index.lines.size>23000)
   for(const word of words){
     const game=flowerRound(index,word)
     const used=new Set()
     for(let n=0;n<6;n++){
-      const {options,answer,label,hidden}=game.next()
+      const turn=game.next()
+      const {options,answer,label,hidden}=turn
       assert.equal(options.length,3)
       assert.equal(hidden,n>0)
       assert.equal(new Set(options.map(label)).size,3)
       assert.equal(options.filter(r=>r.text.includes(word)).length,1)
-      if(hidden)assert.equal(options.filter(r=>index.lines.has(label(r).replace('□',word))).length,1)
+      if(hidden)assertUniqueCompletion(index,turn,word)
       assert.equal(game.play(answer.text),'')
       assert.match(game.play(answer.text),/用过/)
     }
