@@ -1,0 +1,154 @@
+import {rig,vapor,rise} from './breeze.js'
+import {resource} from './resources.js'
+import * as T from 'three'
+import {landmarks,slots,toolTiles,toolKey} from './places.mjs'
+
+// The carved faces are local canvas textures, kept on their pickable GLB sorts.
+function character(o,n){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=160
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle=n<18?'#17443a':'#fff2cf'
+  ctx.textBaseline='middle';ctx.textAlign='center'
+  ctx.font='bold 117px "Songti SC","Noto Serif SC",serif'
+  ctx.fillText(toolTiles[n][1],80,88)
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=4
+  const stamp=new T.Mesh(new T.PlaneGeometry(1.25,1.25),
+    new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+  stamp.rotation.x=-Math.PI/2
+  stamp.position.y=1.626
+  o.add(stamp)
+}
+
+export async function unpackModel(bytes,loader,key,signal){
+  const glb=await (await resource(bytes,signal)).arrayBuffer()
+  const root=(await loader.parseAsync(glb,'')).scene
+  const luminous=[],pickable=[],parts={}
+  const native={Bridge:'notes',Pavilion:'calc',Boat:'send'}
+  root.traverse(o=>{
+    if(!o.isMesh)return
+    const name=o.material.name.split('/')[0]
+    ;(parts[name]??=[]).push(o)
+    const slot=/^([ABCD])(?:[A-Z]|$)/.exec(name)
+    const sort=/^Sort(\d+)$/.exec(name)
+    o.userData.area=native[name]||slots['ABCD'.indexOf(slot?.[1])]
+    if(key==='overview'){
+      if(name==='Wheel')parts.BWheel=[o]
+      o.userData.area=name==='Wheel'?'delivery':Object.hasOwn(landmarks,name)?name:null
+    }
+    if(sort)o.userData.area=toolKey(toolTiles[+sort[1]][0])
+    o.material.flatShading=true
+    o.material.side=o.material.shadowSide=T.DoubleSide
+    o.castShadow=o.receiveShadow=true
+    if(o.material.name.includes('Glow')){
+      o.material.emissive.set(0xe0490b);luminous.push(o.material)
+    }
+    if(o.userData.area)pickable.push(o)
+  })
+  rig(parts)
+  if(key==='tools')toolTiles.forEach((_,i)=>character(parts['Sort'+i][0],i))
+  if(key==='life'){
+    const steam=vapor()
+    root.add(steam)
+    // Follow the spout in model space. The stream accelerates vertically as
+    // it falls into the rear cup, with a slight taper towards the surface.
+    const flow=new T.Group()
+    const amber=new T.MeshBasicMaterial({color:0xe9b561,transparent:true,opacity:.88})
+    for(let i=0;i<10;i++){
+      const width=.045-i*.0018
+      const segment=new T.Mesh(new T.CylinderGeometry(width-.0018,width,1,8),amber)
+      flow.add(segment)
+    }
+    flow.visible=false
+    root.add(flow);parts.flow=flow;parts.vapor=steam
+  }
+  return {root,luminous,pickable,parts}
+}
+export function setLevels(parts,n){
+  if(!parts.ACap)return
+  for(let i=1;i<=7;i++)for(const item of parts['AFloor'+i])item.visible=i<=n
+  const sum=1.185*(.89**n-.89**7)/.11
+  for(const item of parts.ACap)item.position.y=-sum
+}
+export function tick(parts,t,hovered,dt,state,still){
+  if(parts.BGateL)for(const side of ['BGateL','BGateR']){
+    const gate=parts[side][0]
+    const target=gate.userData.goal||0
+    gate.position.x=still?target:T.MathUtils.damp(gate.position.x,target,5,dt)
+  }
+  if(parts.CPot){
+    const pot=parts.CPot[0]
+    parts.pour=still?1:Math.min(1,(parts.pour??1)+dt*.65)
+    const f=Math.sin(Math.PI*parts.pour)
+    pot.rotation.z=-f*.58
+    pot.position.y=1.17+f*.87
+    pot.position.x=-.878+f*.49
+    parts.vapor.position.set(0,.85,0).applyQuaternion(pot.quaternion).add(pot.position)
+    parts.flow.visible=f>.69
+    if(parts.flow.visible){
+      const lip=new T.Vector3(1.558,.625,0).applyQuaternion(pot.quaternion).add(pot.position)
+      const delta=new T.Vector3(1.614,.967,1.956).sub(lip)
+      const up=new T.Vector3(0,1,0)
+      let a=lip
+      parts.flow.children.forEach((mesh,i)=>{
+        const t=(i+1)/10
+        const b=new T.Vector3(t,t*t,t).multiply(delta).add(lip)
+        mesh.position.lerpVectors(a,b,.5)
+        mesh.scale.y=a.distanceTo(b)+.014
+        mesh.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize())
+        a=b
+      })
+    }
+  }
+  if(parts.BWheel&&!still)parts.BWheel[0].rotation.z-=(state?.speed??.245)*dt
+  if(parts.ASphere)for(const o of parts.ASphere)o.rotation.y=.327*t
+  if(parts.ACap)for(const i of [-1,1]){
+    const mist=parts['Mist'+i][0]
+    mist.position.x=.39*Math.sin(.45*t+i)
+    mist.position.y=.09*Math.cos(.6*t+i)
+  }
+  if(parts.Sort0)toolTiles.forEach(([id],i)=>{
+    const item=parts['Sort'+i][0]
+    item.position.y=T.MathUtils.damp(item.position.y,(hovered===toolKey(id)||item.userData.raised) ? .24 : 0,15,still?1:dt)
+  })
+  if(parts.vapor)rise(parts.vapor,t,state?.hot)
+}
+
+// Mirror the playable 13 by 13 board on the original carved wooden surface.
+function layStones(root,parts,moves){
+  if(!parts.BStones)return
+  for(const o of parts.BStones)o.visible=!moves
+  if(!moves&&!parts.played)return
+  if(!parts.played){
+    const shell=new T.SphereGeometry(.14,14,8)
+    parts.played=[0x172c2b,0xfff6df].map(color=>{
+      const mesh=new T.InstancedMesh(shell,new T.MeshStandardMaterial({color,roughness:.5}),85)
+      mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true
+      root.add(mesh)
+      return mesh
+    })
+  }
+  const transform=new T.Matrix4()
+  for(const m of parts.played)m.count=0
+  for(const [n,cell] of (moves||[]).entries()){
+    transform.makeScale(1,.52,1).setPosition(.153+(cell%13-6)*.302,1.23,1.477+(Math.floor(cell/13)-6)*.285)
+    const mesh=parts.played[n%2]
+    mesh.setMatrixAt(mesh.count++,transform)
+  }
+  for(const m of parts.played)m.instanceMatrix.needsUpdate=true
+}
+export function setActivity(root,parts,state,levels){
+  setLevels(parts,state?.floors||levels)
+  layStones(root,parts,state?.moves)
+  if(parts.Sort0)toolTiles.forEach(([id],i)=>{
+    parts['Sort'+i][0].userData.raised=state?.tiles?.includes(id)
+  })
+  if(parts.CPot&&state?.pour)parts.pour=0
+  if(parts.BGateL){
+    for(const [side,sign] of [['BGateL',-1],['BGateR',1]]){
+      parts[side][0].userData.goal=state?.open?sign*1.01:0
+    }
+  }
+}

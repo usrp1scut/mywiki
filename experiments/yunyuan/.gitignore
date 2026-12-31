@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+model/*.blend1
+.model-cache/
+
+model/__pycache__/

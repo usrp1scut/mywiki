@@ -1,0 +1,91 @@
+# Jacob’s Wiki · 咫尺云园十景
+
+咫尺云园是 Wiki 根路径的三维首页。这里维护模型、阅读与游艺交互，并保留独立预览和单文件构建。
+
+## G 阶段 · 整站预览
+
+在仓库根目录运行 `yarn build`、`yarn check:garden`，再用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 启动[本地 Wiki](http://127.0.0.1:4179/)。整站构建只依赖主仓库的 Yarn 锁文件。运行浏览器检查时，在此目录安装测试依赖并执行 `node tests/wiki.mjs`。
+
+从全景或任一园景点「原版首页」可直接访问 `/directory`，点「返回咫尺云园」切回全景。桌面点「全站」，手机点「十景」再切换「全站导航」，可以浏览 Wiki 导航、精选文章和最新周报。园内阅读时点「原文」可打开当前文章的 Docusaurus 页面，浏览器后退能回到园内。「工具箱」可打开相应的原生工具。早先收藏的 `/#skill-tree` 等锚点会定位到目录相应位置。
+
+`plugins/yunyuan.js` 获取当次 Docusaurus 构建的可见页面、技能树和栏目。静态文章生成后调用本目录的 `build.mjs --site`，沿用首页的标题、描述、规范网址、分享元数据和订阅链接。按需资产放在 `build/garden-assets/`，其余页面继续由 Docusaurus 渲染。
+
+## 独立预览
+
+在本目录执行 `npm start`，访问 [本机预览](http://127.0.0.1:4178/)。服务只监听 IPv4 回环地址，提供按需加载的预览页、模型、字库、工具和笔记内容。旧的 `/garden.html` 地址重定向到同一首页。
+
+- 首页从咫尺云园总览入园。点建筑、桥、帆船等地标或底部模块进入相应的独立园景。将鼠标移到地标，或用 Tab 聚焦底栏，可查看景名和对应栏目。点「全景」或在收起面板后按 Esc 回到总览。左上角「十景」可直接选景，电脑端可用左右方向键逐景翻看。每一景保留同一套检索、阅读、天气和镜头控制。
+- 例如从[水运天工坊](http://127.0.0.1:4178/#garden/delivery)点水车查 Ansible，在[云中叠阁](http://127.0.0.1:4178/#garden/cloud)点楼层按钮切换三至七层。磐石基座、玉简藏楼和司天观星台分别对应操作系统、数据存储和平台运维。
+- 百工活字台可以直接按字块打开 20 个工具，朱红色的两块需手动发起联网查询。晨露茶寮收录生活指南与公开博客，寄书扁舟可查周报和开发运维速查。弈棋水榭可看个人介绍、代表文章和四题小测。
+- 点右上角「检索」或按 ⌘ K、Ctrl K 或 / 打开检索面板。总览中的石桥和活字台分别显示笔记与工具数量，点击标记或筛选按钮可以切换类型。可按分类缩小范围。方向键选结果，回车打开，Esc 返回。阅读时可放大面板或用放大镜重新检索。
+- 试试 `K8s Pod`、`EKS`、`树莓派`。输入 `502`、`T568B` 或 `192.168.1.42/26` 可直接查到结果。场景里的标记会同步变化，点标记也能查看相应文章或工具。
+- 进入[飞桥水脉](http://127.0.0.1:4178/#garden/network)后点击石拱桥查看网络笔记，点亭子计算子网，点乌篷船挑战三封信。底部浮栏也有这三个入口，点「游园指南」查看操作说明。选中可用的同网段主机后，信号会从桥上通过。传信只在本地模拟。
+- 拖动旋转，滚轮或双指缩放。右上角可切换晴峦、烟雨、暮雪与夜游，镜头控制栏可开启自动环游或恢复视角。手机使用底部面板，电脑使用右侧面板。不支持 WebGL 时仍可从静态预览的检索与底栏查阅笔记、使用工具。
+- 可直接打开 `dist/index.html`。模型、检索语料、工具面板及计算用的 Worker 均嵌在这个文件里。文档插图依赖同目录的 `wiki/` 文件。查询文字与工具输入不写入 URL。联网工具仍需主动发起查询，文末「在主站查看原文」和外部资料链接会打开相应网站。
+
+## F 阶段 · 场景与加载
+
+- 轻点水面试涟漪，在烟雨中看雨点，在夜游中看灯影。檐灯、船灯与竹丛有独立的微风动作。茶寮的蒸汽随壶移动。手机从面板顶部短横线上滑展开、下滑收起，再下滑可返回全景，也可以直接点短横线。
+- 本机服务的首页使用 `dist/preview.html` 和 `dist/garden-assets/`。首次访问根路径只载入总览模型，直达独立园景时只载入该景。十景菜单打开后才请求小图。文章标题、介绍、所属分类与速查表随页面加载。首次输入关键词时再获取全文语料，打开文章时请求该篇正文，首次使用独立工具面板时加载工具包。浏览器按文件内容缓存资源。
+- `src/budget.js` 依照输入设备、并行度、内存与省流量偏好设置渲染上限。触屏或轻量配置保留两座已解析模型，其他设备保留三座。离开标签页、打开十景菜单或手机全屏阅读后暂停渲染。载入模型失败时可以先用静态导览，再重试三维园景。
+- 运行中的本机服务可用 `npm run check:performance` 测试冷启动、缓存、深链接、触屏操作、低配与减少动态效果、快速切景和静态回退。测量条件和验收结果见 [设计与验证记录](DESIGN.md)。
+
+## 跨景阅读与游艺
+
+检索结果中，点标题在原景打开内容，点景名去对应的园景。落在景物上的篇名仍能直接打开，工具则会在活字台上升起。按 Esc 或恢复视角清除定位。方向键和回车可以直接选择结果。
+
+阅读面板提供目录、文内查找（⌘ F 或 Ctrl F）、关联内容、出处和进度。点百分比回到文首。关闭后再点检索可展开「最近阅读」。当前浏览器的 localStorage 只记录最近 12 篇阅读的条目标识、滚动位置和百分比，可手动清除。查询词、游艺进度和工具输入只保存在当前页面内存中，刷新后不会保留。
+
+各景新增一个游艺入口。电脑端在底部指南旁，手机在镜头控件左侧。可用下表链接直接打开。
+
+| 地点 | 游艺 |
+| --- | --- |
+| 飞桥水脉 | [按 T568A 或 T568B 排线](http://127.0.0.1:4178/#play)，另有原版飞桥传信 |
+| 磐石基座 | [权限开门](http://127.0.0.1:4178/#garden/systems/play)，根据目标选择文件权限 |
+| 云中叠阁 | [调度副本](http://127.0.0.1:4178/#garden/cloud/play)，四轮扩缩容和检修 |
+| 玉简藏楼 | [藏书寻卷](http://127.0.0.1:4178/#garden/data/play)，对示例表 books 练习 SELECT，支持单个 WHERE 条件、ORDER BY 和 LIMIT |
+| 水运天工坊 | [组装流水线](http://127.0.0.1:4178/#garden/delivery/play)，排列工序后模拟运行 |
+| 司天观星台 | [观测排障](http://127.0.0.1:4178/#garden/platform/play)，在两组模拟事件里查看指标和处理结果 |
+| 百工活字台 | [工具组合](http://127.0.0.1:4178/#garden/tools/play)，选择最多六步 JSON、URL、Base64 操作，⌘ Enter 或 Ctrl Enter 运行 |
+| 晨露茶寮 | [沏茶选文](http://127.0.0.1:4178/#garden/life/play)，从生活指南或公开博客抽取一篇 |
+| 寄书扁舟 | [泛舟寻刊](http://127.0.0.1:4178/#garden/weekly/play)，在日期轴上选周报 |
+| 弈棋水榭 | [十三路五子棋](http://127.0.0.1:4178/#garden/about/play)，可用方向键落子、悔棋，也可回到手谈小测 |
+
+游艺只处理本地示例和输入，不会执行系统命令、连接真实数据库或发布服务。五子棋使用本地启发式对手。阅读关联根据文内链接、文章分类与人工配置的相邻主题选择。
+
+## 内容与工程
+
+- `library-build.mjs` 使用当次 Docusaurus 收录清单与编译产物，排除草稿、已删除、未列出条目和笔记总目录。本次快照包括 147 篇技术笔记、37 篇生活指南、35 期周报、10 篇公开博客和关于页。HTTP 和 RJ45 的答案取自文章表格。
+- `src/knowledge.mjs` 负责景点定位、统计与推荐。`src/reading.js` 管理阅读操作和记录。`src/play.js`、`src/leisure.js` 与 `src/games.mjs` 提供游艺界面和交互规则。
+- `src/library.js` 管理查询、筛选、阅读、导航与快捷键。`src/lookup.mjs` 处理排序、摘录和速查。`src/toolkit.jsx` 将主站工具组件放进当前面板。子网计算直接复用主站函数。
+- `src/main.js` 管理场景标记、天气和传信。`src/scene.js` 负责 Three.js 场景、触点拾取、镜头、水面与天气。`src/sky.js` 绘制远山、日月和飞鸟。首屏题字复用主站自托管的 Noto Serif SC 字体子集。
+- `src/places.mjs` 维护十景入口、题诗和锚点。`src/exhibits.js` 处理模型拾取、活字、塔层与动态部件。`model/studio.py` 提供共用几何函数，`model/gardens.py` 生成九座新景的 Blender 文件和网页模型。
+- `model/overview.py` 单独生成全园模型和可编辑文件。十景共用水面，地标分组用于拾取。底栏及镜头目标维护在 `src/places.mjs` 的 `landmarks` 中。旧的飞桥文章和工具锚点依然可用。
+- `model/bridge.py` 生成可编辑的 `model/FlyingBridge.blend` 和浏览器模型 `assets/bridge.glb`。网页负责灯光、水面、背景和动态效果。
+- `reference/garden-v3.html` 和 `reference/wiki-map.json` 只供对照，不参与打包。
+
+## 重建与验证
+
+使用主仓库规定的 Node 版本，在仓库根目录先用 Yarn 安装主站依赖。样景使用独立的 npm 锁文件。
+
+```sh
+cd experiments/yunyuan
+npm ci
+npm run build:wiki
+npm run build
+npm test
+npm run check:browser
+node tests/shot.mjs
+npm start
+```
+
+更新主站文档后依次执行 `npm run build:wiki` 和 `npm run build`。仅修改界面可直接执行 `npm run build`。浏览器回归和截图需要本机 Chrome。服务运行时，可在另一终端执行 `npm run check:preview` 和 `npm run check:gardens`，后者逐景检查桌面、模拟触屏和静态回退。使用 `npm run check:interactions` 复核十景游艺、目录与文内查找、跨景往返、进度恢复和不同宽度下的布局。截图在 `dist/review/`。在整站本地服务运行时，用 `npm run check:overview` 检查十个地标、键盘、触屏、静态回退与返回路径，截图见 `dist/review/overview/`。总览静态图来自 `node tests/overview.mjs http://127.0.0.1:4178/ --poster`。更换飞桥封面用 `node tests/shot.mjs --poster`。生成另九景静态导览大图用 `node tests/ten.mjs --posters`，生成十景菜单小图用 `node tests/ten.mjs --thumbs`，随后重新构建。更新题诗后，可用 `uv run --no-project --with 'fonttools[woff]==4.69.1' python model/lettering.py` 从主站本地字体重新裁剪字库。
+
+日常构建无需运行 Blender。以下命令会覆盖现有 .blend 与 .glb，手工修改请先另存。
+
+```sh
+uv run --no-project --isolated --python 3.11 --with bpy==4.5.3 --with numpy==1.26.4 python model/bridge.py
+uv run --no-project --isolated --python 3.11 --with bpy==4.5.3 --with numpy==1.26.4 python model/gardens.py
+uv run --no-project --isolated --python 3.11 --with bpy==4.5.3 --with numpy==1.26.4 python model/overview.py
+npm run build
+```

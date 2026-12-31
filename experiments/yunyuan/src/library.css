@@ -1,0 +1,66 @@
+*{box-sizing:border-box}
+:root{--ink:#1b2b29;--muted:#596764;--jade:#12675c;--paper:#fdfdfb;--line:#dee4e0;--pale:#eef5f1;--rule:#aab8b2;color-scheme:light;scrollbar-color:var(--rule) var(--paper);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+::selection{background:#cbe6da;color:#122926}
+a{color:var(--jade);text-decoration:none;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;padding:0;border:0;min-width:0;background:none}
+button,select{cursor:pointer}
+button,a{touch-action:manipulation}
+button{min-height:44px}
+i,svg{display:inline-block;vertical-align:middle;flex-shrink:0;width:19px;height:19px}
+:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+button:hover,a:hover,select:hover{color:var(--jade)}
+button:active,a:active{color:#07483f}
+.finder{gap:12px;border:1px solid var(--rule);background:white;border-radius:9px;padding:0 16px;color:var(--muted)}
+.finder:focus-within{border-color:var(--jade);outline:1px solid var(--jade);color:var(--jade)}
+.finder>i,.finder>i svg{width:22px;height:22px}
+input::-webkit-search-cancel-button{display:none}
+input::placeholder{color:#63736d;opacity:1}
+#term{outline:0;flex:1;height:54px;font-size:17px;color:var(--ink)}
+#clear{width:44px;margin-right:-10px}
+kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;color:var(--muted);padding:2px 7px}
+#filters button{height:100%;position:relative}
+#filters button[aria-pressed=true]{color:var(--jade);font-weight:640}
+#filters button[aria-pressed=true]::after{content:"";height:2px;position:absolute;bottom:-1px;left:0;right:0;background:var(--jade)}
+#filters span{font-size:13px;margin-left:3px}
+#topic{appearance:none;min-height:42px;max-width:37%;padding:0 24px 0 4px;font-size:14px;text-align-last:right;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23596764' stroke-width='1.8'/%3E%3C/svg%3E") right center no-repeat}
+#count{font-size:14px;color:var(--muted);padding:21px 0 3px}
+#count:empty{padding:0}
+.result:hover,.result.active{background:var(--pale);color:var(--jade)}
+.result svg{color:var(--muted)}
+.result .copy{min-width:0;flex:1;display:grid;gap:3px}
+.result b{font-size:17px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+.result small{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result .kind{font-size:13px;color:var(--muted);max-width:25%;text-align:right}
+.result .tail{width:16px;height:16px;color:#657a75}
+mark{background:#f8e9b8;color:var(--ink)}
+.plain{font-weight:550;color:var(--jade)}
+#more{display:block;width:100%;min-height:54px;margin:20px 0}
+#more:hover,.plain:hover{text-decoration:underline}
+#quick{padding:20px 0;border-bottom:1px solid var(--rule)}
+#quick h2{margin:0 0 7px;font-size:21px;letter-spacing:0}
+#quick p{margin:3px 0;overflow-wrap:anywhere}
+#quick a{display:inline-flex;align-items:center;gap:3px;min-height:38px;font-size:15px}
+#quick a:hover{text-decoration:underline}
+#empty{text-align:center;padding:55px 0}
+#empty h2{font-size:18px}
+#empty p{color:var(--muted);margin:4px auto}
+article:focus-visible{outline:none}
+article h2{font-size:21px;margin:32px 0 10px}
+article h3{font-size:18px;margin:24px 0 10px}
+article :is(h1,h2,h3,h4,h5,mark,tr){scroll-margin-top:96px}
+article a{text-decoration:underline}
+article p,article pre{margin:12px 0}
+article img{max-width:100%;height:auto}
+article ul,article ol{padding-left:1.4em}
+article blockquote{color:var(--muted);margin:18px 0}
+article pre{background:#f0f3f0;padding:16px;overflow:auto;line-height:1.65;border-radius:6px;tab-size:2}
+article code{font:14px/1.65 ui-monospace,Menlo,monospace}
+article table{border-collapse:collapse;display:block;overflow:auto;max-width:100%;font-size:15px;line-height:1.6;margin:16px 0}
+article td,article th{border:1px solid var(--line);padding:8px 12px;text-align:left;min-width:5em;overflow-wrap:normal}
+article th{background:var(--pale)}
+article tr:has(mark){background:#fff9e9}
+article #calc-form{display:flex;gap:12px;margin:6px 0 24px}
+article #addr{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;flex:1}
+article #calc-form button{background:var(--jade);color:white;border-color:transparent}
+article .license{white-space:pre-wrap;font-size:14px}

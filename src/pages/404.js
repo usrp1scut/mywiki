@@ -20,7 +20,7 @@ export default function NotFound() {
         <SiteSearchForm id="not-found-query" />
         <nav className={styles.actions} aria-label="继续浏览">
           <Link to="/docs/">浏览笔记目录</Link>
-          <Link to="/">返回首页</Link>
+          <a href="/">返回首页</a>
         </nav>
       </main>
     </Layout>

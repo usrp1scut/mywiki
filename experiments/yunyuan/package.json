@@ -1,0 +1,19 @@
+{
+  "name": "jacob-garden-bridge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wiki": "cd ../.. && ./node_modules/.bin/docusaurus build --out-dir experiments/yunyuan/dist/wiki",
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:browser": "node tests/library.mjs && node tests/browser.mjs",
+    "check:gardens": "node tests/ten.mjs --check && node tests/ten.mjs --phone && node tests/explore.mjs",
+    "check:interactions": "node tests/experience.mjs read && node tests/experience.mjs games && node tests/experience.mjs errors && node tests/experience.mjs phone && node tests/experience.mjs study && node tests/experience.mjs layout",
+    "check:performance": "node tests/performance.mjs after && node tests/performance.mjs check",
+    "check:overview": "node tests/overview.mjs http://127.0.0.1:4179/ --check && node tests/overview.mjs http://127.0.0.1:4179/",
+    "check:preview": "node tests/library.mjs http://127.0.0.1:4178/"
+  },
+  "dependencies": { "three": "0.188.0", "marked": "15.0.12" },
+  "devDependencies": { "esbuild": "0.28.2", "playwright-core": "1.57.0" }
+}

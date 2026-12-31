@@ -1,0 +1,71 @@
+/* A single name follows the hovered building, including while orbiting.
+   The dock carries the short, literal names without covering the landscape. */
+#landmark{
+  position:absolute;left:0;top:0;display:flex;gap:11px;align-items:center;
+  padding:8px 15px;background:var(--paper);color:var(--ink);border-radius:5px;
+  font:650 16px/1.4 var(--serif);white-space:nowrap;box-shadow:var(--shadow)
+}
+#landmark::before{content:'';width:6px;height:6px;background:var(--accent);transform:rotate(45deg)}
+#landmark::after{
+  content:'';position:absolute;left:50%;bottom:-5px;border:6px solid transparent;
+  border-top-color:var(--paper);border-bottom:none;transform:translateX(-50%)
+}
+#landmark small{font:13px/1.4 system-ui;color:var(--muted)}
+#walk{gap:0;padding:5px 9px}
+#caption #walk button{padding:0 clamp(11px,1.18vw,25px);height:47px;letter-spacing:.055em}
+#walk button+button::before{display:none}
+#walk [data-enter=tools]::before{display:block;top:14px}
+#walk button:is(.lit,:focus-visible){color:#ffdd97;background:#315951}
+#walk button:focus-visible{outline:2px solid #ffdf9d;outline-offset:-2px}
+[data-place=overview] #help{margin-left:auto}
+#backGarden{color:var(--accent);font:650 16px var(--serif);gap:4px;padding-right:10px}
+#backGarden:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:1120px){
+  [data-place=overview] .hint{display:none}
+  .tour #backGarden{padding-right:4px}
+}
+@media(max-width:990px){
+  .tour #backGarden:not([hidden])~:is(#prevGarden,#nextGarden){display:none}
+}
+@media(max-width:900px){
+  #caption #walk{width:auto}
+  #caption #walk button{font-size:15px;padding:0 12px}
+}
+@media(max-width:660px){
+  #caption #walk{width:min(96%,530px);display:grid;grid-template-columns:repeat(5,1fr);border-radius:25px;padding:4px 6px}
+  #caption #walk button{padding:0;font-size:14px;height:44px}
+  #walk [data-enter=tools]::before{display:none}
+  [data-place=overview] #caption{height:auto;bottom:max(12px,env(safe-area-inset-bottom))}
+  [data-place=overview] #walk{align-self:flex-end;bottom:0}
+  [data-place=overview] :is(#views,#help){bottom:max(17vh,calc(env(safe-area-inset-bottom) + 119px))}
+  [data-place=overview] #views{left:50%}
+  .tour #backGarden{font-size:15px}
+}
+@media(max-width:560px){
+  body:not([data-place=overview]) .mast .brand span{display:none}
+}
+@media(max-width:435px){
+  body:not([data-place=overview]):not(.showing) .mast .brand{display:none}
+  .tour #backGarden:not([hidden]){padding-right:9px}
+  .tour:has(#backGarden:not([hidden])){margin-left:0}
+}
+@media(max-width:365px){
+  .tour #backGarden:not([hidden]){padding-right:2px}
+  .tour #backGarden i{display:none}
+}
+@media(max-aspect-ratio:21/20) and (min-width:661px){
+  [data-place=overview] #help{position:fixed;right:var(--gutter);bottom:15vh}
+}
+@media(max-width:740px) and (orientation:landscape) and (max-height:610px){
+  [data-place=overview] #caption{height:44px;bottom:max(6px,env(safe-area-inset-bottom))}
+  #caption #walk{left:0;transform:none;width:calc(100% - 54px);display:flex;border-radius:28px;padding:2px 5px}
+  #caption #walk button{font-size:clamp(12px,2vw,14px);padding:0;height:39px}
+  #caption #walk [data-enter=cloud]{flex:1.35}
+  [data-place=overview] #views{bottom:auto;left:auto}
+  [data-place=overview] #help{position:static}
+}
+@media(prefers-reduced-motion:no-preference){
+  .departing.crossing #stage{transition:opacity .22s .27s ease-in}
+  .departing.crossing #wash{transition:opacity .23s .26s ease-in,transform .54s ease}
+  .crossing #title{opacity:0;transition-duration:.14s}
+}

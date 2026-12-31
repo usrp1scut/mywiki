@@ -1,0 +1,77 @@
+/* A veil of mist occupies the same paper as the landscape, leaving the
+   calligraphy and controls crisp throughout a change of view. */
+#grip{display:none}
+#wash{
+  position:absolute;inset:13% -5% 10% 1%;pointer-events:none;opacity:0;
+  background:
+    radial-gradient(ellipse 38% 17% at 38% 46%,var(--paper),transparent),
+    radial-gradient(ellipse 36% 16% at 67% 52%,var(--paper),transparent),
+    radial-gradient(ellipse 53% 28% at 53% 61%,color-mix(in srgb,var(--paper) 76%,transparent),transparent);
+  transform:translate3d(9%,0,0) scale(1.03,.86);
+  transition:opacity .36s ease-out,transform .54s cubic-bezier(.16,1,.3,1)
+}
+#stage,#pins{transition:opacity .38s ease-out}
+.crossing #wash{opacity:.9;transform:translate3d(-4%,0,0);transition-duration:.17s}
+.crossing #stage,.crossing #pins{opacity:.13;pointer-events:none;transition-duration:.16s}
+.crossing #pins button,.crossing #pins span{pointer-events:none}
+#retryModel{position:absolute;left:50%;top:17%;transform:translateX(-50%);background:var(--paper);padding:0 16px;color:var(--accent);border-radius:24px}
+.showing #retryModel{display:none}
+@media(prefers-reduced-motion:reduce){
+  #wash{display:none}
+  .crossing #stage{opacity:1}
+}
+
+@keyframes openSheet{from{transform:translateY(20px);opacity:.72}}
+@media(max-width:800px) and (min-height:581px),(max-width:680px){
+  #panel{
+    --grip-space:20px;
+    padding-top:var(--grip-space);
+    animation:openSheet .25s cubic-bezier(.19,1,.22,1);
+    transition:translate .19s ease-out
+  }
+  #panel.dragging{transition:none;user-select:none}
+  #grip{
+    display:grid;place-items:center;position:absolute;top:0;left:50%;
+    transform:translateX(-50%);width:clamp(104px,34vw,172px);
+    height:28px;min-height:28px;touch-action:none;cursor:grab;z-index:2
+  }
+  #grip::before{content:'';width:39px;height:4px;background:#9daea0;border-radius:4px}
+  #grip:active{cursor:grabbing}
+  #grip:active::before,#grip:focus-visible::before{background:var(--jade)}
+  #close,.reading #close{top:calc(var(--grip-space) + 8px)}
+  .finder{margin-block:6px 7px}
+  .keyboard #panel{--grip-space:0px}
+  .keyboard #grip{display:none}
+  .showing.wide:has(#panel:not([hidden])){--sheet:calc(100dvh - env(safe-area-inset-top))}
+  .wide #panel{border-radius:0}
+  body:not(.wide):has(#panel.instant:not([hidden])){--sheet:min(62dvh,355px)}
+  #topic,#activity :is(textarea,input[type=text],input[type=number],select),.inFind input{font-size:16px}
+  .scroll{scroll-padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .reading #panel{--head:51px}
+  .reading #close{top:calc(var(--grip-space) + 4px)}
+}
+@media(max-width:800px) and (orientation:portrait){
+  .mast{top:max(17px,calc(env(safe-area-inset-top) + 6px))}
+  #title{top:max(13vh,calc(env(safe-area-inset-top) + 59px))}
+  #caption{bottom:max(15px,calc(env(safe-area-inset-bottom) + 6px))}
+  #views,#help,#caption #play{bottom:max(15vh,calc(env(safe-area-inset-bottom) + 79px))}
+  #views button{min-height:44px}
+  @media(min-width:390px){
+    .weather button,#search{width:42px;min-height:44px}
+    #views button{width:44px}
+    body[data-place=cloud] #views button{width:41px}
+  }
+}
+@media(orientation:landscape) and (max-height:610px){
+  body{--gutter:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  #views{right:var(--gutter);bottom:auto}
+  #panel{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  #close{right:calc(8px + env(safe-area-inset-right))}
+  #caption{bottom:max(6px,env(safe-area-inset-bottom))}
+}
+@media(pointer:coarse){
+  #search,#atlas,#prevGarden,#nextGarden,#help{min-height:44px}
+  #pins button:hover:not(.active,.located,.linked) span{opacity:0}
+  .keyboard.showing #stage{visibility:hidden}
+  .keyboard.showing #frame:before{visibility:hidden}
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f0df">
+<title>咫尺云园 | Jacob’s Wiki</title>
+<style>/*STYLE*/</style>
+</head>
+<body data-mood="sun">
+<main id="world">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="frame" aria-hidden="true"></div>
+  <div id="stage"></div>
+  <div id="wash" aria-hidden="true"></div>
+  <div id="poster" hidden><img data-src="/*POSTER*/" alt="飞桥水脉，石拱桥与听澜亭"></div>
+  <div id="title">
+    <h1>咫尺云园</h1>
+    <div class="poem"><span>行到水穷处</span><span>坐看云起时</span></div>
+    <b>十景</b>
+  </div>
+  <div id="pins" hidden>
+    <button data-pin="notes"><span>网络笔记</span></button>
+    <button data-pin="calc"><span>子网计算</span></button>
+    <button data-pin="send"><span>飞桥传信</span></button>
+    <button data-pin="extra" hidden><span></span></button>
+    <div id="landmark" hidden><strong></strong><small></small></div>
+    <span id="tileTip" hidden></span>
+  </div>
+  <button id="retryModel" hidden>重试三维园景</button>
+  <span id="loading" role="status">正在载入园景…</span>
+</main>
+<header class="mast">
+  <div class="western">
+  <button id="home" class="brand" aria-label="咫尺云园，返回全园总览">
+    <b>山河<br>机巧</b><span>咫尺云园<small>Jacob’s Wiki</small></span>
+  </button>
+  <div class="tour">
+    <button id="backGarden" hidden><i data-icon="back"></i>全景</button>
+    <button id="prevGarden" title="上一景" aria-label="上一景"><i data-icon="next"></i></button>
+    <button id="atlas" aria-haspopup="dialog" aria-label="游览十景">十景<i data-icon="fold"></i></button>
+    <button id="nextGarden" title="下一景" aria-label="下一景"><i data-icon="next"></i></button>
+  </div>
+  </div>
+  <div class="top">
+    <div class="weather" role="group" aria-label="天气">
+      <button data-weather="sun" aria-label="晴峦" title="晴峦" aria-pressed="true"><i data-icon="sun"></i><span>晴峦</span></button>
+      <button data-weather="rain" aria-label="烟雨" title="烟雨" aria-pressed="false"><i data-icon="rain"></i><span>烟雨</span></button>
+      <button data-weather="snow" aria-label="暮雪" title="暮雪" aria-pressed="false"><i data-icon="snow"></i><span>暮雪</span></button>
+      <button data-weather="night" aria-label="夜游" title="夜游" aria-pressed="false"><i data-icon="night"></i><span>夜游</span></button>
+    </div>
+    <button id="search" aria-label="检索笔记和工具" aria-controls="desk" aria-keyshortcuts="Meta+k Control+k /"><i data-icon="search"></i><span>检索</span><kbd id="shortcut">⌘ K</kbd></button>
+  </div>
+</header>
+<dialog id="map" aria-labelledby="mapTitle">
+  <div class="mapbar"><h2 id="mapTitle">云园十景</h2><button id="dismiss" aria-label="关闭十景"><i data-icon="close"></i></button></div>
+  <div id="destinations"></div>
+</dialog>
+<div id="views" role="group" aria-label="镜头控制">
+  <button id="floors" hidden title="切换叠阁层数" aria-label="切换叠阁层数，当前5层">五层</button>
+  <button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+  <button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+  <button id="reset" title="恢复视角" aria-label="恢复视角"><i data-icon="reset"></i></button>
+  <button id="rotate" title="自动环游" aria-label="自动环游" aria-pressed="false"><i data-icon="orbit"></i></button>
+</div>
+<footer id="caption">
+  <span class="hint"><i data-icon="hand"></i><span>拖动环视 · 滚轮缩放</span></span>
+  <nav id="walk" aria-label="选景入园"></nav>
+  <nav id="actions" hidden aria-label="飞桥水脉">
+    <button data-go="notes"><i data-icon="book"></i>网络笔记</button>
+    <button data-go="calc"><i data-icon="calc"></i>子网计算</button>
+    <button data-go="send"><i data-icon="letter"></i>飞桥传信</button>
+    <button data-go="extra" hidden><i data-icon="book"></i></button>
+  </nav>
+  <button id="play" hidden><i data-icon="play"></i><span>游艺</span></button>
+  <button id="help" aria-label="游园指南"><i data-icon="help"></i><span>游园指南</span></button>
+</footer>
+<aside id="panel" aria-label="检索与阅读" hidden>
+  <button id="grip" aria-label="展开面板" aria-expanded="false"></button>
+  <button id="close" aria-label="关闭面板" title="关闭面板"><i data-icon="close"></i></button>
+  <div id="desk">
+    <div role="search" class="finder">
+      <i data-icon="search"></i>
+      <input id="term" type="search" placeholder="搜索笔记、文章或工具" aria-label="搜索笔记、文章或工具" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="120" aria-controls="items">
+      <button id="clear" aria-label="清除搜索" hidden><i data-icon="close"></i></button>
+    </div>
+    <div class="controls">
+      <div id="filters" role="group" aria-label="结果类型">
+        <button data-type="all" aria-pressed="true">全部</button>
+        <button data-type="notes" aria-pressed="false">笔记 <span></span></button>
+        <button data-type="posts" aria-pressed="false">文章 <span></span></button>
+        <button data-type="tools" aria-pressed="false">工具 <span></span></button>
+      </div>
+      <select aria-label="筛选分类" id="topic"><option value="">全部分类</option></select>
+    </div>
+    <div id="scope" hidden><span></span><button id="everywhere">全站检索<i data-icon="next"></i></button></div>
+    <div id="list" class="scroll">
+      <div id="netBranches" hidden>
+        <button data-network="network">网络基础</button><button data-network="dns-vpn">DNS / VPN</button><button data-network="nginx">Nginx</button>
+      </div>
+      <div id="systemBranches" hidden>
+        <button data-section="linux">Linux</button><button data-section="misc">其他笔记</button>
+      </div>
+      <div class="examples" aria-label="常用速查">
+        <button data-example="502">HTTP 502</button>
+        <button data-example="T568B">T568B 线序</button>
+        <button data-example="192.168.1.42/26">192.168.1.42/26</button>
+      </div>
+      <details id="recent" hidden></details>
+      <section id="quick" aria-label="速查结果" aria-live="polite" hidden></section>
+      <div role="status" id="count"></div>
+      <div id="items"></div>
+      <div id="empty" hidden><h2>没有找到匹配的内容</h2><p>试试更短的关键词，或清除分类限制。</p><button class="plain" id="again">清除筛选和搜索</button></div>
+      <button id="more" class="plain" hidden>显示更多</button>
+    </div>
+  </div>
+  <section id="reader" hidden>
+    <div class="readbar">
+      <button id="return"><i data-icon="back"></i><span>返回检索</span></button>
+      <button id="searchAgain" aria-label="检索笔记和工具" title="检索笔记和工具"><i data-icon="search"></i></button>
+      <button id="expand" aria-label="展开阅读" title="展开阅读" aria-pressed="false"><i data-icon="expand"></i></button>
+    </div>
+    <div id="readingTools" hidden></div>
+    <article class="scroll" tabindex="-1"></article>
+  </section>
+</aside>
+<template id="guide">
+  <h1>游园指南</h1>
+  <p>点全园图中的建筑或底栏进入一景，点左上角「全景」返回。也可以点「十景」或用左右方向键切换。园中的朱砂标记和底栏都能打开对应内容。</p>
+  <p>云中叠阁可切换三到七层。百工活字台的每块活字对应一件工具，青色在本地运行，朱红色需要手动发起联网查询。</p>
+  <p>拖动园景可环视，滚轮或双指可缩放。点准星恢复视角。</p>
+  <p>进入一景后，点底部的游艺按钮体验本景玩法。石桥旁可以排网线，茶寮能沏茶选文，水榭可下五子棋。</p>
+  <h2>在园中查找</h2>
+  <p>在水面轻点可以泛起涟漪，拖动可环视，双指或滚轮可缩放。点「十景」换景，也可用左右方向键。</p>
+  <p>手机上可拖动面板顶部的短横线。上滑展开，下滑收起，再下滑回到当前园景。</p>
+  <p>点「检索」，或按 ⌘ K、Ctrl K 或 /，搜索笔记、文章和工具。输入 502、T568B 或 192.168.1.42/26，可直接查看结果。</p>
+  <p>点结果标题直接阅读，点景名可以前往对应园景，再点景物上的篇名开卷。读文章时用「查找」或 ⌘ F、Ctrl F 定位文字。最近阅读和进度只保存在本机，可在检索面板内清除。</p>
+  <div class="guide-links"><a href="#lookup">检索全部</a><a href="#notes">全部笔记</a><a href="#tools">工具箱</a></div>
+  <h2>飞桥水脉</h2>
+  <p><a href="#network">石桥</a>通往网络笔记，<a href="#calc">听澜亭</a>可以计算子网，<a href="#send">乌篷船</a>上有三封信等你送达。</p>
+  <p>检索时，点园中的结果标记也能打开对应内容。按 Esc 返回，点关闭按钮回到当前园景。</p>
+</template>
+<noscript>请启用 JavaScript 以加载本地笔记索引。</noscript>
+<script type="application/octet-stream" id="records">/*CATALOG*/</script>
+<script type="application/json" id="landscapes">/*GARDENS*/</script>
+<script type="application/octet-stream" id="geometry">/*MODEL*/</script>
+<script type="application/octet-stream" id="toolsBundle">/*TOOLS*/</script>
+<script>/*APP*/</script>
+<!--NOTICES-->
+</body></html>

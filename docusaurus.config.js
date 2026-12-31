@@ -112,6 +112,9 @@ module.exports = {
       //style: 'primary',
 
       logo: {
+        // The garden owns its document and history, including the scene hash.
+        href: "pathname:///",
+        target: "_self",
         alt: "Jacob 折页 J",
         src: "img/wiki-mark.svg",
         srcDark: "img/wiki-mark-dark.svg",
@@ -210,6 +213,7 @@ module.exports = {
     require.resolve('./plugins/recent-blog-posts'),
     require.resolve('./plugins/skill-tree'),
     require.resolve('./plugins/blog-thumbnails'),
+    require.resolve('./plugins/yunyuan'),
   ],
   presets: [
     [

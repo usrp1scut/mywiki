@@ -1,0 +1,68 @@
+import {scale} from './budget.js'
+// Layered ridge profiles and pine silhouettes on a paper sky, drawn only on resize or weather change.
+export const skies = {
+  sun:   ['#e8e3cf','#fcf3df','#eee6d2','#406d65','#de734a'],
+  rain:  ['#a5bdbc','#e0e7d9','#c6d5c8','#345e5b','#ead5a4'],
+  snow:  ['#b5cbcf','#f6f5ec','#e8eeeb','#547581','#fff5db'],
+  night: ['#101e30','#2f5966','#122836','#8bb8bd','#ffe5a0']
+}
+export function drawSky(canvas,mode){
+  const dpr=scale(innerWidth,innerHeight), w=canvas.width=innerWidth*dpr,h=canvas.height=innerHeight*dpr
+  const ctx=canvas.getContext('2d',{willReadFrequently:true}), [top,mid,bottom,ink,sun]=skies[mode]
+  let state=817
+  const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+  const gradient=ctx.createLinearGradient(0,0,0,h)
+  for(const [k,c] of [[0,top],[.46,mid],[1,bottom]])gradient.addColorStop(k,c)
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
+  const small=w/h<1.05
+  const skyX=small?w*.775:w*.77,skyY=h*(small?.186:h/dpr<550?.201:.176),radius=Math.min(h,w)*.041
+  if(mode==='night'){
+    ctx.fillStyle='#fff7cf'
+    for(let i=0;i<180;i++){
+      ctx.globalAlpha=.12+random()*.7
+      ctx.beginPath();ctx.arc(w*random(),h*random()*.4,.25+dpr*random()*.77,0,Math.PI*2);ctx.fill()
+    }
+  }
+  ctx.globalAlpha=mode==='rain'?.24:.84
+  ctx.fillStyle=sun;ctx.shadowColor=sun;ctx.shadowBlur=radius*1.25
+  ctx.beginPath();ctx.arc(skyX,skyY,radius,0,2*Math.PI);ctx.fill();ctx.shadowBlur=0
+  // Each silhouette has a non-repeating ridgeline, pale at its foot.
+  const fade=(y,n)=>{const g=ctx.createLinearGradient(0,h*y,0,h*(y+n));g.addColorStop(0,ink);g.addColorStop(1,ink+'00');return g}
+  for(let j=0;j<6;j++){
+    const base=.28+j*.081
+    const phases=Array.from({length:7},()=>random()*7)
+    const profile=t=>{
+      const scale=small?.64:1, x=t*scale
+      let v=0
+      for(let k=0;k<7;k++) v+=Math.sin(x*(13*2.32**k)+phases[k])*.059/(2.1**k)
+      return h*(base+v+Math.sin(t*Math.PI)*.065+.04*Math.sin(t*7+j)-Math.pow(Math.abs(t-.5)*2,4)*.05)
+    }
+    ctx.fillStyle=fade(base-.065,.27);ctx.globalAlpha=(j===0?.105:.144)*(mode==='night'?.65:1)
+    ctx.beginPath();ctx.moveTo(0,h)
+    for(let x=0;x<w+3;x+=2)ctx.lineTo(x,profile(x/w))
+    ctx.lineTo(w,h);ctx.fill()
+    if(j===0)continue
+    ctx.fillStyle=ink
+    for(let i=0;i<1000;i++){
+      const t=random(),x=w*t,y=profile(t),size=h*(.001+random()**3*.002*j)
+      if(t>.26&&t<.73)continue
+      ctx.globalAlpha=.07
+      ctx.beginPath();ctx.moveTo(x-size*.25,y+2);ctx.lineTo(x,y-size);ctx.lineTo(x+size*.32,y+3);ctx.fill()
+    }
+  }
+  // Distant birds lead the eye towards the sun.
+  ctx.lineCap='round';ctx.strokeStyle=mode==='night'?mid:'#334f4c'
+  for(const [a,b,k] of [[-.12,-.024,1],[-.145,.006,.67],[-.174,.025,.45],[-.088,-.005,.52],[-.059,.013,.31]]){
+    const x=skyX+w*a,y=skyY+h*b,r=h*.014*k*(small?.65:1)
+    ctx.globalAlpha=.82;ctx.lineWidth=Math.max(1,r*.13);ctx.beginPath()
+    ctx.moveTo(x-r,y-r*.28);ctx.quadraticCurveTo(x-r*.18,y-r*.32,x,y+r*.26)
+    ctx.quadraticCurveTo(x+r*.41,y-r*.28,x+r,y-r*.55);ctx.stroke()
+  }
+  // A static fine tooth, never re-generated during animation.
+  const grain=ctx.getImageData(0,0,w,h)
+  for(let i=0;i<grain.data.length;i+=4){
+    const d=(random()-.5)*7
+    for(let k=0;k<3;k++)grain.data[i+k]+=d
+  }
+  ctx.putImageData(grain,0,0)
+}
