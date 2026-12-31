@@ -67,36 +67,6 @@
   color: var(--ifm-font-color-secondary);
 }
 
-/* 暗色模式：终端翡翠绿控制台风 */
-:global([data-theme='dark']) .randomButton {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.82rem;
-  background: rgba(16, 25, 22, 0.78);
-  border-color: rgba(var(--accent-rgb), 0.28);
-  color: var(--space-text);
-}
-
-:global([data-theme='dark']) .randomButton:hover {
-  border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary-light);
-  background: rgba(var(--accent-rgb), 0.1);
-  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.2);
-}
-
-:global([data-theme='dark']) .actionLink {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.82rem;
-  color: var(--space-text-muted);
-}
-
-:global([data-theme='dark']) .actionLink:hover {
-  color: var(--ifm-color-primary);
-}
-
-:global([data-theme='dark']) .sep {
-  color: rgba(var(--accent-rgb), 0.28);
-}
-
 @media (max-width: 768px) {
   .randomButton,
   .actionLink {

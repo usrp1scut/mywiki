@@ -4,14 +4,14 @@ import * as T from 'three'
 import {landmarks,slots,toolTiles,toolKey} from './places.mjs'
 
 // The carved faces are local canvas textures, kept on their pickable GLB sorts.
-function character(o,n){
+function character(o,n,print){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=160
   const ctx=canvas.getContext('2d')
   ctx.fillStyle=n<18?'#17443a':'#fff2cf'
   ctx.textBaseline='middle';ctx.textAlign='center'
   ctx.font='bold 117px "Songti SC","Noto Serif SC",serif'
-  ctx.fillText(toolTiles[n][1],80,88)
+  ctx.fillText(print?.[n]??toolTiles[n][1],80,88)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=4
@@ -22,7 +22,7 @@ function character(o,n){
   o.add(stamp)
 }
 
-export async function unpackModel(bytes,loader,key,signal){
+export async function unpackModel(bytes,loader,key,signal,print){
   const glb=await (await resource(bytes,signal)).arrayBuffer()
   const root=(await loader.parseAsync(glb,'')).scene
   const luminous=[],pickable=[],parts={}
@@ -48,7 +48,7 @@ export async function unpackModel(bytes,loader,key,signal){
     if(o.userData.area)pickable.push(o)
   })
   rig(parts)
-  if(key==='tools')toolTiles.forEach((_,i)=>character(parts['Sort'+i][0],i))
+  if(key==='tools')toolTiles.forEach((_,i)=>character(parts['Sort'+i][0],i,print))
   if(key==='life'){
     const steam=vapor()
     root.add(steam)
@@ -64,6 +64,28 @@ export async function unpackModel(bytes,loader,key,signal){
     flow.visible=false
     root.add(flow);parts.flow=flow;parts.vapor=steam
   }
+  if(key==='spring'||key==='autumn'){
+    const blossom=key==='spring'
+    const drift=new T.InstancedMesh(new T.SphereGeometry(1,5,3),
+      new T.MeshStandardMaterial({color:blossom?0xffb5ac:0xc45823}),blossom?27:15)
+    drift.frustumCulled=false
+    root.add(drift)
+    const transform=new T.Object3D()
+    parts.scatter=time=>{
+      for(let i=0;i<drift.count;i++){
+        const age=(time*(.121+.009*(i%6))+i*.618)%1
+        const x=i%4===0?4.6:-4.35,phase=i*2.43+time*1.18
+        const y=4.14-4.3*age+Math.sin(phase*1.5)*.08
+        const radius=(blossom?.078:.123)*Math.min(1,age*12,(1-age)*10)
+        transform.position.set(x+Math.cos(phase)*.78+age*1.18,Math.max(.055,y),Math.sin(i*.71)+age*2.6)
+        transform.rotation.set(phase,2*age+2*i,time*.74+i)
+        transform.scale.set(radius,radius*.13,radius*.53)
+        transform.updateMatrix()
+        drift.setMatrixAt(i,transform.matrix)
+      }
+      drift.instanceMatrix.needsUpdate=true
+    }
+  }
   return {root,luminous,pickable,parts}
 }
 export function setLevels(parts,n){
@@ -73,6 +95,7 @@ export function setLevels(parts,n){
   for(const item of parts.ACap)item.position.y=-sum
 }
 export function tick(parts,t,hovered,dt,state,still){
+  parts.scatter?.(t)
   if(parts.BGateL)for(const side of ['BGateL','BGateR']){
     const gate=parts[side][0]
     const target=gate.userData.goal||0

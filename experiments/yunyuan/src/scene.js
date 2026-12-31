@@ -1,6 +1,6 @@
 import {breeze} from './breeze.js'
 import {budget,scale,light} from './budget.js'
-import {views as places,landmarks,slots} from './places.mjs'
+import {views,landmarks,slots} from './places.mjs'
 import {unpackModel,setLevels,tick,setActivity} from './exhibits.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -104,6 +104,7 @@ function release(root){
 }
 
 export async function startScene(host,source,callbacks,signal){
+  const places=callbacks.places||views
   const renderer=new T.WebGLRenderer({antialias:!light,alpha:true,powerPreference:light?'low-power':'default'})
   const canvas=renderer.domElement
   const vec=V(),ray=new T.Raycaster()
@@ -115,7 +116,7 @@ export async function startScene(host,source,callbacks,signal){
   async function landscape(name,signal){
     const cached=cache.get(name)
     if(cached)return cached
-    const model=await unpackModel(source(name),loader,name,signal)
+    const model=await unpackModel(source(name),loader,name,signal,callbacks.print)
     if(signal.aborted){
       release(model.root)
       signal.throwIfAborted()
@@ -144,7 +145,7 @@ export async function startScene(host,source,callbacks,signal){
   renderer.toneMapping=T.LinearToneMapping
   renderer.toneMappingExposure=1.0
   canvas.tabIndex=-1
-  canvas.setAttribute('aria-label',places[key].title+'三维园林，拖动旋转，双指或滚轮缩放')
+  canvas.setAttribute('aria-label',(callbacks.title?.(key)??places[key].title)+'三维园林，拖动旋转，双指或滚轮缩放')
   const hemi=new T.HemisphereLight(),sun=new T.DirectionalLight()
   sun.position.set(-7,14,8)
   sun.castShadow=true
@@ -497,7 +498,7 @@ export async function startScene(host,source,callbacks,signal){
     scene.add(root)
     boats=parts.Boat||[]
     setLevels(parts,levels)
-    canvas.setAttribute('aria-label',places[key].title+'三维园林，拖动旋转，双指或滚轮缩放')
+    canvas.setAttribute('aria-label',(callbacks.title?.(key)??places[key].title)+'三维园林，拖动旋转，双指或滚轮缩放')
     baseTarget.y=places[key].height||.82
     ctrl.target.copy(baseTarget);dist=0;move=null;hovered=null
     updatePins();layout();theme(mode);lightSelection()

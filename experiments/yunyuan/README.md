@@ -1,14 +1,22 @@
-# Jacob’s Wiki · 咫尺云园十景
+# 咫尺云园 · 诗词游园
 
-咫尺云园是 Wiki 根路径的三维首页。这里维护模型、阅读与游艺交互，并保留独立预览和单文件构建。
+主站的原生搜索、阅读和技能树留在根路径。入口 `#daily-poetry` 使用飞桥静态图，打开 `/garden/` 才进入独立的三维游园页面。站点根目录执行 `yarn build`、`yarn check:garden` 后，可用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 本地预览。在本目录安装测试依赖后执行 `node tests/poetry.mjs`。运行 `yarn start` 时会先构建园景，修改园内代码后重新启动。完整的旧文档书签映射由正式构建生成。
 
-## G 阶段 · 整站预览
+- 全景点建筑、扁舟或底栏进入十景。用「选景」或「四时」选择春桃、夏荷、秋枫、冬雪。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
+- 选景后可点「读全诗」「换一首」「接下句」。诗集支持按诗名、作者、正文、园景和体裁查找。入口例子有 [春桃](http://127.0.0.1:4179/garden/#spring) 与 [夏荷](http://127.0.0.1:4179/garden/#summer)。页面内手动调整天气后会保持选择，重新进入时恢复随诗变化。
+- `garden-build.mjs` 生成游园页面，用 `src/poetry-tour.js` 驱动交互。模型、灯光和镜头复用原实验的三维渲染器。季节模型由 `model/seasons.py` 生成，使用与下文相同的 Blender 环境。网页使用仓库内的 GLB、缩略图与静态预览。
+- 原站 `src/data/精选诗词表.js` 保留 29 首。新增的 1,400 篇来自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。按意象和作者筛选、转成简体并去重，每景一百篇。篇名、断句和异文以数据源为基础，未逐篇校勘。选集包含记录所在的文件名、原文件从零起算的序号及仓库修订号。
+- 构建无需联网拉取诗库。如需重新选篇，在安装 Swift 和 Python 3 的 macOS 上检出上述修订，在本目录运行 `python3 model/anthology.py /path/to/chinese-poetry`。脚本读取《唐诗三百首》、唐诗、宋词与宋诗抽样文件，输出 `assets/anthology/`。更新选集后应复核四时的首篇与题句。
 
-在仓库根目录运行 `yarn build`、`yarn check:garden`，再用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 启动[本地 Wiki](http://127.0.0.1:4179/)。整站构建只依赖主仓库的 Yarn 锁文件。运行浏览器检查时，在此目录安装测试依赖并执行 `node tests/wiki.mjs`。
+## Wiki 首页题图
 
-从全景或任一园景点「原版首页」可直接访问 `/directory`，点「返回咫尺云园」切回全景。桌面点「全站」，手机点「十景」再切换「全站导航」，可以浏览 Wiki 导航、精选文章和最新周报。园内阅读时点「原文」可打开当前文章的 Docusaurus 页面，浏览器后退能回到园内。「工具箱」可打开相应的原生工具。早先收藏的 `/#skill-tree` 等锚点会定位到目录相应位置。
+主站的 `src/art/` 存放白天、月夜两张透明飞桥图和一张共用的远山蒙版。主题直接由 CSS 切换，文章页不绘制山水。日常构建复用这些文件，无需启动浏览器。
 
-`plugins/yunyuan.js` 获取当次 Docusaurus 构建的可见页面、技能树和栏目。静态文章生成后调用本目录的 `build.mjs --site`，沿用首页的标题、描述、规范网址、分享元数据和订阅链接。按需资产放在 `build/garden-assets/`，其余页面继续由 Docusaurus 渲染。
+飞桥模型或灯光更新后，先在本机 4179 端口预览最新构建，再在本目录执行 `node model/wiki-cover.mjs`。脚本调用 Chrome，从飞桥水脉的 WebGL 画布导出两套光照，按云园的山势画法生成远山蒙版。重新构建主站即可预览新图。
+
+## 旧版知识游园实验
+
+以下是独立实验的使用说明。该实验保留在本地开发工具中，主站不加载它的检索、阅读或运维游戏。运行实验前先在此目录执行 `npm run build:wiki` 和 `npm run build`，然后使用 4178 端口。
 
 ## 独立预览
 

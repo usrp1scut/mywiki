@@ -1,142 +1,154 @@
-/* 首页：笔记入口与诗笺并置，阅读内容使用开放布局。 */
-.page {
+/* One landscape across the cover. The reading areas below have no scenery. */
+.page, .hero {
   box-sizing: border-box;
-  width: 100%;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 3rem 2rem 4rem;
+  width: min(100%, 1220px);
+  margin-inline: auto;
+  padding-inline: 2rem;
 }
-
+.page { padding-bottom: 4rem; }
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(180deg, #f6f1df, #fbf5e3 53%, var(--surface-page));
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #48736773, #48736712 13%, #48736701 37%, #48736745 55%, #487367c2 100%);
+  mask: url(../art/ridges.webp) center / 100% 100% no-repeat;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 78% 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, var(--surface-page));
+}
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 3.5rem;
+  grid-template-columns: minmax(0, .99fr) minmax(0, 1.01fr);
+  column-gap: 4%;
   align-items: center;
+  padding-top: clamp(2rem, 3.4vw, 3rem);
+  padding-bottom: 2.4rem;
 }
-
 .heroContent { min-width: 0; padding-block: 1rem; }
 .heroContent h1 {
   margin: 0;
-  font-family: var(--font-literary);
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font: 600 clamp(2.8rem, 4.35vw, 3.95rem)/1.22 var(--font-literary);
+  letter-spacing: -.035em;
 }
-.heroContent h1::after {
-  content: '';
-  display: block;
-  width: 72px;
-  height: 5px;
-  margin-top: 1.35rem;
-  background: var(--ifm-heading-color);
-  clip-path: polygon(0 30%, 100% 0, 93% 100%, 0 100%);
-}
-
 .subtitle {
-  margin: 1.2rem 0 0;
-  color: var(--ifm-font-color-secondary);
+  margin: 1rem 0 0;
+  color: var(--ink-light);
   line-height: 1.8;
+  letter-spacing: .035em;
 }
-
-.noteSearch { margin-top: 2rem; }
-.heroActions { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; margin-top: 1.1rem; font-size: 0.9rem; }
-.heroActions a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 36px; }
-.heroActions a span { transition: transform 220ms var(--motion-ease); }
-.heroActions a:is(:hover, :focus-visible) span { transform: translateX(4px); }
-.noteLinks { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; margin-top: 1rem; }
-.noteLinks a { color: var(--ifm-font-color-secondary); padding-block: 0.3rem; font-size: 0.875rem; }
+.noteSearch { margin: 1.8rem 0 0; }
+.noteLinks, .heroActions { display: flex; flex-wrap: wrap; align-items: center; }
+.noteLinks { gap: 0 1.1rem; margin-top: .55rem; }
+.noteLinks a, .heroActions a { display: inline-flex; align-items: center; min-height: 36px; }
+.noteLinks a { color: var(--ink-light); font-size: .92rem; }
 .noteLinks a:hover { color: var(--ifm-color-primary); text-decoration: underline; }
+.heroActions { gap: .1rem 1.6rem; margin-top: .95rem; }
+.heroActions a { gap: .38rem; font-size: .95rem; font-weight: 500; }
+.heroActions span { color: var(--seal-red); }
 
-/* 诗词保留独立纸面；所有文字区域均为清晰的实色。 */
-.poetryCard {
+.gardenEntry {
   position: relative;
-  min-width: 0;
-  padding: 0 1.7rem 1.5rem;
-  background: var(--surface-reading);
-  border: 1px solid var(--surface-border);
-  border-radius: 4px 0 4px 4px;
-  clip-path: polygon(0 0, calc(100% - 32px) 0, 100% 32px, 100% 100%, 0 100%);
-  perspective: 1000px;
-  transform-origin: left center;
+  display: block;
+  aspect-ratio: 1.53;
+  color: var(--ink-deep);
+  scroll-margin-top: 5rem;
+  container-type: inline-size;
+  font-family: var(--font-literary);
 }
-.poetryCard::after {
-  content: '';
+.gardenEntry:is(:hover, :focus-visible) { color: var(--ink-deep); text-decoration: none; }
+.inscription {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 1.8cqw;
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 32px;
-  height: 32px;
-  background: var(--poetry-fold);
-  clip-path: polygon(0 0, 0 100%, 100% 100%);
-  transform-origin: left bottom;
-  transition: transform 400ms var(--motion-ease);
-  pointer-events: none;
+  top: 11%;
+  left: 1%;
+  z-index: 1;
 }
-.poetryCard:focus-within::after, .poetryCard:hover::after { transform: rotateY(-30deg); }
-.poetryHeader {
+.inscription h2, .inscription p, .inscription span {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  writing-mode: vertical-rl;
+  letter-spacing: .15em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.inscription h2 { font-size: clamp(1.16rem, 5.25cqw, 2rem); font-weight: 650; }
+.inscription p { font-size: clamp(.78rem, 2.84cqw, 1.05rem); line-height: 1.65; padding-top: .2em; font-weight: 500; }
+.inscription span {
+  padding: .48em .28em;
+  font-size: clamp(.68rem, 2.45cqw, .94rem);
+  font-weight: 650;
+  color: #fff5de;
+  border-radius: 4px 5px 4px 6px;
+  box-shadow: inset 0 0 0 2px #ac3d29, inset 0 0 0 3px #f8d19c9c;
+  background: #b9442b;
+  transform: rotate(-3deg);
+}
+.sky { position: absolute; top: 2%; right: 3%; width: 30%; color: #e0885c; }
+.sky g { color: var(--ink-light); }
+.gardenPainting {
+  position: absolute;
+  width: 113%;
+  aspect-ratio: 5 / 3;
+  left: 1%;
+  top: 1%;
+  background: url(../art/bridge-sun.webp) center / contain no-repeat;
+  filter: drop-shadow(0 12px 9px #42594a25);
+}
+.gardenCaption {
+  position: absolute;
+  bottom: 0;
+  left: 63%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-inline: -1.7rem;
-  padding: 1rem 2.4rem 1rem 1.7rem;
-  background: var(--poetry-header);
-  color: var(--poetry-header-ink);
+  gap: .7rem;
+  min-height: 44px;
+  color: var(--ifm-color-primary);
+  font-size: clamp(.94rem, 3cqw, 1.12rem);
+  font-weight: 650;
+  letter-spacing: .12em;
+  white-space: nowrap;
 }
-.poetryHeader .hanTitle { color: inherit; }
+.gardenEntry:is(:hover, :focus-visible) strong { color: var(--seal-red); }
+@media (prefers-reduced-motion: no-preference) {
+  .gardenPainting { transition: transform .7s var(--motion-ease); }
+  .gardenCaption svg { transition: transform .4s var(--motion-ease); }
+  .gardenEntry:is(:hover, :focus-visible) .gardenPainting { transform: translateY(-1.3%) rotate(-.6deg); }
+  .gardenEntry:is(:hover, :focus-visible) .gardenCaption svg { transform: translateX(5px); }
+}
+
+:global([data-theme='dark']) .cover {
+  background: linear-gradient(180deg, #122433 4%, #193443 56%, var(--surface-page));
+}
+:global([data-theme='dark']) .cover::before {
+  background: linear-gradient(90deg, #78afbb48, #78afbb08 14%, #78afbb00 36%, #78afbb3b 59%, #78afbbb3);
+}
+:global([data-theme='dark']) .sky { color: #ffe8ac; }
+:global([data-theme='dark']) .gardenPainting {
+  background-image: url(../art/bridge-night.webp);
+  filter: drop-shadow(0 12px 10px #09182388);
+}
+
 .hanTitle {
   margin: 0;
-  font-family: var(--font-literary);
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: 0.025em;
+  font: 600 1.45rem/1.5 var(--font-literary);
+  letter-spacing: .045em;
 }
-.switchButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 180ms;
-}
-.switchButton:hover { border-color: currentColor; }
-.switchButton:focus-visible { outline-color: var(--poetry-header-ink); }
-.switchButton svg { transition: transform 480ms var(--motion-ease); }
-.poetryBody { text-align: center; padding-top: 1.8rem; transform-origin: left center; }
-.poetryStatus {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-.poetryCard .poetryTitle {
-  margin: 0 0 1.1rem;
-  font-family: var(--font-literary);
-  font-size: 1.2rem;
-  font-weight: 600;
-  line-height: 1.6;
-}
-.poetryLines { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; font-family: var(--font-literary); }
-.poetryLine { display: block; color: var(--ifm-font-color-base); font-size: 1.05rem; line-height: 2; letter-spacing: 0.03em; overflow-wrap: anywhere; }
-.contentCollapsed .poetryLines { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.expandButton { margin-top: 0.9rem; min-height: 36px; }
-.poetryFooter { display: flex; align-items: center; justify-content: flex-end; gap: 0.8rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--surface-rule); }
-.author { margin: 0; font-family: var(--font-literary); font-size: 0.85rem; color: var(--ifm-font-color-secondary); }
-.brandMark { display: block; flex-shrink: 0; transform: rotate(-6deg); }
 
 .section { margin-top: 3.5rem; }
 .sectionTitle { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--surface-border); }
@@ -162,128 +174,46 @@
 .quickNavDesc { color: var(--ifm-font-color-secondary); font-size: 0.8rem; line-height: 1.5; }
 .quickNavItem:hover .quickNavLabel { color: var(--ifm-color-primary); text-decoration: underline; }
 
-@media (max-width: 996px) {
-  .page { padding: 2.5rem 1.5rem 3rem; }
-  .hero { gap: 2rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-  .heroContent h1 { font-size: 2.5rem; }
-  .poetryCard { padding: 0 1.2rem 1.2rem; }
-  .poetryHeader { margin-inline: -1.2rem; padding-left: 1.2rem; }
+@media (max-width: 1050px) {
+  .page, .hero { padding-inline: 1.5rem; }
+  .hero { column-gap: 3%; }
+  .gardenEntry { aspect-ratio: 1.45; }
+  .heroActions { gap: .1rem 1rem; }
+  .noteLinks { column-gap: .9rem; }
+  .subtitle { letter-spacing: 0; font-size: .95rem; }
 }
-@media (max-width: 700px) {
-  .page { padding: 1.75rem 1.25rem 3rem; }
-  .hero { grid-template-columns: 1fr; gap: 2rem; }
+@media (max-width: 840px) {
+  .hero { grid-template-columns: 1fr; gap: 1rem; padding: 2.2rem 1.25rem 1rem; }
   .heroContent { padding: 0; }
   .heroContent h1 { font-size: 2.5rem; }
-  .subtitle { font-size: 0.95rem; margin-top: 0.8rem; }
-  .noteSearch { margin-top: 1.5rem; }
-  .heroActions a, .noteLinks a { min-height: 44px; align-content: center; }
-  .noteLinks { gap: 0 1.15rem; margin-top: 0.6rem; }
-  .heroActions { margin-top: 0.5rem; }
-  .poetryCard { padding: 0 1.1rem 1.1rem; }
-  .poetryHeader { margin-inline: -1.1rem; padding: 0.7rem 2rem 0.7rem 1.1rem; }
-  .poetryLine { font-size: 1rem; }
-  .switchButton, .expandButton { min-height: 44px; }
+  .subtitle { margin-top: .7rem; text-wrap: pretty; }
+  .noteSearch { margin-top: 1.25rem; }
+  .heroActions a, .noteLinks a { min-height: 44px; font-size: .88rem; }
+  .noteLinks { gap: 0 1.1rem; margin-top: .5rem; }
+  .heroActions { margin-top: .35rem; justify-content: space-between; gap: 0 .4rem; max-width: 26rem; }
+  .heroActions a { gap: .17rem; }
+  .gardenEntry { width: min(100%, 510px); justify-self: center; }
+  .cover::before { inset: auto 0 0; height: min(72vw, 390px); mask-size: 155% 100%; mask-position: 74% center; }
+  .cover::before { background: #48736788; }
+  :global([data-theme='dark']) .cover::before { background: #78afbb66; }
+  .page { padding: 0 1.25rem 3rem; }
   .section { margin-top: 2.5rem; }
   .weeklyItem { flex-direction: column; gap: 0.25rem; }
   .quickNav { gap: 1rem; }
   .quickNavItem { flex-basis: calc(50% - 1rem); }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .poetryCard { animation: openNotebook 700ms var(--motion-ease) both; }
-  .poetryCard::after { animation: settleFold 850ms var(--motion-ease); }
-  .poetryTurning { animation: turnPoem 420ms var(--motion-ease); }
+@media (max-width: 450px) {
+  .noteLinks { display: grid; grid-template-columns: repeat(4, auto); gap: 0; }
+  .noteLinks a:nth-child(4n) { justify-self: end; }
+  .inscription { gap: 1.1cqw; left: 0; }
+  .inscription p { line-height: 1.4; }
+  .gardenEntry { aspect-ratio: 1.43; }
+  .gardenPainting { left: 2%; width: 110%; }
+  .heroActions a { font-size: .84rem; }
 }
-@keyframes openNotebook {
-  from { transform: perspective(1000px) rotateY(-8deg); }
-  to { transform: perspective(1000px) rotateY(0); }
-}
-@keyframes settleFold {
-  from { transform: rotateY(-100deg); }
-  to { transform: rotateY(0); }
-}
-@keyframes turnPoem {
-  from { transform: rotateY(-12deg); opacity: 0.35; clip-path: inset(0 30% 0 0); }
-  to { transform: rotateY(0); opacity: 1; clip-path: inset(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .poetryCard::after, .heroActions a span { transform: none !important; }
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   暗色模式 —— 科技控制台反差视觉
-   ═══════════════════════════════════════════════════════════════ */
-:global([data-theme='dark']) .heroContent h1 {
-  font-family: var(--ifm-font-family-base);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-:global([data-theme='dark']) .heroContent h1::after {
-  width: 88px;
-  height: 3px;
-  background: linear-gradient(90deg, var(--ifm-color-primary), rgba(var(--accent-rgb), 0.12));
-  clip-path: none;
-  border-radius: 999px;
-  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.55);
-}
-:global([data-theme='dark']) .noteLinks a {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.82rem;
-}
-:global([data-theme='dark']) .poetryCard {
-  background: linear-gradient(
-    155deg,
-    rgba(16, 185, 129, 0.17) 0%,
-    rgba(11, 23, 19, 0.92) 48%,
-    rgba(7, 15, 12, 0.96) 100%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-color: rgba(var(--accent-rgb), 0.38);
-  box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.55),
-    0 0 36px rgba(var(--accent-rgb), 0.14),
-    inset 0 1px 0 rgba(var(--accent-rgb), 0.28);
-  transition: border-color 240ms var(--motion-ease), box-shadow 240ms var(--motion-ease);
-}
-:global([data-theme='dark']) .poetryCard:hover,
-:global([data-theme='dark']) .poetryCard:focus-within {
-  border-color: rgba(var(--accent-rgb), 0.62);
-  box-shadow:
-    0 18px 52px rgba(0, 0, 0, 0.6),
-    0 0 42px rgba(var(--accent-rgb), 0.22),
-    inset 0 1px 0 rgba(var(--accent-rgb), 0.36);
-}
-:global([data-theme='dark']) .poetryCard::after {
-  background: linear-gradient(135deg, #a7f3d0 0%, #34d399 55%, #059669 100%);
-  box-shadow: -2px 2px 14px rgba(52, 211, 153, 0.55);
-}
-:global([data-theme='dark']) .poetryHeader {
-  background: rgba(var(--accent-rgb), 0.08);
-  border-bottom: 1px solid rgba(var(--accent-rgb), 0.24);
-}
-:global([data-theme='dark']) .poetryCard .poetryTitle {
-  color: #ecfdf5;
-}
-:global([data-theme='dark']) .switchButton {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.8rem;
-}
-:global([data-theme='dark']) .switchButton:hover {
-  border-color: rgba(var(--accent-rgb), 0.6);
-  color: var(--ifm-color-primary-light);
-}
-:global([data-theme='dark']) .sectionTitle {
-  border-bottom-color: rgba(var(--accent-rgb), 0.2);
-}
-:global([data-theme='dark']) .hanTitle {
-  font-family: var(--ifm-font-family-base);
-  letter-spacing: 0.01em;
-}
-:global([data-theme='dark']) .recentPost:hover,
-:global([data-theme='dark']) .recentPost:focus-within {
-  border-color: rgba(var(--accent-rgb), 0.4);
-}
-:global([data-theme='dark']) .quickNavItem::after {
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.65);
+@media (max-width: 360px) {
+  .hero, .page { padding-inline: .9rem; }
+  .heroActions a { font-size: .8rem; }
+  .heroActions span { display: none; }
+  .gardenPainting { width: 105%; left: 6%; top: 4%; }
 }

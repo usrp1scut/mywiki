@@ -1,5 +1,4 @@
 const path = require('node:path');
-const {existsSync} = require('node:fs');
 const {writeFile} = require('node:fs/promises');
 const {buildSkillTree} = require('./skill-tree/data');
 const {buildRecentPosts} = require('./recent-blog-posts');
@@ -9,11 +8,12 @@ const run = require('node:util').promisify(execFile);
 // Use Docusaurus's rendered HTML, including MDX, instead of maintaining a
 // second Markdown parser or an independently exported catalog.
 module.exports = function gardenHome({siteDir, siteConfig, generatedFilesDir, outDir}) {
-  const builder = path.join(siteDir, 'experiments/yunyuan/build.mjs');
+  const garden = path.join(siteDir, 'experiments/yunyuan');
+  const builder = path.join(garden, 'garden-build.mjs');
   const source = path.join(generatedFilesDir, 'yunyuan.json');
   let manifest;
   return {
-    name: 'yunyuan-home',
+    name: 'poetry-garden',
     allContentLoaded({allContent}) {
       const docs = allContent['docusaurus-plugin-content-docs'];
       const blogs = allContent['docusaurus-plugin-content-blog'];
@@ -40,25 +40,23 @@ module.exports = function gardenHome({siteDir, siteConfig, generatedFilesDir, ou
     },
     async postBuild({outDir: output}) {
       await writeFile(source, JSON.stringify(manifest));
+      // The old standalone lab can still read its own Docusaurus snapshot.
+      if (output === path.join(garden, 'dist/wiki')) return;
       const {stdout} = await run(process.execPath, [
-        builder, '--site', output, source,
+        builder, path.join(output, 'garden'), source,
       ], {cwd: siteDir});
       console.log(stdout.trim());
     },
     configureWebpack(_, isServer) {
       if (isServer || process.env.NODE_ENV !== 'development') return {};
-      // Serve just the built homepage on the dev origin. The Docusaurus
-      // development server still handles content pages, HMR and search.
       return {devServer: {
         setupMiddlewares(middlewares) {
           middlewares.unshift({
-            name: 'yunyuan-home',
+            name: 'poetry-garden',
             middleware(req, res, next) {
-              const file = ['/', '/index.html'].includes(req.path) ? 'index.html'
-                : /^\/garden-assets\/[a-z]+-[0-9a-f]{16}\.(js|css|json|glb|jpg)$/.test(req.path)
-                  ? req.path.slice(1) : null;
-              if (!file || !existsSync(path.join(outDir, 'garden-assets'))) return next();
-              return res.sendFile(file, {root: outDir});
+              if (req.path === '/garden') return res.redirect('/garden/');
+              if (!/^\/garden\/(?:index\.html|bookmarks\.json|poetry-license\.txt|garden-assets\/[a-z]+-[a-f0-9]{16}\.(?:glb|js|css|jpg|json))?$/.test(req.path)) return next();
+              return res.sendFile(req.path === '/garden/' ? 'garden/index.html' : req.path.slice(1), {root: outDir});
             },
           });
           return middlewares;

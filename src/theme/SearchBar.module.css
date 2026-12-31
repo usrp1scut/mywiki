@@ -3,12 +3,12 @@
 .icon { position: absolute; left: 0.75rem; pointer-events: none; color: var(--ifm-font-color-secondary); }
 .search .input {
   width: 15rem;
-  height: 44px;
+  height: 40px;
   min-width: 0;
   padding: 0.5rem 44px 0.5rem 2.25rem;
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  background: var(--surface-code);
+  border: 1px solid var(--surface-border);
+  border-radius: 1.5rem;
+  background: var(--surface-reading);
   color: var(--ifm-font-color-base);
   font-family: var(--ifm-font-family-base);
   font-size: 1rem;
@@ -41,8 +41,13 @@
 .actions { flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 0.75rem; border-top: 1px solid var(--surface-border); }
 .actions :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0.25rem 0.5rem; color: var(--ifm-color-primary); text-decoration: underline; text-underline-offset: 3px; }
 .actions button { background: transparent; border: 0; cursor: pointer; font: inherit; }
+@media (min-width: 997px) and (max-width: 1199px) {
+  .search { margin-inline-start: .5rem; }
+  .search .input { width: 12rem; }
+}
 @media (max-width: 576px) {
   .search { margin-inline-start: 0.5rem; }
+  .search .input { height: 44px; }
   .search:not(.open) .input { width: 44px; padding: 0; color: transparent; cursor: pointer; }
   .search:not(.open) .input::placeholder { color: transparent; }
   .search:not(.open) .clear { display: none; }

@@ -10,7 +10,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
-shared = ["src/pages/directory.js", "docusaurus.config.js",
+shared = ["src/pages/index.js", "docusaurus.config.js",
           "src/components/SiteSearchForm/index.js", "src/theme/SearchBar.js"]
 ui = "".join((ROOT / name).read_text() for name in shared)
 posts = []

@@ -23,9 +23,3 @@
 .toggle[data-dark='true'] .icon {
   transform: rotate(180deg);
 }
-
-/* 暗色模式 — 清晰的反转色 */
-[data-theme='dark'] .toggle {
-  color: var(--space-text);
-  --taiji-light: var(--surface-nav);
-}

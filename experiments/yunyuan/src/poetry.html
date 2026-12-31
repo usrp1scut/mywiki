@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f0df">
+<title>咫尺云园 · 游园赏诗 | Jacob's wiki</title>
+<link rel="canonical" href="/*ORIGIN*//garden/">
+<meta name="description" content="流连园中十景，随四时读唐诗宋词，试着接出下一句。">
+<link rel="icon" href="/img/favicon.svg">
+<link rel="stylesheet" href="/*CSS*/">
+<link rel="stylesheet" href="/*FONT*/" media="print" onload="this.media='all'">
+</head>
+<body data-mood="sun" data-place="overview">
+<main id="world">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="frame" aria-hidden="true"></div>
+  <div id="stage"></div>
+  <div id="wash" aria-hidden="true"></div>
+  <div id="poster" hidden><img alt=""></div>
+  <div id="title">
+    <h1>咫尺云园</h1>
+    <div class="poem"><span>行到水穷处</span><span>坐看云起时</span></div>
+    <b>诗境</b>
+  </div>
+  <div id="pins" hidden>
+    <button data-pin="notes" hidden><span></span></button>
+    <button data-pin="calc" hidden><span></span></button>
+    <button data-pin="send" hidden><span></span></button>
+    <button data-pin="extra" hidden><span></span></button>
+    <div id="landmark" hidden><strong></strong><small></small></div>
+  </div>
+  <button id="retryModel" hidden>重试三维园景</button>
+  <span id="loading" role="status">正在载入园景…</span>
+</main>
+<header class="mast">
+  <div class="western">
+    <button id="home" class="brand" aria-label="咫尺云园，回到全景">
+      <b>诗中<br>有画</b><span>咫尺云园</span>
+    </button>
+    <div class="tour">
+      <button id="backGarden" hidden><i data-icon="back"></i>全景</button>
+      <button id="atlas" aria-haspopup="dialog" aria-label="四时与十景"><span class="wideLabel">选景</span><span class="smallLabel">四时</span><i data-icon="fold"></i></button>
+      <div id="seasons" role="group" aria-label="四季园景"></div>
+    </div>
+  </div>
+  <div class="top">
+    <div class="weather" role="group" aria-label="天气">
+      <button data-weather="sun" aria-label="晴" title="晴" aria-pressed="true"><i data-icon="sun"></i><span>晴</span></button>
+      <button data-weather="rain" aria-label="雨" title="雨" aria-pressed="false"><i data-icon="rain"></i><span>雨</span></button>
+      <button data-weather="snow" aria-label="雪" title="雪" aria-pressed="false"><i data-icon="snow"></i><span>雪</span></button>
+      <button data-weather="night" aria-label="夜" title="夜" aria-pressed="false"><i data-icon="night"></i><span>夜</span></button>
+    </div>
+    <a href="/" id="wiki" aria-label="返回 Wiki 首页"><i data-icon="back"></i>Wiki</a>
+  </div>
+</header>
+<div id="views" role="group" aria-label="镜头控制">
+  <button id="floors" hidden title="切换叠阁层数" aria-label="切换叠阁层数，当前5层">五层</button>
+  <button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+  <button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+  <button id="reset" title="恢复视角" aria-label="恢复视角"><i data-icon="reset"></i></button>
+  <button id="rotate" title="自动环游" aria-label="自动环游" aria-pressed="false"><i data-icon="orbit"></i></button>
+</div>
+<footer id="caption">
+  <span class="hint"><i data-icon="hand"></i><span>点景寻诗 · 拖动环视</span></span>
+  <nav id="walk" aria-label="园中十景"></nav>
+  <nav id="actions" aria-label="赏诗" hidden>
+    <button id="read"><i data-icon="book"></i>读全诗</button>
+    <button id="another"><i data-icon="shuffle"></i>换一首</button>
+    <button id="quiz"><i data-icon="play"></i>接下句</button>
+  </nav>
+  <button id="help"><i data-icon="scroll"></i>诗集</button>
+</footer>
+<dialog id="map" aria-labelledby="mapTitle">
+  <div class="mapbar">
+    <h2 id="mapTitle">四时与十景</h2>
+    <button id="dismiss" aria-label="关闭"><i data-icon="close"></i></button>
+  </div>
+  <div id="destinations"></div>
+  <div id="collection" hidden>
+    <input id="query" type="search" aria-label="搜诗名、诗人或诗句" placeholder="搜诗名、诗人或诗句" autocomplete="off">
+    <select id="filter" aria-label="选园景"><option value="">全园</option></select>
+    <select id="genre" aria-label="选体裁"><option value="">全部</option><option>唐诗</option><option>宋诗</option><option>宋词</option><option>原选</option></select>
+    <div id="count" role="status"></div>
+    <div id="shelf"></div>
+    <button id="more">再看二十首</button>
+    <small>原站精选及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
+  </div>
+  <article id="leaf" hidden></article>
+</dialog>
+<noscript>请启用 JavaScript 以游园赏诗。<a href="/">返回 Wiki</a></noscript>
+<script type="application/json" id="assets">/*MODELS*/</script>
+<script src="/*JS*/"></script>
+<!-- /*NOTICES*/ -->
+</body>
+</html>

@@ -1,225 +1,136 @@
-/*
- * Design Tokens —— 所有 CSS 自定义属性的唯一来源
- *
- * 组织顺序：
- *   1. :root     ——  亮色模式 / 基础 token
- *   2. [dark]    ——  暗色模式覆盖
- *
- * 编辑前请先搜索变量名，避免定义重复或冲突。
- */
-
+/* 云园书页。阅读、目录、检索和工具共用一套语义色。 */
 :root {
-  /* ── 字体 ──────────────────────────────────────────── */
-  /* CSS alias keeps cssnano from discarding the numbered Source Sans 3 family. */
   --ifm-font-family-base: 'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --ifm-font-family-monospace: 'JetBrains Mono', 'Noto Sans SC', 'Cascadia Code', monospace;
   --font-literary: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
   --ifm-heading-font-family: var(--font-literary);
   --ifm-font-size-base: 16px;
   --ifm-line-height-base: 1.75;
-  --ifm-font-color-base: #242424;
-  --ifm-font-color-secondary: #595959;
-  --ifm-heading-color: #171717;
-  --ifm-menu-color: #454545;
-  --ifm-menu-color-active: var(--ifm-heading-color);
-  --ifm-toc-link-color: #595959;
-  --ifm-color-emphasis-600: #595959;
-  --ifm-color-emphasis-700: #454545;
-
-  /* ── 亮色链接与焦点：青瓷只作小面积强调 ──────────── */
-  --ifm-color-primary: #326c70;
-  --ifm-color-primary-dark: #2b5e61;
-  --ifm-color-primary-darker: #26565a;
-  --ifm-color-primary-darkest: #1e4548;
-  --ifm-color-primary-light: #3b7d81;
-  --ifm-color-primary-lighter: #428c90;
-  --ifm-color-primary-lightest: #53a2a5;
-
-  /* ── 布局尺寸 ─────────────────────────────────────── */
-  --ifm-navbar-height: 60px;
+  --ifm-navbar-height: 64px;
   --ifm-footer-height: 80px;
   --ifm-button-border-radius: 4px;
-
-  /* 宽屏适配 */
   --content-shell-wide-max: 1560px;
   --content-rail-wide-max: 320px;
-  --docs-prose-wide-max: 1040px;
-
-  /* 阅读、选中表面及装饰线保持中性；品牌与操作色单独定义。 */
-  --ink-deep: #171717;
-  --ink-medium: #242424;
-  --ink-light: #595959;
-  --ink-wash: rgba(0, 0, 0, 0.04);
-  --paper-warm: #f5f5f5;
-  --paper-light: #fcfcfc;
-  --paper-accent: #f0f0f0;
-  --bamboo-green: #326c70;
-  --seal-red: #98584c;
-
-  --accent-rgb: 50, 108, 112;
-  --on-primary: #ffffff;
-  --action-fill: #303030;
-  --action-fill-hover: #171717;
-  --control-border: #858585;
-  --surface-page: #f5f5f5;
-  --surface-nav: #fcfcfc;
-  --surface-sidebar: #f0f0f0;
-  --surface-selected: #e9e9e9;
-  --seal-mark: var(--seal-red);
-
-  /* 两套主题共用的阅读表面 */
-  --surface-reading: var(--paper-light);
-  --surface-raised: #ebebeb;
-  --surface-code: #f2f2f2;
-  --surface-border: #cccccc;
-  --surface-rule: #dedede;
-  --surface-hover: rgba(0, 0, 0, 0.035);
-  --code-ink: #303030;
-  --syntax-text: #262626;
-  --syntax-comment: #626262;
-  --syntax-keyword: #235e8a;
-  --syntax-function: #9c3145;
-  --syntax-string: #78501f;
-  --syntax-number: #7b3f88;
-  --syntax-variable: #404040;
-  --syntax-punctuation: #4d4d4d;
-  --poetry-header: #292929;
-  --poetry-header-ink: #fcfcfc;
-  --poetry-fold: #858585;
+  --docs-prose-wide-max: 48rem;
   --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 日间。墨绿用于定位和操作，朱砂只作小面积强调。 */
+  --ink-deep: #193c37;
+  --ink-medium: #263c37;
+  --ink-light: #52645c;
+  --accent-rgb: 34, 85, 78;
+  --ifm-color-primary: #22554e;
+  --ifm-color-primary-dark: #1c4944;
+  --ifm-color-primary-darker: #173f3a;
+  --ifm-color-primary-darkest: #102f2c;
+  --ifm-color-primary-light: #2d695f;
+  --ifm-color-primary-lighter: #39796c;
+  --ifm-color-primary-lightest: #529789;
+  --seal-red: #a83e28;
+  --on-primary: #fffaf0;
+  --action-fill: var(--ifm-color-primary);
+  --action-fill-hover: var(--ifm-color-primary-darkest);
+  --control-border: #77887c;
+  --surface-page: #faf7ee;
+  --surface-reading: #fdfbf4;
+  --surface-nav: #faf7ee;
+  --surface-sidebar: #f4f2e8;
+  --surface-selected: #dce8dd;
+  --surface-raised: #eeeee3;
+  --surface-code: #f1f1e8;
+  --surface-border: #c5cbbb;
+  --surface-rule: #dbe0d2;
+  --surface-hover: rgba(var(--accent-rgb), 0.06);
+
+  --code-ink: #17463e;
+  --syntax-text: #203730;
+  --syntax-comment: #54665e;
+  --syntax-keyword: #12567c;
+  --syntax-function: #973727;
+  --syntax-string: #715013;
+  --syntax-number: #763b78;
+  --syntax-variable: #304b41;
+  --syntax-punctuation: #41564e;
+}
+
+/* 月夜青黛。正文偏冷，题名保留月光的暖色。 */
+html[data-theme='dark'] {
+  --ink-deep: #faf0d7;
+  --ink-medium: #e1e9e8;
+  --ink-light: #afc2c6;
+  --accent-rgb: 154, 215, 203;
+  --ifm-color-primary: #9ad7cb;
+  --ifm-color-primary-dark: #83c8bd;
+  --ifm-color-primary-darker: #74b7ac;
+  --ifm-color-primary-darkest: #66a59c;
+  --ifm-color-primary-light: #ade3d9;
+  --ifm-color-primary-lighter: #bdece3;
+  --ifm-color-primary-lightest: #d5f5ed;
+  --seal-red: #ffa985;
+  --on-primary: #102b32;
+  --action-fill-hover: var(--ifm-color-primary-lighter);
+  --control-border: #728e98;
+  --surface-page: #122433;
+  --surface-reading: #142735;
+  --surface-nav: #122433;
+  --surface-sidebar: #10212f;
+  --surface-selected: #25454f;
+  --surface-raised: #1c3443;
+  --surface-code: #0b1c29;
+  --surface-border: #395260;
+  --surface-rule: #2d4553;
+  --surface-hover: rgba(var(--accent-rgb), 0.085);
+
+  --code-ink: #c8ebe8;
+  --syntax-text: #e5eef4;
+  --syntax-comment: #a0b6be;
+  --syntax-keyword: #86d9f7;
+  --syntax-function: #ffb895;
+  --syntax-string: #f4da96;
+  --syntax-number: #d7befa;
+  --syntax-variable: #a8dfcc;
+  --syntax-punctuation: #bdced4;
+}
+
+:root, html[data-theme='dark'] {
+  --paper-light: var(--surface-reading);
+  --paper-accent: var(--surface-sidebar);
+  --bamboo-green: var(--ifm-color-primary);
+  --ifm-background-color: var(--surface-page);
+  --ifm-background-surface-color: var(--surface-reading);
+  --ifm-navbar-background-color: var(--surface-nav);
+  --ifm-footer-background-color: var(--surface-nav);
+  --ifm-navbar-link-color: var(--ink-medium);
+  --ifm-font-color-base: var(--ink-medium);
+  --ifm-font-color-secondary: var(--ink-light);
+  --ifm-heading-color: var(--ink-deep);
+  --ifm-menu-color: var(--ink-light);
+  --ifm-menu-color-active: var(--ifm-color-primary);
+  --ifm-menu-color-background-active: var(--surface-selected);
+  --ifm-menu-color-background-hover: var(--surface-hover);
+  --ifm-toc-link-color: var(--ink-light);
+  --ifm-color-emphasis-500: var(--control-border);
+  --ifm-color-emphasis-600: var(--ink-light);
+  --ifm-color-emphasis-700: var(--ink-medium);
+  --ifm-toc-border-color: var(--surface-border);
   --ifm-table-border-color: var(--surface-border);
   --ifm-table-stripe-background: var(--surface-hover);
   --ifm-code-background: var(--surface-code);
+  --ifm-code-color: var(--code-ink);
   --search-local-modal-background: var(--surface-reading);
-  --search-local-modal-shadow: 0 0 0 1px var(--surface-border), 0 8px 24px rgba(0, 0, 0, 0.12);
+  --search-local-modal-shadow: 0 0 0 1px var(--surface-border), 0 8px 24px rgba(13, 35, 31, 0.12);
   --search-local-hit-background: var(--surface-raised);
   --search-local-hit-shadow: none;
-  --search-local-hit-color: var(--ifm-font-color-base);
-  --search-local-muted-color: var(--ifm-font-color-secondary);
-  --search-local-hit-active-color: var(--ifm-font-color-base);
+  --search-local-hit-color: var(--ink-medium);
+  --search-local-muted-color: var(--ink-light);
+  --search-local-highlight-color: var(--ifm-color-primary);
+  --search-local-hit-active-color: var(--ink-deep);
   --search-local-hit-active-background: var(--surface-selected);
-
-  /* ── 折叠块（details）──────────────────────────── */
   --details-bg: var(--surface-reading);
   --details-border: var(--surface-border);
-  --details-border-hover: rgba(var(--accent-rgb), 0.5);
+  --details-border-hover: var(--control-border);
   --details-summary-bg: var(--surface-raised);
   --details-summary-bg-open: var(--surface-selected);
   --details-summary-color: var(--ink-medium);
-  --details-chevron-color: var(--ifm-font-color-secondary);
-
-  /* ── 博客卡片 surface（亮色）──────────────────────── */
-  --blog-surface-bg: var(--surface-reading);
-  --blog-surface-border: var(--surface-border);
-  --blog-surface-shadow: none;
-  --blog-surface-shadow-hover: none;
-  --blog-surface-accent: var(--ink-light);
-  --blog-surface-title: var(--ink-deep);
-  --blog-surface-text: var(--ink-medium);
-  --blog-surface-tag-border: rgba(var(--accent-rgb), 0.3);
-  --blog-surface-tag-color: var(--bamboo-green);
-  --blog-surface-tag-hover-bg: rgba(var(--accent-rgb), 0.08);
-  --blog-surface-thumb-bg: var(--surface-code);
-}
-
-/* ═════════════════════════════════════════════════════
-   暗色模式 —— 深墨黑与终端翡翠绿（运维控制台）
-   ═════════════════════════════════════════════════════ */
-html[data-theme='dark'] {
-  --accent-rgb: 52, 211, 153;
-  --on-primary: #04140e;
-  --action-fill: var(--ifm-color-primary);
-  --action-fill-hover: var(--ifm-color-primary-light);
-  --control-border: #2f5246;
-  --surface-page: #0a100e;
-  --surface-nav: rgba(10, 16, 14, 0.8);
-  --surface-sidebar: #0d1512;
-  --surface-selected: #182c25;
-  --seal-mark: #34d399;
-
-  --ifm-heading-font-family: var(--ifm-font-family-base);
-  --search-local-highlight-color: var(--ifm-color-primary);
-  --search-local-hit-active-color: var(--space-heading);
-  --search-local-hit-active-background: var(--surface-selected);
-  /* 终端翡翠绿用于操作、脉络与定位微辉 */
-  --ifm-color-primary: #34d399;
-  --ifm-color-primary-dark: #10b981;
-  --ifm-color-primary-darker: #059669;
-  --ifm-color-primary-darkest: #047857;
-  --ifm-color-primary-light: #6ee7b7;
-  --ifm-color-primary-lighter: #a7f3d0;
-  --ifm-color-primary-lightest: #d1fae5;
-
-  /* 去掉默认背景 —— 交给全局深空与点阵层绘制 */
-  --ifm-background-color: transparent;
-  --ifm-navbar-background-color: transparent;
-  --ifm-footer-background-color: transparent;
-
-  /* 终端深色板 */
-  --space-glow-cyan: rgba(var(--accent-rgb), 0.28);
-  --space-glow-purple: rgba(52, 211, 153, 0.1);
-  --space-glow-blue: rgba(var(--accent-rgb), 0.16);
-  --space-surface: #101916;
-  --space-surface-hover: #172621;
-  --space-border: #20372f;
-  --space-border-hover: #365f51;
-  --space-text: #e2ece8;
-  --space-heading: #f4faf7;
-  --space-text-muted: #93aba2;
-  --space-text-subtle: rgba(147, 171, 162, 0.82);
-  --surface-reading: #101916;
-  --surface-raised: #16221e;
-  --surface-code: #070d0b;
-  --surface-border: #20372f;
-  --surface-rule: #192b24;
-  --surface-hover: rgba(var(--accent-rgb), 0.06);
-  --code-ink: #e2ece8;
-  --syntax-text: #e2ece8;
-  --syntax-comment: #769187;
-  --syntax-keyword: #6ee7b7;
-  --syntax-function: #f4b8a0;
-  --syntax-string: #ebd29b;
-  --syntax-number: #c4b5fd;
-  --syntax-variable: #cbd8d3;
-  --syntax-punctuation: #93aba2;
-  --poetry-header: #0b1612;
-  --poetry-header-ink: #ecfdf5;
-  --poetry-fold: #23473a;
-  --ifm-code-background: var(--surface-code);
-  --ifm-table-border-color: var(--surface-border);
-  --ifm-table-stripe-background: var(--surface-hover);
-
-  /* IFM 语义色映射到终端暗色 */
-  --ifm-font-color-base: var(--space-text);
-  --ifm-font-color-secondary: var(--space-text-muted);
-  --ifm-heading-color: var(--space-heading);
-  --ifm-color-emphasis-700: var(--space-text-muted);
-  --ifm-color-emphasis-600: var(--space-text-muted);
-  --ifm-color-emphasis-500: var(--space-text-subtle);
-  --ifm-menu-color: var(--space-text-muted);
-  --ifm-menu-color-active: var(--space-heading);
-  --ifm-toc-link-color: var(--space-text-muted);
-  --ifm-navbar-link-color: var(--space-text);
-
-  /* 折叠块（暗色） */
-  --details-bg: var(--surface-reading);
-  --details-border: var(--surface-border);
-  --details-border-hover: rgba(var(--accent-rgb), 0.45);
-  --details-summary-bg: var(--surface-raised);
-  --details-summary-bg-open: var(--surface-selected);
-  --details-summary-color: var(--space-text);
-  --details-chevron-color: var(--space-text-muted);
-
-  /* 博客卡片 surface（暗色） */
-  --blog-surface-bg: var(--space-surface);
-  --blog-surface-border: var(--space-border);
-  --blog-surface-shadow: none;
-  --blog-surface-shadow-hover: none;
-  --blog-surface-accent: var(--ifm-color-primary);
-  --blog-surface-title: var(--space-heading);
-  --blog-surface-text: var(--space-text);
-  --blog-surface-tag-border: rgba(var(--accent-rgb), 0.32);
-  --blog-surface-tag-color: var(--ifm-color-primary-light);
-  --blog-surface-tag-hover-bg: rgba(var(--accent-rgb), 0.12);
-  --blog-surface-thumb-bg: var(--surface-selected);
+  --details-chevron-color: var(--ink-light);
 }

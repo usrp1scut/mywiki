@@ -6,9 +6,14 @@ export const skies = {
   snow:  ['#b5cbcf','#f6f5ec','#e8eeeb','#547581','#fff5db'],
   night: ['#101e30','#2f5966','#122836','#8bb8bd','#ffe5a0']
 }
-export function drawSky(canvas,mode){
+const seasonalSkies={
+  spring:['#f4e4d5','#fff5e2','#ebe8ce','#456d59','#e48a67'],
+  summer:['#c6dedb','#f6f6df','#e1ebd9','#32695f','#e2a950'],
+  autumn:['#edc49d','#fff0d5','#f0ddbf','#875744','#ce5730']
+}
+export function drawSky(canvas,mode,place){
   const dpr=scale(innerWidth,innerHeight), w=canvas.width=innerWidth*dpr,h=canvas.height=innerHeight*dpr
-  const ctx=canvas.getContext('2d',{willReadFrequently:true}), [top,mid,bottom,ink,sun]=skies[mode]
+  const ctx=canvas.getContext('2d',{willReadFrequently:true}), [top,mid,bottom,ink,sun]=(mode==='sun'&&seasonalSkies[place])||skies[mode]
   let state=817
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
   const gradient=ctx.createLinearGradient(0,0,0,h)
