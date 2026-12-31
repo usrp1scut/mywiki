@@ -1,4 +1,4 @@
-import {calendar,terms,hours,atmosphere} from './almanac.mjs'
+import {calendar,terms,hours,atmosphere,seasonOf} from './almanac.mjs'
 import {seasonalPicker,readShare,shareURL} from './seasons.js'
 import {postcard} from './postcard.js'
 import {cabinet as createCabinet} from './cabinet.mjs'
@@ -127,9 +127,12 @@ function immerse(on){
 $('#quiet').onclick=()=>immerse(!quiet)
 for(const event of ['pointermove','pointerdown','keydown','focusin'])document.addEventListener(event,wake,{passive:true})
 
-function weather(value){
-  clock={...calendar(),...chosenTime}
-  air={...atmosphere(clock,place,current(),cue,value,chosenTime?.preview),place}
+function searchFor(key,i){
+  return key==='cloud'&&i===139&&new URLSearchParams(location.search).get('verse')==='moon'?'?verse=moon':''
+}
+function weather(value,defer=false){
+  clock=play?calendar():{...calendar(),...chosenTime}
+  air={...atmosphere(clock,place,current(),cue,value,!play&&chosenTime?.preview),place}
   mood=air.mood
   const label=terms[clock.term]+' · '+hours[clock.hour]
   $('#moments').textContent=label
@@ -137,8 +140,10 @@ function weather(value){
   $('[data-weather=auto]').title='自动 · '+label
   Object.assign(document.body.dataset,{mood,term:terms[clock.term],hour:hours[clock.hour]})
   weatherButtons()
-  paint()
-  scene?.theme(mood)
+  if(!defer){
+    paint()
+    scene?.theme(mood)
+  }
   if(seek?.mood!==mood)seek=null
   glints()
 }
@@ -192,8 +197,13 @@ function highlight(area){
 }
 function fly(key,i,replace=false,state=null){
   if(dialog.open)dialog.close()
+  if(shared){
+    shared.view=null
+    if(key!==place){chosenTime=shared=null;manualWeather=false}
+  }
   const hash=key==='overview'?'':'#'+key+(i===undefined?'':'/'+i)
-  history[replace||location.hash===hash?'replaceState':'pushState'](state,'',location.pathname+hash)
+  const nextURL=location.pathname+searchFor(key,i)+hash
+  history[replace||location.pathname+location.search+location.hash===nextURL?'replaceState':'pushState'](state,'',nextURL)
   render(key,i)
 }
 function choose(slot){
@@ -234,7 +244,7 @@ async function launch(){
   try{
     const view=await startScene($('#stage'),key=>models[key].model,{
       places,landmarks:park,title:heading,place:()=>place,open:choose,tooltip:highlight,
-      mood:()=>mood,air:()=>air,quiet:()=>quiet,fail:()=>poster()
+      mood:()=>mood,air:()=>air,quiet:()=>quiet,onSwap:paint,fail:()=>poster()
     },local.signal)
     if(local.signal.aborted){view.dispose();return}
     scene=view
@@ -259,7 +269,7 @@ function recite(){
     shared.view=null
   }
 }
-async function render(key,i){
+async function render(key,i,forcedMood){
   clearTimeout(discoveryTimer)
   seek=null
   const origin=place,full=key==='overview'
@@ -293,7 +303,8 @@ async function render(key,i){
   $('.hint span').textContent=full?'点景入园 · 拖动环视':'点景物 · 读诗词'
   trip=tripAt(place,index)
   tripControls()
-  weather(manualWeather?mood:null)
+  const switching=key!==origin&&!!scene&&!reduce.matches
+  weather(forcedMood!==undefined?forcedMood:manualWeather?mood:null,switching)
   wake()
   glints()
   if(key===origin){recite();return}
@@ -316,7 +327,7 @@ async function render(key,i){
       document.body.classList.remove('crossing','departing')
       $('#loading').hidden=true
     }
-  }catch{if(stamp===sequence)poster()}
+  }catch{if(stamp===sequence){paint();poster()}}
   finally{clearTimeout(slow)}
 }
 async function restore(historyVisit=false){
@@ -590,7 +601,7 @@ function atlas(){
   show(destinations,'四时十景')
 }
 function pinReading(){
-  if(location.hash==='#'+place)history.replaceState(null,'',location.pathname+'#'+place+'/'+index)
+  if(location.hash==='#'+place)history.replaceState(null,'',location.pathname+searchFor(place,index)+'#'+place+'/'+index)
 }
 function saveState(){
   const saved=log.has(current()),el=$('#savePoem')
@@ -825,20 +836,20 @@ async function ready(retry){
 }
 function openPoem(p,back,line,row){
   endStage(false)
-  if(row){manualWeather=true;weather(row.mood)}
-  history.pushState(null,'',location.pathname+'#'+address(p))
-  render(p.place,p.index)
+  if(row){manualWeather=true;mood=row.mood}
+  history.pushState(null,'',location.pathname+searchFor(p.place,p.index)+'#'+address(p))
+  render(p.place,p.index,row?.mood)
   read(line,back)
 }
 function stage(row,mode,check,exit){
   const area=$('#riddle')
-  play={mode,check,exit,place,index,mood,manualWeather}
+  const base=play?{place:play.place,index:play.index,mood:play.mood,manualWeather:play.manualWeather}:{place,index,mood,manualWeather}
+  play={mode,check,exit,...base}
   document.body.dataset.play=mode
   area.replaceChildren()
   area.hidden=false
-  dialog.close()
-  render(mode==='hunt'?'overview':row.place,mode==='hunt'?0:row.index)
-  weather(mode==='hunt'?'sun':row.mood)
+  if(dialog.open)dialog.close()
+  render(mode==='hunt'?'overview':row.place,mode==='hunt'?0:row.index,mode==='hunt'?'sun':row.mood)
   return area
 }
 function endStage(restore=true){
@@ -849,16 +860,13 @@ function endStage(restore=true){
   $('#riddle').replaceChildren()
   delete document.body.dataset.play
   manualWeather=previous.manualWeather
-  if(restore){
-    render(previous.place,previous.index)
-    weather(previous.mood)
-  }
+  if(restore)render(previous.place,previous.index,previous.manualWeather?previous.mood:null)
 }
 function visit(row,found,back){
   if(found){openPoem(ref(row.id),back,undefined,{mood:found.mood});return}
   const target=collections[row.place].find(p=>p.index!==row.index&&p.volume===ref(row.id).volume)
   manualWeather=true
-  weather(row.mood)
+  mood=row.mood
   fly(row.place,target.index)
   seek=row
   glints()
@@ -867,10 +875,9 @@ function glints(){
   const now=new Date()
   if(chosenTime){
     now.setHours(clock.hour*2)
-    // Use a representative day of the selected term for autumn discoveries.
     now.setMonth(Math.floor(clock.term/2),15)
   }
-  const active=hiddenPoems.filter(r=>!trip&&!play&&r.place===place&&encounter(r,mood,now)
+  const active=hiddenPoems.filter(r=>!trip&&!play&&r.place===place&&encounter(r,mood,now,seasonOf(clock.term))
     &&!cabinet.data.finds.some(f=>f.id===r.id)
     &&(!current().volume||r.index%2===index%2)
     &&(!seek||seek===r)

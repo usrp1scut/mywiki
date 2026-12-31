@@ -32,6 +32,7 @@ function GardenEntry() {
   const [verse, setVerse] = useState({first: '行到水穷处', second: '坐看云起时', href: '/garden/#systems/233'});
   useEffect(() => {
     const controller = new AbortController();
+    const cacheKey = 'yunyuan.daily.v1';
     let timer, book;
     function refresh() {
       if (!book || controller.signal.aborted) return;
@@ -40,14 +41,28 @@ function GardenEntry() {
       setVerse(dailyPoem(book, now));
       timer = setTimeout(refresh, new Date(now).setHours(24, 0, 0, 20) - now);
     }
-    fetch('/garden/daily.json', {signal: controller.signal}).then(r => r.ok && r.json())
-      .then(data => { book = data; refresh(); })
-      .catch(() => {}); // The fallback couplet links to Wang Wei even offline.
-    document.addEventListener('visibilitychange', refresh);
+    function onVisible() {
+      if (!document.hidden) refresh();
+    }
+    try {
+      const cached = window.sessionStorage?.getItem(cacheKey);
+      if (cached) { book = JSON.parse(cached); refresh(); }
+    } catch {}
+    if (!book) {
+      fetch('/garden/daily.json', {signal: controller.signal}).then(r => r.ok && r.json())
+        .then(data => {
+          if (!data) return;
+          book = data;
+          try { window.sessionStorage?.setItem(cacheKey, JSON.stringify(data)); } catch {}
+          refresh();
+        })
+        .catch(() => {}); // The fallback couplet links to Wang Wei even offline.
+    }
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       controller.abort();
       clearTimeout(timer);
-      document.removeEventListener('visibilitychange', refresh);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
   return (

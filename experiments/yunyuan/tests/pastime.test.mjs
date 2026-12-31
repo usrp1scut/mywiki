@@ -37,6 +37,9 @@ test('all sixty riddles are distinct and thirty discoveries have a real anchor, 
   const red=hiddenPoems.find(r=>r.id==='autumn/0')
   assert(encounter(red,'night',new Date(2026,0,1,18)))
   assert(!encounter(red,'night',new Date(2026,0,1,3)))
+  const chrysanthemum=hiddenPoems.find(r=>r.id==='dongli/0')
+  assert(encounter(chrysanthemum,'rain',new Date(2026,7,15,12),'autumn'))
+  assert(!encounter(chrysanthemum,'rain',new Date(2026,10,15,12),'winter'))
   assert(hintFor(riddles.find(r=>r.id==='guanshan/14'),'spring').includes('塞外飞雪'))
 })
 
@@ -83,10 +86,20 @@ test('free play accepts script and attested variants, rejects aliases, mismatche
     assert.equal(flowerRound(index,word).play(text),'',text)
   }
 })
-test('a small anthology can reach a natural ending',()=>{
+test('a small anthology can reach a natural ending and handles supplementary Han characters',()=>{
   const game=flowerRound(verseIndex([ref('systems/0')]),'月')
   assert(game.done)
   assert.equal(game.next(),undefined)
+  const supp=flowerRound(verseIndex([
+    {place:'spring',index:0,title:'甲',author:'唐·甲',content:'明月松间照，清泉石上流。'},
+    {place:'spring',index:1,title:'乙',author:'唐·乙',content:'𣸣月清风起，𬘡山云雾开。'},
+    {place:'spring',index:2,title:'丙',author:'唐·丙',content:'𬬻火寒江夜，孤舟独钓雪。'},
+    {place:'spring',index:3,title:'丁',author:'唐·丁',content:'白日依山尽，黄河入海流。'}
+  ]),'月')
+  const turn=supp.next()
+  assert(turn)
+  assert.equal([...turn.label(turn.answer)].length,5)
+  assert.equal(supp.play('𣸣月清风起'),'')
 })
 
 test('existing reading log survives export and non-destructive import including shared works',()=>{

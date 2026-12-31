@@ -81,8 +81,10 @@ export function games({panel,page,make,button,ready,quiz,shelf,title,ref,selecte
   const packs={hunt:[],guess:[]}
   async function landscape(mode){
     const hunt=mode==='hunt',again=()=>landscape(mode)
-    page(hunt?'循诗寻景':'看景猜诗',menu)
-    if(!await ready(again))return
+    if(!riddles.every(r=>ref(r.id))){
+      page(hunt?'循诗寻景':'看景猜诗',menu)
+      if(!await ready(again))return
+    }
     if(!packs[mode].length)packs[mode]=shuffle(riddles)
     const row=packs[mode].pop()
     const p=ref(row.id)
@@ -169,7 +171,7 @@ export function games({panel,page,make,button,ready,quiz,shelf,title,ref,selecte
       const verse=make('h3')
       for(const half of last.text.split('，')){
         const line=make('span')
-        for(const ch of half)line.append(ch===word?make('em',ch):ch)
+        for(const ch of half)line.append(normalize(ch)===word?make('em',ch):ch)
         verse.append(line)
       }
       sheet.append(verse,make('div','园主引　'+last.p.author+'《'+title(last.p)+'》','fine'))
@@ -210,7 +212,7 @@ export function games({panel,page,make,button,ready,quiz,shelf,title,ref,selecte
       const hint=button('一点提示',()=>{
         const {p,text}=turn.answer
         help++
-        const fragment=[...text].map((ch,i)=>i<help||ch===word?ch:'○').join('')
+        const fragment=[...text].map((ch,i)=>i<help||normalize(ch)===word?ch:'○').join('')
         status.textContent=p.author+'《'+title(p)+'》　'+fragment
         if(help>=text.length-1)hint.disabled=true
       })

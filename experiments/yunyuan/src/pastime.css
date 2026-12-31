@@ -100,7 +100,8 @@ body[data-play] :is(.mast,#views,#title,#help,#pins,#actions,.hint){display:none
   #riddle{padding:12px 8px}
   #riddle h2{font-size:17px}
   #riddle .riddleLines button{font-size:15px}
-  #leaf .collect:has(+.appreciation){transform:translateX(32px);padding:0 4px;font-size:14px;white-space:nowrap}
+  #leaf .collect:has(+.appreciation){width:58%;margin:0 auto -44px 0;transform:none;padding:0 4px;font-size:14px;white-space:nowrap}
+  #leaf .collect+.appreciation summary{width:42%;margin-left:58%}
 }
 @media(max-height:650px){
   #parlor .letters{padding:0}

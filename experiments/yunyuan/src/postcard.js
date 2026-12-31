@@ -29,6 +29,7 @@ function qr(ctx,url,w,h){
   data.forEach((bit,i)=>{
     if(bit)ctx.fillRect(x+(4+i%size)*cell,y+(4+Math.floor(i/size))*cell,cell,cell)
   })
+  return width
 }
 function lettering(ctx,options){
   const {poem,air,seal,clock,layout,full,dated,timed,note,code,link,title}=options
@@ -55,18 +56,20 @@ function lettering(ctx,options){
   ctx.shadowBlur=0
   stamp(ctx,seal,left,top+Array.from(author).length*small*1.19+12)
   if(full){
+    const qrWidth=code?qr(ctx,link,w,h):0
+    const maxWidth=code?Math.max(240,w-qrWidth-110):w-128
     const {year,month,day,term,hour}=clock
     const date=(clock.simulated&&timed?'题于':'')+year+'年'+month+'月'+day+'日'
     const label=[title,timed&&terms[term]+' '+hours[hour],dated&&date].filter(Boolean).join('   ·   ')
     const line=layout===0?142:106
+    ctx.fillStyle=ink
     ctx.textAlign='left'
     ctx.font=font(layout===0?34:29,550)
-    ctx.fillText(label,64,h-line-(note?38:0),w-380)
+    ctx.fillText(label,64,h-line-(note?38:0),maxWidth)
     if(note){
       ctx.font=font(layout===0?40:34)
-      ctx.fillText(note,64,h-line+28,w-380)
+      ctx.fillText(note,64,h-line+28,maxWidth)
     }
-    if(code)qr(ctx,link,w,h)
   }
   ctx.restore()
 }
@@ -81,7 +84,7 @@ export function postcard({panel,make,button,heading},{poem,air,clock,seal,still,
   preview.setAttribute('role','img')
   preview.setAttribute('aria-label',title+'分享图预览')
   status.setAttribute('role','status')
-  let layout=0,mode=2,version=0,closed=false,href,flat=false
+  let layout=0,mode=2,version=0,closed=false,href,flat=false,loadedNote=''
   const download=button('保存图片',save),copy=button('复制链接',copyLink)
   download.className='primary'
   function choice(name,labels,initial,select){
@@ -134,10 +137,17 @@ export function postcard({panel,make,button,heading},{poem,air,clock,seal,still,
   panel.append(studio)
   function compose(){
     if(closed||!base.width||!href)return
+    const noteText=note.value.trim()
+    if(noteText&&noteText!==loadedNote&&document.fonts){
+      loadedNote=noteText
+      document.fonts.load(font(layout===0?40:34,550),noteText).then(()=>{
+        if(!closed&&note.value.trim()===noteText)compose()
+      }).catch(()=>{})
+    }
     const ctx=preview.getContext('2d')
     ctx.drawImage(base,0,0)
     if(mode)lettering(ctx,{poem,air,seal,clock,layout,title,flat,full:mode===2,
-      dated:dated.checked,timed:timed.checked,code:code.checked,note:note.value.trim(),link:href})
+      dated:dated.checked,timed:timed.checked,code:code.checked,note:noteText,link:href})
     status.textContent=flat?'当前使用静态园景':mode===2&&code.checked&&['localhost','127.0.0.1'].includes(location.hostname)?'本地预览，二维码仅本机可用':''
   }
   async function render(){
@@ -149,9 +159,9 @@ export function postcard({panel,make,button,heading},{poem,air,clock,seal,still,
     const box=mode?[[0,650,1080,945],[136,246,955,674],[343,48,1552,885]][layout]:[0,0,w,h]
     size.textContent=w+' × '+h+' px'
     try{
-      const chars=poem.first+poem.second+poem.author+seal+title+terms[clock.term]+hours[clock.hour]+'年月日0123456789'
+      const chars=poem.first+poem.second+poem.author+seal+title+terms[clock.term]+hours[clock.hour]+'题于·年月日0123456789'
       await document.fonts.load(font(64,650),chars).catch(()=>{})
-      for(let j=0;j<60&&!getScene()&&!document.body.classList.contains('flat')&&turn===version;j++)
+      for(let j=0;j<120&&!getScene()&&!document.body.classList.contains('flat')&&turn===version;j++)
         await new Promise(resolve=>setTimeout(resolve,50))
       if(closed||turn!==version)return
       preview.width=w;preview.height=h
@@ -208,7 +218,7 @@ export function postcard({panel,make,button,heading},{poem,air,clock,seal,still,
       a.href=URL.createObjectURL(blob)
       a.download=filename
       a.click()
-      setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000)
     },'image/png')
   }
   render()

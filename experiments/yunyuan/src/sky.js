@@ -31,10 +31,27 @@ const times={
   morning:['#c2d1bd','#ffedbf','#dfdfae','#496954','#ed9246',.22],
   sunset:['#b39793','#ffc88b','#f4d3a6','#614d54','#d84a28',.28]
 }
+let grainTile
+function paperGrain(){
+  if(grainTile)return grainTile
+  const tile=document.createElement('canvas')
+  tile.width=tile.height=256
+  const c=tile.getContext('2d'),img=c.createImageData(256,256)
+  let s=817
+  for(let i=0;i<img.data.length;i+=4){
+    s=Math.imul(s,1664525)+1013904223>>>0
+    const d=(s/4294967296-.5)*7
+    const v=d>=0?255:0
+    img.data[i]=img.data[i+1]=img.data[i+2]=v
+    img.data[i+3]=Math.round(Math.abs(d))
+  }
+  c.putImageData(img,0,0)
+  return grainTile=tile
+}
 export function drawSky(canvas,mode,place,cue,size){
   const dpr=size?1:scale(innerWidth,innerHeight)
   const w=canvas.width=size?.[0]||Math.round(innerWidth*dpr),h=canvas.height=size?.[1]||Math.round(innerHeight*dpr)
-  const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  const ctx=canvas.getContext('2d')
   ctx.save()
   const hour=cue?.light
   const snowLight=hour==='snowDusk'||hour==='snowDawn'
@@ -76,12 +93,14 @@ export function drawSky(canvas,mode,place,cue,size){
     ctx.lineTo(w,h);ctx.fill()
     if(j===0||pass)continue
     ctx.fillStyle=ink
+    ctx.globalAlpha=.07
+    ctx.beginPath()
     for(let i=0;i<1000;i++){
       const t=random(),x=w*t,y=profile(t),size=h*(.001+random()**3*.002*j)
       if(t>.26&&t<.73)continue
-      ctx.globalAlpha=.07
-      ctx.beginPath();ctx.moveTo(x-size*.25,y+2);ctx.lineTo(x,y-size);ctx.lineTo(x+size*.32,y+3);ctx.fill()
+      ctx.moveTo(x-size*.25,y+2);ctx.lineTo(x,y-size);ctx.lineTo(x+size*.32,y+3)
     }
+    ctx.fill()
   }
   if(cue?.mist){
     const mist=ctx.createLinearGradient(0,h*.26,0,h*.65)
@@ -96,13 +115,10 @@ export function drawSky(canvas,mode,place,cue,size){
     ctx.moveTo(x-r,y-r*.28);ctx.quadraticCurveTo(x-r*.18,y-r*.32,x,y+r*.26)
     ctx.quadraticCurveTo(x+r*.41,y-r*.28,x+r,y-r*.55);ctx.stroke()
   }
-  // A static fine tooth, never re-generated during animation.
-  const grain=ctx.getImageData(0,0,w,h)
-  for(let i=0;i<grain.data.length;i+=4){
-    const d=(random()-.5)*7
-    for(let k=0;k<3;k++)grain.data[i+k]+=d
-  }
-  ctx.putImageData(grain,0,0)
+  // Tile a pre-rendered fine tooth so resize and scene switches avoid full-frame pixel loops.
+  ctx.globalAlpha=1
+  ctx.fillStyle=ctx.createPattern(paperGrain(),'repeat')
+  ctx.fillRect(0,0,w,h)
   // A print can draw an opaque 3D model onto this same canvas next.
   ctx.restore()
 }

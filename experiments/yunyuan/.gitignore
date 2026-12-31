@@ -1,6 +1,7 @@
 node_modules/
 dist/
 *.log
+model/*.blend
 model/*.blend1
 .model-cache/
 

@@ -1,4 +1,4 @@
-import {build} from 'esbuild'
+import {build,transform} from 'esbuild'
 import {createRequire} from 'node:module'
 import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -30,7 +30,8 @@ for(const key of ['overview',...Object.keys(park)]){
 const bundle=await build({absWorkingDir:root,entryPoints:['src/poetry-tour.js'],bundle:true,
   write:false,minify:true,format:'iife',target:'es2022',legalComments:'inline'})
 const js=await asset('tour','js',bundle.outputFiles[0].contents)
-const css=await asset('garden','css',(await Promise.all(['main','gardens','finish','overview','poetry','pastime','seasons'].map(name=>read('src/'+name+'.css')))).join('\n'))
+const rawCss=(await Promise.all(['main','gardens','finish','overview','poetry','pastime','seasons'].map(name=>read('src/'+name+'.css')))).join('\n')
+const css=await asset('garden','css',(await transform(rawCss,{loader:'css',minify:true})).code)
 // Split by vocabulary so the overview doesn't fetch the entire anthology font.
 const faces=[]
 const ranges=JSON.parse(await read('assets/poetry-fonts/characters.json'))

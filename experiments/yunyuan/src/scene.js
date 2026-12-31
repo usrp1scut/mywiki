@@ -184,21 +184,25 @@ export async function startScene(host,source,callbacks,signal){
   drops.setAttribute('position',coords)
   const weather=new T.Points(drops,new T.PointsMaterial({transparent:true,depthWrite:false}))
   weather.frustumCulled=false;scene.add(weather)
-  // A lit letter travels from the pine, over the crown and towards the pavilion.
-  const packet=new T.Group(), path=new T.CatmullRomCurve3([V(-4.58,1.18,0),V(-3,1.81,0),V(0,2.92,0),V(3,1.81,0),V(4.98,1.82,-1.18)])
-  const bead=new T.Mesh(new T.OctahedronGeometry(.168),new T.MeshBasicMaterial({color:0xffed9b}))
-  const aura=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xff9e16,blending:T.AdditiveBlending,depthWrite:false}))
-  aura.scale.setScalar(1.3);packet.add(bead,aura)
-  const trail=new T.Mesh(new T.TubeGeometry(path,72,.027,6,false),new T.MeshBasicMaterial({color:0xffae24,transparent:true,opacity:.88}))
-  trail.visible=packet.visible=false;scene.add(trail,packet)
-  let travel=null
+  let packet,path,trail,travel=null
+  function ensurePacket(){
+    if(packet)return
+    // A lit letter travels from the pine, over the crown and towards the pavilion.
+    packet=new T.Group()
+    path=new T.CatmullRomCurve3([V(-4.58,1.18,0),V(-3,1.81,0),V(0,2.92,0),V(3,1.81,0),V(4.98,1.82,-1.18)])
+    const bead=new T.Mesh(new T.OctahedronGeometry(.168),new T.MeshBasicMaterial({color:0xffed9b}))
+    const aura=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xff9e16,blending:T.AdditiveBlending,depthWrite:false}))
+    aura.scale.setScalar(1.3);packet.add(bead,aura)
+    trail=new T.Mesh(new T.TubeGeometry(path,72,.027,6,false),new T.MeshBasicMaterial({color:0xffae24,transparent:true,opacity:.88}))
+    trail.visible=packet.visible=false;scene.add(trail,packet)
+  }
   const ctrl=new OrbitControls(cam,canvas)
   ctrl.enablePan=false;ctrl.enableDamping=true;ctrl.dampingFactor=.095
   ctrl.minPolarAngle=.42;ctrl.maxPolarAngle=1.35;ctrl.zoomSpeed=.73
   ctrl.autoRotateSpeed=.72
   const baseTarget=V(0,places[key].height||.82,0),homeDir=V()
   const pins=slots.map(name=>({name,p:V(),el:document.querySelector('[data-pin="'+name+'"]')}))
-  let width,height,dist,frameRect,frame=0,last=-1,phase=0,mode='sun',paused=false,ended=false,move=null,drag=null
+  let width,height,dist,frameRect,frame=0,last=-1,dirty=true,activeMotion=0,wasCloseup=false,phase=0,mode='sun',paused=false,ended=false,move=null,drag=null
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let activity=null,drift=0,recital=null,verseTime=0,skiff=0
   let panel=false,rotation=false,selected=null
@@ -254,7 +258,7 @@ export async function startScene(host,source,callbacks,signal){
     if(renderer.getPixelRatio()!==ratioLimit)renderer.setPixelRatio(ratioLimit)
     if(canvas.clientWidth!==width||canvas.clientHeight!==height)renderer.setSize(width,height)
     cam.setViewOffset(width,height,width/2-box.left-box.width/2,height/2-box.top-box.height/2,width,height)
-    move=null;reflectionDirty=true;last=-1
+    move=null;reflectionDirty=true;dirty=true
   }
   // Keep badge placement independent of the render loop's layout writes.
   const badges=new ResizeObserver(entries=>{
@@ -262,7 +266,7 @@ export async function startScene(host,source,callbacks,signal){
       const pin=pins.find(b=>b.el.firstChild===entry.target)
       pin.half=entry.borderBoxSize[0].inlineSize/2+8
     }
-    last=-1
+    dirty=true
   })
   for(const pin of pins)badges.observe(pin.el.firstChild)
   const observer=new ResizeObserver(layout)
@@ -272,7 +276,7 @@ export async function startScene(host,source,callbacks,signal){
   function go(to,zoom,dir=homeDir,duration=390){
     recital=null
     move={duration,from:cam.position.clone(),focus:ctrl.target.clone(),end:dir.clone().multiplyScalar(zoom*dist).add(to),to,time:performance.now()}
-    last=-1
+    dirty=true
   }
   // One slow excursion from the reader's current angle, then precisely back.
   // Use render time, so reading a poem or switching tabs pauses the camera.
@@ -285,7 +289,7 @@ export async function startScene(host,source,callbacks,signal){
     theme(mode)
     // A poem chosen in the reading room can change the garden while its
     // animation is paused. Paint the new scenery once behind the paper.
-    if(paused){last=-1;draw(performance.now(),true)}
+    if(paused){dirty=true;draw(performance.now(),true)}
     // If the reader pages through poems quickly, return to the same origin
     // instead of accumulating zoom or angle from every interrupted excursion.
     const home=recital?.position&&recital
@@ -343,6 +347,7 @@ export async function startScene(host,source,callbacks,signal){
     }
     for(const [i,halo] of halos.entries()){
       const pos=(setup.halos||setup.lights)[i]
+      halo.userData.active=!!pos
       halo.visible=!!pos&&mode==='night'
       if(pos)halo.position.set(...pos)
       halo.material.opacity=.59
@@ -360,6 +365,8 @@ export async function startScene(host,source,callbacks,signal){
           if(parts.detail==='wine'){
             lights[2].position.set(4.32,2.13,1.88)
             lights[2].intensity=1.65
+            halos[2].position.set(4.32,2.13,1.88)
+            halos[2].userData.active=true
           }
         }
       }
@@ -394,14 +401,14 @@ export async function startScene(host,source,callbacks,signal){
     const air=callbacks.air?.()
     if(air&&air.place===key){
       parts.dusk=air.dim
-      seasonScene(key,root,parts,air,{hemi,rim,sun,lights,halos,luminous,water})
+      seasonScene(key,root,parts,air,{hemi,rim,sun,lights,halos,luminous,water,baseWater:e})
     }
     weather.visible=mode!=='sun'
     weather.material.color.set(mode==='night'?0xffda7c:0xf3faff)
     weather.material.size=mode==='rain'?.042:mode==='snow'?.072:.045
     weather.material.opacity=mode==='rain'?.65:.91
     drops.setDrawRange(0,mode==='night'?39:seeds.length)
-    last=-1
+    dirty=true
   }
   function hit(e,dx=0,dy=0){
     ray.setFromCamera({x:(e.clientX+dx)/width*2-1,y:1-(e.clientY+dy)/height*2},cam)
@@ -444,15 +451,15 @@ export async function startScene(host,source,callbacks,signal){
       const area=pick(e)
       if(hovered!==area&&!panel){hovered=area;lightSelection()}
       callbacks.tooltip(area,e)
-      last=-1
       canvas.style.cursor=area&&!panel?'pointer':'grab'
       for(const {el,name} of pins)el.classList.toggle('hovered',!panel&&area===name)
     }
   })
-  on(canvas,'pointerleave',()=>{hovered=null;lightSelection();callbacks.tooltip();last=-1;for(const {el} of pins)el.classList.remove('hovered')})
+  on(canvas,'pointerleave',()=>{if(hovered!==null){hovered=null;lightSelection()}callbacks.tooltip();for(const {el} of pins)el.classList.remove('hovered')})
   on(canvas,'pointercancel',e=>{drag=null;touches.delete(e.pointerId)})
   on(canvas,'pointerup',e=>{
     touches.delete(e.pointerId)
+    activeMotion=performance.now()+550
     if(drag&&Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY)<6){
       const which=pick(e)
       // In search mode the highlighted result badge is the only active target.
@@ -461,6 +468,7 @@ export async function startScene(host,source,callbacks,signal){
     }
     drag=null
   })
+  on(canvas,'wheel',()=>{activeMotion=performance.now()+550},{passive:true})
   // On touch the browser dispatches a compatibility click after pointerup.
   // Open once on click so it cannot retarget a freshly revealed sheet control.
   on(canvas,'click',()=>{
@@ -470,11 +478,11 @@ export async function startScene(host,source,callbacks,signal){
   })
   on(canvas,'webglcontextlost',e=>{e.preventDefault();paused=true;callbacks.fail()})
   on(window,'resize',layout)
-  ctrl.addEventListener('start',()=>{move=recital=null;last=-1})
-  ctrl.addEventListener('change',()=>{if(reduce.matches||paused)last=-1})
+  ctrl.addEventListener('start',()=>{move=recital=null;dirty=true})
+  ctrl.addEventListener('change',()=>{if(reduce.matches||paused)dirty=true})
   function resume(){
     cancelAnimationFrame(frame)
-    last=-1
+    last=-1;dirty=true
     if(!document.hidden&&!ended&&!paused)frame=requestAnimationFrame(draw)
   }
   on(document,'visibilitychange',resume)
@@ -486,7 +494,9 @@ export async function startScene(host,source,callbacks,signal){
     if(ended||document.hidden||(paused&&!single))return
     if(!single)frame=requestAnimationFrame(draw)
     const still=reduce.matches||single
-    if(!move&&!travel&&!touches.size&&last>=0&&now-last<(still?Infinity:rotation&&!light?15:budget.idle))return
+    const smooth=!!(move||travel||touches.size||(!light&&(recital||rotation||now<activeMotion)))
+    if(!single&&!dirty&&!smooth&&last>=0&&now-last<(still?Infinity:budget.idle))return
+    dirty=false
     const delta=last<0?0:Math.min(.08,(now-last)/1000);last=now
     if(!still)phase+=delta
     if(move){
@@ -506,7 +516,7 @@ export async function startScene(host,source,callbacks,signal){
         water.material.uniforms.splash.value.set(1.52,-4.9,phase)
       }
     }
-    if(detail&&!still&&mode!=='snow'){
+    if((detail||parts.ambient?.detail)&&!still&&mode!=='snow'){
       // Use the same water displacement as a tap. Never overwrite a fresh tap.
       const hit=water.material.uniforms.splash.value
       const contact=(x,z,age)=>{
@@ -521,10 +531,15 @@ export async function startScene(host,source,callbacks,signal){
       if(detail==='ford')contact(-2.49,2.51,t%5-1.14)
       if(detail==='wake'||detail==='sail')contact(-3.44+drift,1.29,t%4.8-1.26)
       if(detail==='skiff')contact(-.59+skiff,3.14,t%4.8-1.37)
+      const amb=key!=='overview'&&parts.ambient?.detail
+      if(amb==='dragonfly'&&mode==='sun')contact(-1.27,3.44,phase%6.8-2.26)
+      if(amb==='dew')contact(4.51,.23,phase%3.85-.885)
+      if(amb==='petals')contact(-.69,3.9,phase%5-1.39)
     }
     ctrl.autoRotate=rotation&&!panel&&!move&&!still&&!travel
     ctrl.update(delta)
-    document.body.classList.toggle('closeup',!recital&&cam.position.distanceTo(ctrl.target)<dist*.94)
+    const closeup=!recital&&cam.position.distanceTo(ctrl.target)<dist*.94
+    if(closeup!==wasCloseup){wasCloseup=closeup;document.body.classList.toggle('closeup',closeup)}
     tick(parts,phase,hovered,delta,activity,still,t)
     breeze(parts,phase,mode==='rain')
     if(boats.length){
@@ -584,31 +599,35 @@ export async function startScene(host,source,callbacks,signal){
     water.material.uniforms.t.value=phase
     renderer.render(scene,cam)
     let bridgePin
-    for(const {el,p,name,half=53} of pins){
+    for(const pin of pins){
+      const {el,p,name,half=53}=pin
       if(key==='overview'){
         const focus=selected==='catalog'?(name==='calc'?'tools':'network'):selected
         if(!panel||!el.classList.contains('active')||!landmarks[focus]){
-          el.hidden=true
+          if(!el.hidden)el.hidden=true
           continue
         }
         p.copy(landmarkPosition(focus))
       }else if(!places[key].actions[slots.indexOf(name)]||(!panel&&key==='tools')){
-        el.hidden=true
+        if(!el.hidden)el.hidden=true
         continue
       }
       if(name==='send'&&boats.length)p.x=boats[0].position.x
       if(name==='notes'&&key==='weekly')p.x=parts.A[0].position.x+.5
       vec.copy(p).project(cam)
       const x=(vec.x+1)*.5*width,y=(1-vec.y)*.5*height
-      el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)'
+      const tx='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-50%)'
+      if(pin.tx!==tx){pin.tx=tx;el.style.transform=tx}
       if(name==='notes')bridgePin={x,y}
       const showBadge=el.classList.contains('active')
       const edge=panel?frameRect.right:width
-      const shift=Math.max(half-x,Math.min(0,edge-x-half))
-      el.style.setProperty('--shift',shift+'px')
+      const shift=Math.round(Math.max(half-x,Math.min(0,edge-x-half)))
+      if(pin.sh!==shift){pin.sh=shift;el.style.setProperty('--shift',shift+'px')}
       const overlap=selected==='catalog'&&name==='calc'&&bridgePin&&Math.abs(bridgePin.x-x)<120&&Math.abs(bridgePin.y-y)<48
-      el.classList.toggle('below',y<68||overlap)
-      el.hidden=(panel&&!showBadge)||!!travel||vec.z>1||x<19||x>edge-19||y<(panel?18:65)||y>(panel?frameRect.bottom:height)-24
+      const below=y<68||overlap
+      if(pin.bl!==below){pin.bl=below;el.classList.toggle('below',below)}
+      const hide=(panel&&!showBadge)||!!travel||vec.z>1||x<19||x>edge-19||y<(panel?18:65)||y>(panel?frameRect.bottom:height)-24
+      if(el.hidden!==hide)el.hidden=hide
     }
   }
   function updatePins(){
@@ -620,7 +639,7 @@ export async function startScene(host,source,callbacks,signal){
       const glow=activity?.glow&&o.userData.area===activity.glow
       o.material.emissive.setHex(hot?0x593d1a:glow?(activity.alert?0x882a12:0x455e35):o.userData.area===selected?0x1e2716:0)
     }
-    reflectionDirty=true;last=-1
+    reflectionDirty=true;dirty=true
   }
   async function switchTo(next,depart){
     recital=null
@@ -656,7 +675,7 @@ export async function startScene(host,source,callbacks,signal){
     canvas.setAttribute('aria-label',(callbacks.title?.(key)??places[key].title)+'三维园林，拖动旋转，双指或滚轮缩放')
     baseTarget.y=places[key].height||.82
     ctrl.target.copy(baseTarget);dist=0;move=null;hovered=null
-    updatePins();layout();theme(mode);lightSelection()
+    updatePins();layout();callbacks.onSwap?.();theme(callbacks.mood());lightSelection()
     if(!reduce.matches&&!panel){
       if(next==='overview'&&landmarks[origin]){
         ctrl.target.copy(landmarkPosition(origin))
@@ -708,7 +727,7 @@ export async function startScene(host,source,callbacks,signal){
     }
     return true
   }
-  function drawFrame(){last=-1;reflectionDirty=true}
+  function drawFrame(){dirty=true;reflectionDirty=true}
   updatePins()
   theme(callbacks.mood())
   host.append(canvas)
@@ -719,9 +738,9 @@ export async function startScene(host,source,callbacks,signal){
       move=null
       ctrl.target.copy(baseTarget)
       cam.position.copy(homeDir).multiplyScalar(dist).add(baseTarget)
-      last=-1
+      dirty=true
     },
-    rotate(v){rotation=v;if(v)recital=null;last=-1},
+    rotate(v){rotation=v;if(v)recital=null;dirty=true},
     zoom(f){const d=T.MathUtils.clamp(cam.position.distanceTo(ctrl.target)*f,ctrl.minDistance,ctrl.maxDistance)
       go(ctrl.target.clone(),d/dist,cam.position.clone().sub(ctrl.target).normalize())},
     switchTo,
@@ -737,9 +756,9 @@ export async function startScene(host,source,callbacks,signal){
     panel(value,focus){
       panel=value;selected=focus;hovered=null;lightSelection()
     },
-    cancel(){travel=null;packet.visible=trail.visible=false;last=-1},
+    cancel(){travel=null;if(packet)packet.visible=trail.visible=false;dirty=true},
     pause(value){if(paused!==value){paused=value;resume()}},
-    send(done){travel={start:performance.now(),done};packet.visible=trail.visible=true;last=-1},
+    send(done){ensurePacket();travel={start:performance.now(),done};packet.visible=trail.visible=true;dirty=true},
     dispose(){
       ended=true;observer.disconnect();badges.disconnect();cancelAnimationFrame(frame);abort.abort();ctrl.dispose()
       scene.remove(root)

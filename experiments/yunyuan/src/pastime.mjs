@@ -70,10 +70,11 @@ export const riddles=Object.entries(paths).flatMap(([place,rows])=>rows.map(([in
   id:place+'/'+index,place,index,mood:Object.keys(skies).find(k=>skies[k]===sky),subject,clue,pin,time
 })))
 export const hiddenPoems=riddles.filter(row=>row.clue)
-export function encounter(row,mood,date){
+export function encounter(row,mood,date,season){
   if(row.mood===mood)return true
   if(row.time==='dusk')return date.getHours()>=17&&date.getHours()<19&&['sun','night'].includes(mood)
-  return row.time==='autumn'&&date.getMonth()>=8&&date.getMonth()<=10&&mood==='rain'
+  const autumn=season?season==='autumn':date.getMonth()>=8&&date.getMonth()<=10
+  return row.time==='autumn'&&autumn&&mood==='rain'
 }
 export function hintFor(row,guess){
   if(row.id==='guanshan/14'&&guess==='spring')return '诗中虽有春风，眼前却是塞外飞雪。'
@@ -145,20 +146,21 @@ export function flowerRound(index,word){
   }
   host()
   function play(text){
-    const clean=normalize(text)
+    const clean=normalize(text),cleanChars=[...clean]
     if(!clean.includes(word))return '这句还缺一个「'+word+'」字。'
     const key=fold(clean)
     let rows
     if(index.lines.has(key))rows=[index.lines.get(key)]
-    else if([10,12,14].includes(clean.length)){
+    else if([10,12,14].includes(cleanChars.length)){
       for(const n of [5,7]){
-        rows=index.pairs.get(fold(clean.slice(0,n))+fold(clean.slice(n)))
+        rows=index.pairs.get(fold(cleanChars.slice(0,n).join(''))+fold(cleanChars.slice(n).join('')))
         if(rows)break
       }
     }
     if(!rows)return '园中诗集未收这句。试试完整的五言、七言或相连的一联。'
     if(rows.some(r=>used.has(r.key)))return '这句已经用过了，另拈一句吧。'
-    add(rows,false,clean.length>7?clean.slice(0,rows[0].key.length)+'，'+clean.slice(rows[0].key.length):clean)
+    const firstLen=[...rows[0].key].length
+    add(rows,false,cleanChars.length>7?cleanChars.slice(0,firstLen).join('')+'，'+cleanChars.slice(firstLen).join(''):clean)
     host()
     return ''
   }
@@ -170,12 +172,15 @@ export function flowerRound(index,word){
       if(!answer)return
       // The first turn teaches the rule. Thereafter the same position is
       // blank in all three choices. Never offer a second possible answer.
-      const n=answer.key.indexOf(word)
-      const mask=s=>s.slice(0,n)+'□'+s.slice(n+1)
+      const chars=[...answer.key]
+      const n=chars.indexOf(word)
+      const mask=s=>{const a=[...s];a[n]='□';return a.join('')}
       const choices=[]
       for(const r of others){
-        if(r.key.length!==answer.key.length||used.has(r.key))continue
-        if(index.lines.has(fold(r.key.slice(0,n)+word+r.key.slice(n+1))))continue
+        const otherChars=[...r.key]
+        if(otherChars.length!==chars.length||used.has(r.key))continue
+        otherChars[n]=word
+        if(index.lines.has(fold(otherChars.join(''))))continue
         choices.push(r)
         if(choices.length===800)break
       }
