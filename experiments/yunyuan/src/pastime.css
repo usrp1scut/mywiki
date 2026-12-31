@@ -1,0 +1,129 @@
+/* A little gold on the existing garden pin. The paper stays clear of the view. */
+#pins button.gleam{background:radial-gradient(circle,#fff8bc 0 4px,#b54519 5px 8px,#fff4bd 9px 10px,#e59b33ab 12px,transparent 21px)}
+#pins button.gleam::before{content:'';position:absolute;inset:8px;border:1.5px solid #ffeda9;border-radius:50%;box-shadow:0 0 6px #ae5e04aa}
+.atRest #pins button.gleam:not(:hover,:focus-visible,.hovered){opacity:.78}
+@media(prefers-reduced-motion:no-preference){
+  #pins button.gleam::before{animation:gold 2.7s ease-out infinite}
+  @keyframes gold{0%{transform:scale(.78)}75%,100%{transform:scale(1.52);opacity:0}}
+}
+#seekHint,#riddle{position:fixed;z-index:4;left:50%;transform:translateX(-50%);font:550 16px/1.65 var(--serif);color:var(--ink);background:#fbf6e9f7;box-shadow:var(--shadow);text-align:center}
+#seekHint:disabled{cursor:default;pointer-events:none;opacity:1;-webkit-text-fill-color:var(--ink)}
+#seekHint{bottom:calc(106px + env(safe-area-inset-bottom));max-width:88vw;width:max-content;padding:4px 18px;border-radius:22px}
+.immersed #seekHint,.crossing #seekHint{display:none}
+#map #up{width:40px;display:grid;place-items:center}
+#map[data-page=parlor]{width:min(94vw,32rem);scroll-padding:66px 0 20px}
+#map .mapbar h2{overflow-wrap:anywhere}
+#parlor{font:500 16px/1.7 var(--serif);text-align:center;overflow-wrap:anywhere}
+#parlor button,#mine button,#riddle button{font:600 16px/1.55 var(--serif);color:var(--jade);min-width:44px}
+#parlor button:is(:hover,:focus-visible),#mine button:hover,#riddle button:hover{color:var(--accent)}
+#parlor h3,#riddle h2{font-size:21px;line-height:1.65;letter-spacing:.05em;text-wrap:balance;margin:.9em auto .6em}
+#parlor .fine,#riddle .fine,#parlor small{display:block;font-size:14px;color:var(--muted);line-height:1.7;margin:.45em 0}
+#parlor .fine:empty,#riddle .fine:empty{display:none}
+#parlor .copy{font-size:16px;line-height:1.95;text-align:left;margin:1em 4%}
+#parlor .games{text-align:left;margin:0 3%}
+#parlor .games button{display:flex;align-items:baseline;gap:6%;width:100%;padding:16px 0;border-bottom:1px solid var(--line);text-align:left}
+#parlor .games strong{font-size:19px;letter-spacing:.1em;min-width:5em}
+#parlor .games span{font-size:15px;font-weight:450;color:var(--muted)}
+#parlor .games button:first-child strong,#parlor .albumLink,#parlor .removeBook{color:var(--accent)}
+#parlor .albumLink{margin:14px 0 0;letter-spacing:.09em}
+#parlor .choices button,#parlor .answers button{border:1px solid var(--line);border-radius:4px;font-size:18px;padding:6px 12px;min-height:46px}
+#parlor .choices button.matched,#parlor .primary,#parlor form button{background:var(--jade);color:var(--paper);padding:6px 16px;border-radius:4px}
+#parlor .choices button.miss,#parlor .answers button:disabled,#riddle button:disabled{color:var(--muted);text-decoration:line-through;cursor:default}
+.inks,#mine,.silkTabs,.letters{display:flex;justify-content:center;align-items:center;gap:22px}
+#mine{grid-column:1/-1;justify-content:flex-start;margin:-7px 0 0}
+#mine #album{color:var(--accent)}
+.silkTabs{justify-content:space-around;gap:2px;margin:4px 0 15px;border-bottom:1px solid var(--line)}
+#parlor :is(.silkTabs,.modes) button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px currentColor}
+#parlor .letters{justify-content:space-between;gap:0;padding:10px 0 4px}
+#parlor .letters button{font:600 22px/1.5 var(--serif);min-width:0;width:12.5%;display:grid;place-items:center;position:relative;isolation:isolate}
+#parlor .letters button[aria-pressed=true]{color:var(--paper)}
+#parlor .letters button[aria-pressed=true]::before,.vermillion{background:#aa422a;border:3px double var(--paper);border-radius:14% 9% 15% 10%;transform:rotate(-3deg);color:var(--paper)}
+#parlor .letters button[aria-pressed=true]::before{content:'';position:absolute;width:33px;height:34px;z-index:-1}
+#parlor .modes{gap:35px}
+#parlor .modes button{letter-spacing:.08em}
+#parlor .recital{margin:16px 0 12px;padding:16px 6px 18px;border-block:1px solid var(--line);background:linear-gradient(100deg,transparent,#e6e5cf66,transparent)}
+#parlor .recital h3{margin:4px 0;font-size:clamp(23px,6.5vw,29px);letter-spacing:.16em}
+#parlor .recital h3 span{display:block}
+#parlor .recital em{font-style:normal;color:var(--accent)}
+#parlor .recital .lastLine{font-size:15px;margin:0 0 10px;color:var(--muted)}
+#parlor .instruction{margin:12px 0;font-size:15px}
+#parlor .answers{display:grid;gap:8px;margin:auto;max-width:310px}
+#parlor .turnNote{margin:10px auto 0;color:var(--accent);font-size:15px}
+#parlor .inks button:not(.primary){padding:0 8px}
+#parlor .writing{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0}
+#parlor input,#parlor textarea{width:100%;min-width:0;background:#fffdf7;color:var(--ink);border:1px solid var(--rule);border-radius:4px;font:500 16px/1.7 var(--serif);padding:6px 10px}
+#parlor textarea{display:block;resize:vertical;height:155px;margin-bottom:14px}
+#parlor .transcript button{width:100%;display:grid;grid-template-columns:3em 1fr;gap:2px 12px;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+#parlor .transcript b{grid-row:1/3;font-size:15px;color:var(--accent);font-weight:500;text-align:center}
+#parlor .transcript small{margin:0}
+#parlor .inkRow,#parlor .pickLine{display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+#parlor .inkRow strong{font-weight:550}
+#parlor .inkRow small{margin:.2em 0}
+#parlor .pickLine{position:relative;padding-left:36px}
+#parlor .pickLine::before{content:'○';position:absolute;left:6px;color:var(--rule)}
+#parlor .pickLine[aria-pressed=true]{color:var(--accent)}
+#parlor .pickLine[aria-pressed=true]::before{content:'●';color:currentColor}
+#parlor .bookLine{display:flex;align-items:center;gap:14px}
+#parlor .removeBook{margin-top:20px;font-size:14px}
+#parlor .chapter{margin:1rem 0 1.8rem}
+#parlor .chapter h3{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:600;margin:8px 0}
+.chapter h3 img{width:58px;height:46px;object-fit:cover;border-radius:50%}
+#parlor .clueRow{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border-bottom:1px solid var(--line);padding:9px 3px;font-size:15px;font-weight:500}
+.clueRow b{font-size:14px;font-weight:600;color:var(--accent);flex:none}
+.clueRow span{flex:1}
+.clueRow time,.finding span{font-size:13px;color:var(--muted)}
+.vermillion{display:inline-grid;place-items:center;font:600 15px/1.15 var(--serif);width:28px;height:28px}
+#leaf .finding{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:-14px 5% 8px auto;padding:0}
+.finding .vermillion{padding:4px;height:auto}
+#leaf .annotation{text-align:left;font-size:16px;line-height:1.9;color:var(--muted);border-left:2px solid var(--line);padding-left:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+#leaf .collect{font:500 15px var(--serif);color:var(--muted);margin:0 0 6px}
+#leaf .appreciation{margin:0 auto .3em}
+#leaf .collect:has(+.appreciation){display:block;margin:0 50% -44px auto;transform:translateX(20px)}
+#leaf .collect+.appreciation summary{width:40%;margin-left:60%}
+body[data-play] :is(.mast,#views,#title,#help,#pins,#actions,.hint){display:none!important}
+#riddle{width:min(94vw,32rem);border-radius:12px;padding:14px 20px}
+#riddle .leaveGame{position:absolute;right:6px;top:4px;font-size:14px;color:var(--muted)}
+#riddle h2{margin:0 30px;font-size:19px}
+[data-play=hunt] #riddle{top:calc(env(safe-area-inset-top) + 16px)}
+[data-play=guess] #riddle{bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#riddle .riddleLines{display:grid;margin-top:8px}
+#riddle .riddleLines button{border-top:1px solid var(--line)}
+@media(max-width:600px),(max-aspect-ratio:21/20){
+  #seekHint{font-size:14px;transform:none;inset:calc(env(safe-area-inset-top) + 78px) 14px auto auto;max-width:48vw;padding:8px 12px;border-radius:6px;text-wrap:balance}
+}
+@media(max-width:600px){
+  #parlor .games button{gap:4%;padding:14px 0}
+  #parlor .games strong{font-size:17px;letter-spacing:.06em}
+  #parlor .games span,#parlor .clueRow{font-size:14px}
+  #parlor .letters button{font-size:20px}
+  #parlor .letters button[aria-pressed=true]::before{width:28px;height:30px}
+  #riddle{padding:12px 8px}
+  #riddle h2{font-size:17px}
+  #riddle .riddleLines button{font-size:15px}
+  #leaf .collect:has(+.appreciation){transform:translateX(32px);padding:0 4px;font-size:14px;white-space:nowrap}
+}
+@media(max-height:650px){
+  #parlor .letters{padding:0}
+  #parlor .recital{margin:6px 0;padding:3px 0}
+  #parlor .recital h3{font-size:21px;margin:0;line-height:1.42}
+  #parlor .recital .fine,#parlor .recital .lastLine{font-size:13px;margin:3px 0}
+  #parlor .instruction{margin:5px 0}
+  #parlor .turnNote:empty{display:none}
+  #parlor .answers button{min-height:44px;font-size:16px;padding-block:3px}
+  #map[data-page=parlor]{max-height:94dvh;padding-bottom:8px}
+  #map[data-page=parlor] .mapbar{padding:0;margin-bottom:3px}
+  [data-play=guess] #stage,[data-play=guess] #poster{transform:translateY(-6vh)}
+  #parlor .games button{padding:10px 0}
+  #parlor .answers{gap:5px}
+  #riddle{padding-block:6px}
+  [data-play=guess] #riddle{bottom:6px}
+  [data-play=hunt] #riddle{top:6px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  [data-play=guess] #stage,[data-play=guess] #poster{transform:translateX(-18vw)}
+  #riddle{right:8px;left:auto;transform:none;width:39vw;max-height:72vh;overflow-y:auto}
+  #riddle .riddleLines button{font-size:14px}
+}
+
+#leaf .finding,#leaf .collect{border:0}
+#parlor :is(form button,.primary):is(:hover,:focus-visible){background:var(--ink);color:var(--paper)}

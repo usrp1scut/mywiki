@@ -103,6 +103,7 @@ async function checkDongli(page,touch){
   assert.equal(await $('.lines').textContent(),content)
   await press('#dismiss')
   await press('#quiz')
+  await press('[data-game=next]')
   const choices=await $('.choices button').allTextContents()
   const n=choices.findIndex(text=>content.includes(text))
   assert.notEqual(n,-1)
@@ -134,6 +135,13 @@ async function checkVolumes(page,touch){
     await page.evaluate(()=>document.fonts.ready)
     await shot(page,prefix+'pass-'+n)
     for(const [pin,slot] of ['notes','calc','send','extra'].entries()){
+      const beacon=el('[data-pin='+slot+']')
+      if(!n&&slot==='calc'&&await beacon.evaluate(b=>b.classList.contains('gleam'))){
+        await press('[data-pin=calc]')
+        await el('.finding').waitFor()
+        assert((await el('.lines').textContent()).includes('大漠孤烟直'))
+        await press('#dismiss')
+      }
       await press('[data-pin='+slot+']')
       assert((await el('.lines').textContent()).includes(bodies[n][pin]))
       assert((await el('#mapTitle').textContent()).includes(name))

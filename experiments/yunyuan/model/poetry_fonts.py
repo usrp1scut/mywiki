@@ -58,6 +58,8 @@ groups.update(by_scene)
 for name, file in [("trails", "src/trails.mjs"), ("guides", "assets/anthology/guides.json"),
                    ("supplement", "assets/anthology/supplement.json")]:
     groups[name] = characters((root / file).read_text())
+groups["pastime"] = characters("".join((root / "src" / file).read_text() for file in
+                                          ["pastime.mjs", "games.js", "studio.js", "cabinet.mjs"]))
 ranges = {}
 covered = set()
 for name, chars in groups.items():

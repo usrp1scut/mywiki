@@ -63,6 +63,8 @@
   <button id="rotate" title="自动环游" aria-label="自动环游" aria-pressed="false"><i data-icon="orbit"></i></button>
 </div>
 <div id="viewHint" role="status" hidden>轻触画面唤回控件</div>
+<button id="seekHint" hidden></button>
+<section id="riddle" hidden aria-label="园景游艺"></section>
 <footer id="caption">
   <span class="hint"><i data-icon="hand"></i><span>点景寻诗 · 拖动环视</span></span>
   <nav id="walk" aria-label="四时十景"></nav>
@@ -70,12 +72,13 @@
     <div id="volumes" role="group" aria-label="关山诗卷" hidden></div>
     <button id="read"><i data-icon="book"></i>读全诗</button>
     <button id="another"><i data-icon="shuffle"></i><span>换一首</span></button>
-    <button id="quiz"><i data-icon="play"></i>接下句</button>
+    <button id="quiz"><i data-icon="play"></i>游艺</button>
   </nav>
   <button id="help"><i data-icon="scroll"></i>诗集</button>
 </footer>
 <dialog id="map" aria-labelledby="mapTitle">
   <div class="mapbar">
+    <button id="up" aria-label="返回上一级" hidden><i data-icon="back"></i></button>
     <button id="toList" aria-label="返回诗集列表" hidden><i data-icon="back"></i></button>
     <h2 id="mapTitle">四时十景</h2>
     <button id="browseRoutes" hidden>主题游园<i data-icon="fold"></i></button>
@@ -93,6 +96,7 @@
       <button data-list="saved" aria-pressed="false">收藏</button>
       <button data-list="recent" aria-pressed="false">足迹</button>
     </div>
+    <div id="mine" hidden><button id="studio">知己诗集</button><button id="album">园中藏诗 · 拾遗</button></div>
     <div id="authors" hidden></div>
     <input id="query" type="search" aria-label="搜诗名、诗人或诗句" placeholder="搜诗名、诗人、诗句或意象" autocomplete="off">
     <select id="filter" aria-label="选园景"><option value="">全园</option></select>
@@ -104,6 +108,7 @@
     <small id="localNote" hidden></small>
     <small id="sources">原站精选、<a href="https://zh.wikisource.org/zh-hans/陶淵明集" target="_blank" rel="noopener">陶渊明集</a>、<a href="https://zh.wikisource.org/zh-hans/小池" target="_blank" rel="noopener">《小池》</a>及 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener">chinese-poetry</a> 选篇 · <a href="./poetry-license.txt">MIT 许可</a></small>
   </div>
+  <section id="parlor" hidden></section>
   <article id="leaf" hidden></article>
 </dialog>
 <noscript>请启用 JavaScript 以游园赏诗。<a href="/">返回 Wiki</a></noscript>

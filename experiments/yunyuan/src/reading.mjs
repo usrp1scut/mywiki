@@ -106,6 +106,18 @@ export function readingLog(storage,aliases={}){
   function has(p){return lists.saved.some(ref=>work(ref)===work(address(p)))}
   return {
     has,
+    snapshot(){return {saved:[...lists.saved],recent:[...lists.recent]}},
+    merge(data){
+      for(const list of ['saved','recent']){
+        const seen=new Set(lists[list].map(work))
+        for(const id of valid(data[list])){
+          if(!seen.has(work(id)))lists[list].push(id)
+          seen.add(work(id))
+        }
+      }
+      lists.recent=lists.recent.slice(0,50)
+      sync()
+    },
     get persistent(){return local},
     read(p){
       remove('recent',p)
