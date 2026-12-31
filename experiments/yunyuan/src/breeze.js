@@ -2,13 +2,19 @@ import * as T from 'three'
 
 // Bending is authored relative to the root of the grove. Sine/cosine weights
 // give a travelling gust without touching the CPU position buffer each frame.
-function bend(grove){
+function bend(grove,flag){
   const g=grove.geometry,p=g.getAttribute('position')
   g.computeBoundingBox()
   const {min,max}=g.boundingBox
   const curves=[0,Math.PI/2].map(offset=>{
     const data=new T.BufferAttribute(new Float32Array(p.count*3),3)
     for(let i=0;i<p.count;i++){
+      if(flag){
+        // Each flag is a separate strip. Its right edge stays on the pole.
+        const d=max.x-p.getX(i),phase=offset+5.6*d
+        data.setXYZ(i,0,.032*d*Math.cos(phase),.11*d*Math.sin(phase))
+        continue
+      }
       const h=(p.getY(i)-min.y)/(max.y-min.y)
       const phase=offset+.78*p.getX(i)+.44*h+.25*p.getZ(i)
       const gain=h*h
@@ -29,8 +35,9 @@ export function rig(parts){
     const hanging=new Map()
     for(const mesh of meshes){
       const detail=mesh.material.name.split('/')[1]
-      if(detail==='Bamboo'){
-        bend(mesh)
+      const flag=detail?.startsWith('Flag')
+      if(detail==='Bamboo'||flag){
+        bend(mesh,flag)
         parts.reeds.push(mesh)
       }
       if(!detail?.startsWith('Lantern'))continue

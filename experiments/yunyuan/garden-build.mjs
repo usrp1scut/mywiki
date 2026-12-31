@@ -41,8 +41,10 @@ for(const [name,chars] of Object.entries(ranges)){
 const font=await asset('lettering','css',faces.join('\n'))
 const notices=await readFile(join(createRequire(import.meta.url).resolve('three'),'../../LICENSE'),'utf8')+'\n'+await read('assets/poetry-fonts/LICENSE')
 const manifest=source?JSON.parse(await readFile(source,'utf8')):null
-const raw=await read('assets/anthology/poems.json')
-const {scenes,revision}=JSON.parse(raw)
+const sourceBook=JSON.parse(await read('assets/anthology/poems.json'))
+const {scenes,revision}=sourceBook
+scenes.guanshan=JSON.parse(await read('assets/anthology/guanshan.json'))
+const raw=JSON.stringify(sourceBook)
 // The object and its poem should share an image, even before the full book loads.
 const {shelves}=arrange(scenes,true)
 const picks=Object.fromEntries(Object.entries(subjects).map(([key,lines])=>[key,lines.map(line=>{
@@ -55,7 +57,10 @@ const book={
   picks,
   revision, src:await asset('poems','json',raw),
   count:anthology.length+Object.values(scenes).flat().length,
-  opening:Object.fromEntries(Object.keys(seasons).map(k=>[k,scenes[k].slice(0,3)]))
+  opening:{
+    ...Object.fromEntries(Object.keys(seasons).map(k=>[k,scenes[k].slice(0,3)])),
+    guanshan:shelves.guanshan.slice(0,8)
+  }
 }
 await writeFile(join(out,'poetry-license.txt'),await read('assets/anthology/LICENSE.txt'))
 const html=(await read('src/poetry.html'))

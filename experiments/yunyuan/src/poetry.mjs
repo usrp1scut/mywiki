@@ -19,13 +19,15 @@ export const park={
   network:['飞桥',[0,1,.136],1.58],
   systems:['松泉',[-2.48,1.24,-1.82],2.89],
   cloud:['叠阁',[.21,1.99,-3.51],4.13],
-  weekly:['归帆',[-.33,.74,3.54],1.88]
+  weekly:['归帆',[-.33,.74,3.54],1.88],
+  guanshan:['关山',[2.53,2.05,-4.14],3.23]
 }
 export const scenes={
   network:['飞桥','飞桥水脉','听澜'],
   systems:['松泉','松间听泉','山居'],
   cloud:['叠阁','云中叠阁','登高'],
-  weekly:['归帆','两岸归帆','行舟']
+  weekly:['归帆','两岸归帆','行舟'],
+  guanshan:['关山','关山落照','边塞']
 }
 // The source books retain their original keys and order for shared URLs.
 export const collections={
@@ -107,12 +109,42 @@ function destination(source,p,i){
   }
   return {data:'cloud',delivery:'systems',platform:'cloud',tools:'network',life:'weekly',about:'summer'}[source]
 }
+// Even URLs open the frontier volume, odd ones its companion. Append pairs to
+// keep links stable. The first four pairs correspond to the gate, beacon, flags
+// and caravan. Twelve selections already belong to other gardens.
+export const volumes=['边塞诗','爱国诗']
+const pairs=[
+  ['大漠孤烟直','醉里挑灯看剑'],
+  ['秦时明月汉时关','烽火连三月'],
+  ['青海长云暗雪山','三十功名尘与土'],
+  ['马上相逢无纸笔','当年万里觅封侯'],
+  ['黑云压城城欲摧','夜阑卧听风吹雨'],
+  ['塞下秋来风景异','暖风薰得游人醉'],
+  ['高楼当此夜','何处望神州'],
+  ['忽然一夜春风来','青山遮不住'],
+  ['葡萄美酒夜光杯','壮岁旌旗拥万夫'],
+  ['大漠穷秋塞草衰','持节云中'],
+  ['万里寒光生积雪','白日放歌须纵酒'],
+  ['孰知不向边庭苦','千古江山']
+]
+function bindVolumes(catalog){
+  const entries=new Map(catalog.map((p,i)=>[p.first,i]))
+  return pairs.flat().map((line,index)=>{
+    const i=entries.get(line)
+    if(i===undefined)throw Error('关山选诗缺失 '+line)
+    const item={...catalog[i],place:'guanshan',index,volume:volumes[index%2]}
+    // Keep the poem in the original shelf for old links, but list it only once.
+    catalog[i]=item
+    return item
+  })
+}
 export function arrange(rows,full=false){
   const shelves=Object.fromEntries(Object.keys(park).map(k=>[k,[]]))
   const redirects=new Map()
   const catalog=[]
   const sources=full?[...Object.keys(park),...Object.keys(former)]:Object.keys(park)
   for(const source of sources){
+    if(source==='guanshan'&&!full)continue
     const selected=(collections[source]||[]).map(p=>({...p,kind:'原选'}))
     const poems=selected.concat((rows[source]||[]).map(row=>verse(source,row)))
     poems.forEach((p,i)=>{
@@ -122,6 +154,13 @@ export function arrange(rows,full=false){
       if(!shelves[source])redirects.set(source+'/'+i,item)
       if(p.kind!=='原选'||anthology.some(a=>a.place===source&&a.index===i))catalog.push(item)
     })
+  }
+  if(full&&rows.guanshan)shelves.guanshan=bindVolumes(catalog)
+  if(!full&&rows.guanshan){
+    shelves.guanshan=rows.guanshan
+    const content=new Set(rows.guanshan.map(p=>p.content))
+    for(let i=catalog.length-1;i>=0;i--)if(content.has(catalog[i].content))catalog.splice(i,1)
+    catalog.push(...rows.guanshan)
   }
   catalog.sort((a,b)=>Number(b.kind==='原选')-Number(a.kind==='原选'))
   return {shelves,catalog,redirects}

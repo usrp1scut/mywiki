@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {load} from 'cheerio'
-import {anthology,park,arrange,seasons,collections,verse} from '../experiments/yunyuan/src/poetry.mjs'
+import {anthology,park,arrange,seasons,collections,verse,volumes} from '../experiments/yunyuan/src/poetry.mjs'
 
 const out=resolve(process.argv[2]||'build')
 const read=path=>readFileSync(join(out,path),'utf8')
@@ -38,6 +38,8 @@ for(const [,file,ranges] of fontCSS.matchAll(/src:url\(([^)]+\.woff2)\)[^;]*;uni
     covered.add(char)
   }
 }
+// Spaces in titles like “渔家傲 · 塞下秋来风景异” must use the embedded font too.
+assert(covered.has(' '),'Missing space in the garden font')
 function checkType({title,author,content}){
   for(const c of title+author+content){
     if(c.codePointAt(0)>=128)assert(covered.has(c),title+' 缺少字形 '+c+'，请重新生成诗词字体')
@@ -64,12 +66,26 @@ for(const key of ['overview',...Object.keys(park)]){
   for(const p of book.picks[key]||[])if(p)assert.deepEqual(shelves[key][p.index],p)
 
   if(seasons[key])assert.deepEqual(book.opening[key],data.scenes[key].slice(0,3))
+  else if(key==='guanshan')assert.deepEqual(book.opening.guanshan,shelves.guanshan.slice(0,8))
   else assert(collections[key].length)
+}
+const opening=arrange(book.opening)
+for(const p of opening.shelves.guanshan)assert.deepEqual(p,shelves.guanshan[p.index])
+assert.equal(new Set(shelves.guanshan.map(p=>p.content)).size,24)
+assert.equal(catalog.filter(p=>p.place==='guanshan').length,24)
+for(const [i,volume] of volumes.entries()){
+  const series=shelves.guanshan.filter(p=>p.volume===volume)
+  assert.equal(series.length,12)
+  for(const [n,p] of series.entries()){
+    assert.equal(p.index,n*2+i)
+    assert.equal(p.place,'guanshan')
+    checkType(p)
+  }
 }
 for(const key of Object.keys(data.scenes)){
   const source=collections[key]||[]
   for(const [i,poem] of source.concat(data.scenes[key].map(row=>verse(key,row))).entries()){
-    const target=shelves[key]?.[i]||redirects.get(key+'/'+i)
+    const target=key==='guanshan'?shelves[key].find(p=>p.first===poem.first):shelves[key]?.[i]||redirects.get(key+'/'+i)
     assert.equal(target.content,poem.content,'Old link '+key+'/'+i)
   }
   for(const row of data.scenes[key]){

@@ -29,10 +29,10 @@ async function shot(p,name){
 async function visitLandmarks(page,touch){
   const points=touch?{
     spring:[53,454],summer:[291,474],autumn:[55,387],winter:[277,416],
-    network:[194,458],systems:[146,415],cloud:[203,378],weekly:[187,510]
+    network:[194,458],systems:[146,415],cloud:[203,378],weekly:[187,510],guanshan:[256,367]
   }:{
     spring:[437,459],summer:[973,581],autumn:[455,295],winter:[994,331],
-    network:[795,441],systems:[661,366],cloud:[810,286],weekly:[766,592]
+    network:[795,441],systems:[661,366],cloud:[810,286],weekly:[766,592],guanshan:[944,263]
   }
   await page.waitForTimeout(380)
   for(const [key,xy] of Object.entries(points)){
@@ -44,6 +44,7 @@ async function visitLandmarks(page,touch){
     }
     assert.equal(await page.locator('body').getAttribute('data-place'),key,'Direct hit '+key)
     await ready(page,key)
+    if(key==='guanshan')await checkVolumes(page,touch)
     if(key==='systems'){
       for(const [slot,line] of [['calc','日照香炉生紫烟'],['send','独坐幽篁里']]){
         await page.locator('[data-pin='+slot+']').click()
@@ -54,7 +55,60 @@ async function visitLandmarks(page,touch){
     await page.locator('#backGarden').click()
     await ready(page,'overview')
   }
-  console.log('PASS all eight landmarks',touch?'touch':'mouse')
+  console.log('PASS all nine landmarks',touch?'touch':'mouse')
+}
+async function checkVolumes(page,touch){
+  const el=s=>page.locator(s)
+  const press=async s=>touch?el(s).tap():el(s).click()
+  const volume=()=>el('#volumes [aria-pressed=true]').textContent()
+  const bodies=[
+    ['大漠孤烟直','秦时明月汉时关','青海长云暗雪山','马上相逢无纸笔'],
+    ['醉里挑灯看剑','烽火连三月','三十功名尘与土','当年万里觅封侯']
+  ]
+  const prefix=touch?'mobile-':''
+  for(const [n,name] of ['边塞诗','爱国诗'].entries()){
+    await press('#volumes button:nth-child('+(n+1)+')')
+    assert.equal(await volume(),name)
+    assert.equal(await el('.poem span').first().textContent(),bodies[n][0])
+    await page.evaluate(()=>document.fonts.ready)
+    await shot(page,prefix+'pass-'+n)
+    for(const [pin,slot] of ['notes','calc','send','extra'].entries()){
+      await press('[data-pin='+slot+']')
+      assert((await el('.lines').textContent()).includes(bodies[n][pin]))
+      assert((await el('#mapTitle').textContent()).includes(name))
+      if(pin===1)await shot(page,prefix+'leaf-'+n)
+      await press('#dismiss')
+    }
+    await press('#help')
+    assert.equal(await el('#filter').inputValue(),name)
+    await page.waitForFunction(()=>document.querySelectorAll('#shelf button').length===12)
+    assert((await el('#shelf button small').allTextContents()).every(s=>s.endsWith(name)))
+    await shot(page,prefix+'book-'+n)
+    await el('#shelf button').last().click()
+    await press('#dismiss')
+    await press('#another')
+    assert.equal(await volume(),name)
+    await press('#read')
+    const text=await el('.lines').textContent()
+    await press('.paperActions button:nth-child(2)')
+    const options=await el('.choices button').allTextContents()
+    assert.equal(options.length,3)
+    const answer=options.findIndex(option=>text.includes(option))
+    assert.notEqual(answer,-1)
+    await el('.choices button').nth(answer).click()
+    await page.getByText('下一题',{exact:true}).click()
+    assert.equal(await volume(),name)
+    await press('#dismiss')
+    const hash=page.url()
+    await page.reload()
+    await ready(page,'guanshan')
+    assert.equal(page.url(),hash)
+    assert.equal(await volume(),name)
+  }
+  await press('#atlas')
+  await shot(page,prefix+'nine')
+  await press('#dismiss')
+  console.log('PASS both volumes, 8 pin readings, 24 titles and deep links')
 }
 async function checkPoemType(page){
   await page.goto(base+'garden/#cloud/1')
@@ -197,7 +251,7 @@ try{
   await $('#dismiss').click()
   await p.goto(base+'#rj45')
   await $('.theme-doc-markdown').waitFor()
-  console.log('PASS eight gardens and linked poems, genre filter, legacy pages')
+  console.log('PASS nine gardens and linked poems, genre filter, legacy pages')
   await p.close()
 
   const m=await open({isMobile:true,hasTouch:true,viewport:{width:390,height:844}})
@@ -237,7 +291,7 @@ try{
   }
   for(const [width,height] of [[320,568],[360,760],[390,844],[436,890],[568,320],[667,375],[710,832],[768,1024],[844,390],[900,600],[1024,768],[1121,780],[1181,720],[1440,900]]){
     await m.setViewportSize({width,height})
-    for(const k of ['cloud','overview']){
+    for(const k of ['cloud','guanshan','overview']){
       await m.goto(base+'garden/#'+k)
       await ready(m,k)
       const issues=await m.evaluate(()=>{
@@ -271,6 +325,11 @@ try{
   await f.locator('#poster img').evaluate(img=>img.decode())
   await f.locator('#read').click()
   assert.match(await f.locator('.lines').innerText(),/折竹声/)
+  await f.locator('#dismiss').click()
+  await f.goto(base+'garden/#guanshan/1')
+  await f.locator('#poster img[src*="guanshan-"]').evaluate(img=>img.decode())
+  await f.locator('#read').click()
+  assert.match(await f.locator('.lines').innerText(),/醉里挑灯看剑/)
   await f.close()
   console.log('Checked touch, 14 viewports, static fallback',JSON.stringify(failures))
   assert.deepEqual(failures,[])

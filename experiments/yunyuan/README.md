@@ -2,13 +2,28 @@
 
 主站的原生搜索、阅读和技能树留在根路径。入口 `#daily-poetry` 使用飞桥静态图，打开 `/garden/` 才进入独立的三维游园页面。站点根目录执行 `yarn build`、`yarn check:garden` 后，可用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 本地预览。在本目录安装测试依赖后执行 `node tests/poetry.mjs`。运行 `yarn start` 时会先构建园景，修改园内代码后重新启动。完整的旧文档书签映射由正式构建生成。
 
-- 总览中可直接点桃树、荷花、枫亭、雪梅月洞门、拱桥、松泉、楼阁和帆船进入八景。也可以在底栏或「选景」中选择。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
+- 总览中可直接点桃树、荷花、枫亭、雪梅月洞门、拱桥、松泉、楼阁、帆船和关城进入九景。也可以在底栏或「选景」中选择。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
 - 选景后可点「读全诗」「换一首」「接下句」。诗集支持按诗名、作者、正文、园景和体裁查找。入口例子有 [春桃](http://127.0.0.1:4179/garden/#spring) 与 [夏荷](http://127.0.0.1:4179/garden/#summer)。页面内手动调整天气后会保持选择，重新进入时恢复随诗变化。
 - `garden-build.mjs` 生成游园页面，用 `src/poetry-tour.js` 驱动交互。模型、灯光和镜头复用原实验的三维渲染器。季节模型由 `model/seasons.py` 生成，使用与下文相同的 Blender 环境。网页使用仓库内的 GLB、缩略图与静态预览。
-- 原站 `src/data/精选诗词表.js` 保留 29 首。新增的 1,400 篇来自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。原始选集分为十四组，每组一百篇。篇名、断句和异文以数据源为基础，未逐篇校勘。选集包含记录所在的文件名、原文件从零起算的序号及仓库修订号。
-- `src/poetry.mjs` 中的 `arrange` 依诗题、题句、正文意象和原始分组，把撤下的六个场景中的诗篇分入八景。原分组和顺序保留以兼容旧书签。构建时按 `subjects` 为特定景物选诗。首屏只加载总览模型，选景后按需加载分景，诗集、换诗和扩展书签按需加载完整诗库。
+- 原站 `src/data/精选诗词表.js` 保留 29 首。另有 1,412 篇来自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。原始选集分为十四组，每组一百篇。篇名、断句和异文以数据源为基础，未逐篇校勘。选集包含记录所在的文件名、原文件从零起算的序号及仓库修订号。
+- `src/poetry.mjs` 中的 `arrange` 依诗题、题句、正文意象和原始分组，把撤下的六个场景中的诗篇分入原有八景。原分组和顺序保留以兼容旧书签。构建时按 `subjects` 为特定景物选诗。首屏只加载总览模型，选景后按需加载分景，诗集、换诗和扩展书签按需加载完整诗库。
 - 在已安装 `bpy==4.5.3` 的 Python 3.11 环境中，分别运行 `python model/park.py` 和 `python model/landscapes.py` 生成总览、松间听泉和两岸归帆。输出的网页模型为 `assets/park.glb`、`assets/ravine.glb` 和 `assets/sail.glb`。更新实景后同步拍摄同名静态回退图及分景缩略图。旧实验仍可单独使用原模型。
 - 构建无需联网拉取诗库。如需重新选篇，在安装 Swift 和 Python 3 的 macOS 上检出上述修订，在本目录运行 `python3 model/anthology.py /path/to/chinese-poetry`。脚本读取《唐诗三百首》、唐诗、宋词与宋诗抽样文件，输出 `assets/anthology/`。更新选集后应复核四时的首篇与题句。
+
+## 第九景 · 关山落照
+
+点总览中叠阁右侧的关楼或底栏「关山」即可进入。也可直接打开[边塞诗](http://127.0.0.1:4179/garden/#guanshan)或[爱国诗](http://127.0.0.1:4179/garden/#guanshan/1)。每卷 12 首，换诗、接下句和诗集默认留在当前卷。诗集可切回全园，也可查两卷合选。
+
+| 点景 | 边塞诗 | 爱国诗 |
+| --- | --- | --- |
+| 关楼 | 王维《使至塞上》 | 辛弃疾《破阵子》 |
+| 烽燧 | 王昌龄《出塞》 | 杜甫《春望》 |
+| 军旗 | 王昌龄《从军行》 | 岳飞《满江红》 |
+| 驼队 | 岑参《逢入京使》 | 陆游《诉衷情》 |
+
+两卷复用原诗库 12 首，新增 12 首，合计全园 1,441 首。新增文本及出处在 `assets/anthology/guanshan.json`，按上文固定版本运行 `python3 model/guanshan_poems.py /path/to/chinese-poetry` 可更新。保留来源异文，统一简体和题名空白。两卷取自 `src/poetry.mjs` 中的 `pairs`，前四对绑定实景。每对先边塞后爱国。追加新诗时保留已有顺序，避免改变分享链接。
+
+使用同一 Blender 环境运行 `python model/guanshan.py` 生成关城，再运行 `python model/park.py` 将缩小的关城建入总览。海报和缩略图取自本地三维实景。更新诗词或按钮后需同步生成字体并执行下文验收。
 
 ## 园景和诗笺字体
 

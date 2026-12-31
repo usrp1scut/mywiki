@@ -150,3 +150,34 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
 }
 #shelf button strong{min-width:0;grid-column:1;grid-row:1}
 #shelf button,#leaf .paperActions button{touch-action:manipulation}
+
+/* The pass completes the second row. Its two volumes share one reading dock. */
+#destinations [data-destination=guanshan]{grid-column:1/-1}
+[data-place=guanshan][data-mood=sun] .mast{--accent:#812c19}
+#caption #volumes button[aria-pressed=true]:focus-visible{outline-color:currentColor}
+#caption #volumes{display:flex;align-items:center}
+#caption #volumes button{color:#fff7d8;padding-inline:19px}
+#caption #volumes button[aria-pressed=true]{background:#f4e3c1;color:#7d321d}
+#volumes button+button::before{display:none}
+#volumes+#read::before{display:block}
+#volumes[hidden]+#read::before{display:none}
+#actions button:focus-visible{outline:2px solid #ffdf9d;outline-offset:-3px}
+@media(max-width:900px){
+  [data-place=guanshan] #actions button,#caption #volumes button{padding-inline:12px}
+}
+@media(max-width:660px) and (orientation:portrait), (max-width:660px) and (min-height:611px){
+  #caption #walk{grid-template-columns:repeat(10,1fr)}
+  #caption #walk button{grid-column:span 2}
+  #caption #walk button:first-child{grid-column:2/span 2}
+  #caption #walk button:nth-child(5){grid-column:1/span 2}
+  [data-place=guanshan] #actions{display:grid;grid-template-columns:repeat(3,1fr);border-radius:25px;bottom:0}
+  [data-place=guanshan] #actions button{height:44px;padding-inline:2px}
+  #caption #volumes{grid-column:1/-1;justify-content:center;padding-bottom:3px}
+  #caption #volumes button{padding-inline:22px}
+  #volumes+#read::before{display:none}
+  [data-place=guanshan] :is(#views,#caption #help){bottom:max(17vh,calc(env(safe-area-inset-bottom) + 119px))}
+}
+@media(max-width:740px) and (orientation:landscape){
+  [data-place=guanshan] #actions button,#caption #volumes button{padding-inline:10px;font-size:14px}
+  [data-place=guanshan] #actions i{display:none}
+}

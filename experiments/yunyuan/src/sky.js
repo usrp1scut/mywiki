@@ -7,6 +7,7 @@ export const skies = {
   night: ['#101e30','#2f5966','#122836','#8bb8bd','#ffe5a0']
 }
 const seasonalSkies={
+  guanshan:['#e4b68f','#ffe5b0','#f4dec1','#935134','#ce4824'],
   spring:['#f4e4d5','#fff5e2','#ebe8ce','#456d59','#e48a67'],
   summer:['#c6dedb','#f6f6df','#e1ebd9','#32695f','#e2a950'],
   autumn:['#edc49d','#fff0d5','#f0ddbf','#875744','#ce5730']
@@ -20,7 +21,8 @@ export function drawSky(canvas,mode,place){
   for(const [k,c] of [[0,top],[.46,mid],[1,bottom]])gradient.addColorStop(k,c)
   ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
   const small=w/h<1.05
-  const skyX=small?w*.775:w*.77,skyY=h*(small?.186:h/dpr<550?.201:.176),radius=Math.min(h,w)*.041
+  const pass=place==='guanshan'
+  const skyX=small?w*.775:w*.77,skyY=h*(small?.186:h/dpr<550?.201:.176),radius=Math.min(h,w)*(pass?.056:.041)
   if(mode==='night'){
     ctx.fillStyle='#fff7cf'
     for(let i=0;i<180;i++){
@@ -34,7 +36,7 @@ export function drawSky(canvas,mode,place){
   // Each silhouette has a non-repeating ridgeline, pale at its foot.
   const fade=(y,n)=>{const g=ctx.createLinearGradient(0,h*y,0,h*(y+n));g.addColorStop(0,ink);g.addColorStop(1,ink+'00');return g}
   for(let j=0;j<6;j++){
-    const base=.28+j*.081
+    const base=pass?.31+j*.072:.28+j*.081
     const phases=Array.from({length:7},()=>random()*7)
     const profile=t=>{
       const scale=small?.64:1, x=t*scale
@@ -46,7 +48,7 @@ export function drawSky(canvas,mode,place){
     ctx.beginPath();ctx.moveTo(0,h)
     for(let x=0;x<w+3;x+=2)ctx.lineTo(x,profile(x/w))
     ctx.lineTo(w,h);ctx.fill()
-    if(j===0)continue
+    if(j===0||pass)continue
     ctx.fillStyle=ink
     for(let i=0;i<1000;i++){
       const t=random(),x=w*t,y=profile(t),size=h*(.001+random()**3*.002*j)

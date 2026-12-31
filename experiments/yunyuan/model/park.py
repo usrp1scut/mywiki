@@ -5,6 +5,7 @@ from studio import reset,group,limb,objects,rock,tube,cyl,mesh,shell,export
 from gardens import ring,beam,ink,wood,ivory,red,tile
 from miniature import crag,bank,path,place,slab,lamp,hall,tower,bridge,boat
 from seasons import lily,floret
+from guanshan import outpost
 
 reset()
 objects['Ground'][1].pop()
@@ -169,4 +170,5 @@ bridge()
 place('network',0,0,.035,0,.136,1.094)
 group('weekly')
 boat()
+outpost()
 export('park',pivots={'weekly':(-.33,0,3.54)})

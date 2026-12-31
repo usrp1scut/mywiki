@@ -83,6 +83,26 @@ export async function unpackModel(bytes,loader,key,signal,print,landmarks){
     flow.visible=false
     root.add(flow);parts.flow=flow;parts.vapor=steam
   }
+  if(key==='guanshan'){
+    // Smoke curls away from the fire and thins into the paper sky.
+    const smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+      new T.MeshBasicMaterial({color:0x64473b,transparent:true,opacity:.068,depthWrite:false}),20)
+    root.add(smoke)
+    smoke.frustumCulled=false
+    const puff=new T.Object3D()
+    parts.scatter=time=>{
+      for(let i=0;i<smoke.count;i++){
+        const age=(i/smoke.count+time*.19)%1
+        const r=(.12+.32*age)*Math.sin(Math.PI*age)**.48
+        puff.position.set(-5.22-.53*age*age+.073*Math.sin(9*age-time),3.39+age*2.65,-1.18+.11*Math.cos(12*age))
+        puff.scale.set(r,.31,r)
+        puff.rotation.set(0,i,time*.34)
+        puff.updateMatrix()
+        smoke.setMatrixAt(i,puff.matrix)
+      }
+      smoke.instanceMatrix.needsUpdate=true
+    }
+  }
   if(key==='spring'||key==='autumn'){
     const blossom=key==='spring'
     const drift=new T.InstancedMesh(new T.SphereGeometry(1,5,3),

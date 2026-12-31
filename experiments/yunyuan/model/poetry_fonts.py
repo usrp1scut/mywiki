@@ -20,15 +20,18 @@ if sha256(source.read_bytes()).hexdigest() != "dbf8ac0523dc19fa6294c52ce127a81c1
 # Keep the map independent of the reading vocabulary, even on a cold visit.
 data = json.loads(subprocess.check_output([
     "node", "--input-type=module", "-e",
-    """import {anthology, scenes, seasons, subjects} from './src/poetry.mjs'
-    console.log(JSON.stringify({anthology, scenes, seasons, subjects}))"""
+    """import {anthology, scenes, seasons, subjects, volumes} from './src/poetry.mjs'
+    console.log(JSON.stringify({anthology, scenes, seasons, subjects, volumes}))"""
 ], cwd=root))
 scenes = json.loads((root / "assets/anthology/poems.json").read_text())["scenes"]
+scenes["guanshan"] = json.loads((root / "assets/anthology/guanshan.json").read_text())
 ui = (root / "src/poetry.html").read_text() + (root / "src/poetry-tour.js").read_text()
+ui += "".join(data["volumes"])
 for key in ("scenes", "seasons"):
     for scene in data[key].values():
         ui += "".join(scene[:3])
 opening = [(p["title"], p["author"], p["content"], p["first"], p["second"]) for p in data["anthology"]]
+opening.extend(row[1:6] for row in scenes["guanshan"][:4])
 for scene in data["seasons"]:
     opening.extend(row[1:6] for row in scenes[scene][:3])
 
@@ -40,7 +43,7 @@ def characters(text):
     return {c for c in text if ord(c) >= 128}
 
 groups = {
-    "garden": characters(ui),
+    "garden": characters(ui) | {" "},  # Cí titles use spaces around their middle dot.
     "inscriptions": characters("".join(title + a + b for title, _, _, a, b in opening)),
     "selected": characters("".join(author + body for _, author, body, _, _ in opening)),
 }

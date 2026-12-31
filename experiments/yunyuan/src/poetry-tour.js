@@ -2,7 +2,7 @@ import {startScene} from './scene.js'
 import {drawSky} from './sky.js'
 import {icon} from './icons.js'
 import {views,slots} from './places.mjs'
-import {park,arrange,overview,scenes,seasons,shuffle} from './poetry.mjs'
+import {park,arrange,overview,scenes,seasons,volumes,shuffle} from './poetry.mjs'
 
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
@@ -16,6 +16,10 @@ const places={
     lights:[[5.33,1.67,1.05]]},
   weekly:{...views.weekly,actions:[[null,null,[-.31,2.9,1.16]],[null,null,[-5.38,1.44,1.54]],[null,null,[4.66,3.45,-1.62]]],
     lights:[[1.73,1.38,.65],[-5.35,1.45,1.44]]},
+  guanshan:{height:1.54,pitch:11.6,actions:[
+    [null,null,[0,3.65,-.49]],[null,null,[-5.22,3.62,-1.18]],
+    [null,null,[5.32,4.67,-1.31]],[null,null,[.85,1.18,2.88]]
+  ],lights:[[-5.22,3.49,-1.18],[-1.41,2.91,.41],[1.41,2.91,.41],[0,1.16,.12]]},
   overview:{...views.overview,
   lights:[[-4.26,1.74,-1.74],[4.03,1.5,2.1],[-1.1,.49,3.54],[1.89,.67,.54]],
   halos:[[-3.81,1.85,-1.89],[3.96,1.42,2.12],[5.7,1.42,2.12],[-1.12,.45,3.54],[2.12,.66,.52]]
@@ -27,7 +31,7 @@ const heading=k=>names[k]?.[1]||'咫尺云园'
 let place='',index=0,mood='sun',manualWeather=false,scene,controller,rotating=false,sequence=0
 let {shelves:collections,catalog,redirects}=arrange(book.opening)
 let pending,limit=20
-const featured=i=>book.picks[place]?.[i]||collections[place]?.[i]
+const featured=i=>place==='guanshan'?collections[place][i*2+index%2]:book.picks[place]?.[i]||collections[place]?.[i]
 const at=(key,i)=>collections[key]?.[i]||book.picks[key]?.find(p=>p?.index===i)
 const current=()=>at(place,index)||overview
 function element(tag,text){
@@ -52,7 +56,7 @@ async function expand(){
   return pending
 }
 function verseTitle(p){
-  return p.kind==='宋词'?p.title.split('·')[0]+' · '+p.content.split(/[。？！、，]/)[0]:p.title.replace(/首 ([一二三四五六七八九十]+)$/,'首·其$1')
+  return p.kind==='宋词'?p.title.split('·')[0]+' · '+p.content.split(/[。？！、，]/)[0]:p.title.replace(/首 (?:其)?([一二三四五六七八九十]+)$/,'首·其$1')
 }
 function paint(){drawSky($('#sky'),mood,place)}
 function weather(value){
@@ -151,7 +155,9 @@ async function render(key,i){
   document.body.classList.toggle('seasonal',!!seasons[place])
   document.title=heading(key)+' · '+(full?'游园赏诗':verseTitle(p))+" | Jacob's wiki"
   $('#title h1').textContent=heading(key)
-  $('#title b').textContent=names[key]?.[2]||'诗境'
+  $('#title b').textContent=p.volume===volumes[1]?'家国':names[key]?.[2]||'诗境'
+  $('#volumes').hidden=!p.volume
+  for(const b of $('#volumes').children)b.setAttribute('aria-pressed',b.textContent===p.volume)
   $('.poem span').textContent=p.first
   $('.poem span+span').textContent=p.second
   $('#walk').hidden=!full
@@ -159,16 +165,16 @@ async function render(key,i){
   $('.hint span').textContent=full?'点景入园 · 拖动环视':'点景物 · 读诗词'
   if(!manualWeather||!origin)weather(p.mood)
   else if(key!==origin)paint()
-  if(key===origin)return
-  const stamp=++sequence
-  highlight(null)
-  for(const b of all('[data-destination]'))b.setAttribute('aria-current',b.dataset.destination===key)
   pins.forEach((pin,n)=>{
     const poem=featured(n)
     const label=!full&&poem?verseTitle(poem):''
     pin.firstChild.textContent=label
     pin.setAttribute('aria-label','读《'+label+'》')
   })
+  if(key===origin)return
+  const stamp=++sequence
+  highlight(null)
+  for(const b of all('[data-destination]'))b.setAttribute('aria-current',b.dataset.destination===key)
   if(!scene){
     if(document.body.classList.contains('flat'))poster(!$('#retryModel').hidden)
     else launch()
@@ -211,10 +217,16 @@ for(const [key,[label,title]] of Object.entries(names)){
   $('#walk').append(b)
   const link=button('',()=>fly(key))
   link.dataset.destination=key
-  link.append(element('i',''),element('strong',title),element('small',collections[key][0].first))
+  link.append(element('i',''),element('strong',title),element('small',key==='guanshan'?volumes.join(' · '):collections[key][0].first))
   destinations.append(link)
   $('#filter').append(new Option(title,key))
 }
+volumes.forEach((title,i)=>{
+  $('#volumes').append(button(title,()=>{
+    if(current().volume!==title)fly('guanshan',i)
+  }))
+  $('#filter').append(new Option('关山 · '+title,title))
+})
 document.addEventListener('keydown',e=>{
   if(dialog.open||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
   if(e.key==='Escape'&&place!=='overview')fly('overview')
@@ -242,11 +254,11 @@ dialog.onclick=e=>{
 $('#dismiss').onclick=()=>dialog.close()
 $('#atlas').onclick=()=>{
   for(const el of destinations.children)el.firstChild.style.backgroundImage='url('+models[el.dataset.destination].thumb+')'
-  show(destinations,'四时八景')
+  show(destinations,'四时九景')
 }
 function read(line){
   const p=current()
-  show(leaf,heading(place))
+  show(leaf,heading(place)+(p.volume?' · '+p.volume:''))
   leaf.replaceChildren(element('h3',verseTitle(p)),element('small',p.author))
   const poem=element('div','')
   poem.className='lines'
@@ -273,7 +285,7 @@ function read(line){
 $('#read').onclick=()=>read()
 function quiz(){
   const p=current()
-  const pool=shuffle(catalog.filter(item=>item.second!==p.second&&item.first!==p.first))
+  const pool=shuffle(catalog.filter(item=>(!p.volume||item.volume===p.volume)&&item.second!==p.second&&item.first!==p.first))
   const candidates=[...new Set(pool.map(item=>item.second))]
   const same=candidates.filter(line=>line.length===p.second.length)
   const options=shuffle([p.second,...(same.length>1?same:candidates).slice(0,2)])
@@ -304,7 +316,8 @@ async function another(open=false,game=false){
   const stamp=sequence,from=index
   await expand()
   if(stamp!==sequence||index!==from||((open||game)&&!dialog.open))return
-  const choices=collections[place].map((_,i)=>i).filter(n=>n!==index)
+  const {volume}=current()
+  const choices=collections[place].filter(p=>p.index!==index&&p.volume===volume).map(p=>p.index)
   if(!choices.length){
     show(leaf,'诗集暂未载入')
     leaf.replaceChildren(button('重试',()=>another(true)),button('读全诗',()=>read()))
@@ -322,8 +335,10 @@ function list(reset=true){
   if(reset)limit=20
   const term=$('#query').value.trim().toLowerCase()
   const type=$('#genre').value,filter=$('#filter').value
-  const rows=catalog.filter(p=>(!type||p.kind===type)&&(!filter||p.place===filter)&&
-    (!term||[p.title,p.content,p.author].some(s=>s.replace(/\s/g,'').toLowerCase().includes(term.replace(/\s/g,'')))))
+  // A shared work remains discoverable under its old garden, too.
+  const source=volumes.includes(filter)?collections.guanshan:collections[filter]||catalog
+  const rows=source.filter(p=>(!type||p.kind===type)&&(!filter||p.place===filter||p.volume===filter)&&
+    (!term||[p.title,p.content,p.author,p.volume||''].some(s=>s.replace(/\s/g,'').toLowerCase().includes(term.replace(/\s/g,'')))))
   $('#count').textContent=rows.length?'共 '+rows.length+' 首':'没有找到，换个诗名或诗句试试。'
   const shelf=$('#shelf')
   shelf.replaceChildren()
@@ -333,7 +348,7 @@ function list(reset=true){
       render(p.place,p.index)
       read()
     })
-    link.append(element('strong',verseTitle(p)),element('small',p.author+' · '+heading(p.place)),element('span',p.first+(p.punctuation||'，')+p.second+'。'))
+    link.append(element('strong',verseTitle(p)),element('small',p.author+' · '+(p.volume||heading(p.place))),element('span',p.first+(p.punctuation||'，')+p.second+'。'))
     shelf.append(link)
   }
   $('#more').hidden=rows.length<=limit
@@ -341,6 +356,10 @@ function list(reset=true){
 $('#query').oninput=$('#filter').onchange=$('#genre').onchange=()=>list()
 $('#more').onclick=()=>{limit+=20;list(false)}
 $('#help').onclick=async()=>{
+  if(current().volume){
+    $('#query').value=$('#genre').value=''
+    $('#filter').value=current().volume
+  }else if(volumes.includes($('#filter').value))$('#filter').value=''
   show(library,'诗集')
   list()
   if(!matchMedia('(pointer:coarse)').matches)$('#query').focus()
