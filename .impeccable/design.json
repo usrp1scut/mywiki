@@ -1,567 +1,937 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-22T07:07:13.869Z",
+  "generatedAt": "2026-12-31T04:40:50.611Z",
   "title": "Design System: Jacob's wiki",
   "extensions": {
     "colorMeta": {
       "primary": {
         "role": "primary",
-        "displayName": "青瓷深青",
+        "displayName": "日间主色",
+        "canonical": "#22554e",
         "tonalRamp": [
-          "oklch(15% 0.0607 201.41)",
-          "oklch(26% 0.0607 201.41)",
-          "oklch(38% 0.0607 201.41)",
-          "oklch(49% 0.0607 201.41)",
-          "oklch(61% 0.0607 201.41)",
-          "oklch(72% 0.0607 201.41)",
-          "oklch(84% 0.0607 201.41)",
-          "oklch(95% 0.0607 201.41)"
+          "oklch(15% 0.0196 183.26)",
+          "oklch(26% 0.0363 183.26)",
+          "oklch(38% 0.0503 183.26)",
+          "oklch(49% 0.0559 183.26)",
+          "oklch(61% 0.0559 183.26)",
+          "oklch(72% 0.0458 183.26)",
+          "oklch(84% 0.0302 183.26)",
+          "oklch(95% 0.0112 183.26)"
         ]
       },
       "primary-dark": {
         "role": "primary",
-        "displayName": "primary-dark",
+        "displayName": "日间主色深阶",
+        "canonical": "#1c4944",
         "tonalRamp": [
-          "oklch(15% 0.0547 200.52)",
-          "oklch(26% 0.0547 200.52)",
-          "oklch(38% 0.0547 200.52)",
-          "oklch(49% 0.0547 200.52)",
-          "oklch(61% 0.0547 200.52)",
-          "oklch(72% 0.0547 200.52)",
-          "oklch(84% 0.0547 200.52)",
-          "oklch(95% 0.0547 200.52)"
+          "oklch(15% 0.0175 185.45)",
+          "oklch(26% 0.0325 185.45)",
+          "oklch(38% 0.0451 185.45)",
+          "oklch(49% 0.0501 185.45)",
+          "oklch(61% 0.0501 185.45)",
+          "oklch(72% 0.0411 185.45)",
+          "oklch(84% 0.0270 185.45)",
+          "oklch(95% 0.0100 185.45)"
         ]
       },
       "primary-light": {
         "role": "primary",
-        "displayName": "primary-light",
+        "displayName": "日间主色浅阶",
+        "canonical": "#2d695f",
         "tonalRamp": [
-          "oklch(15% 0.0672 200.68)",
-          "oklch(26% 0.0672 200.68)",
-          "oklch(38% 0.0672 200.68)",
-          "oklch(49% 0.0672 200.68)",
-          "oklch(61% 0.0672 200.68)",
-          "oklch(72% 0.0672 200.68)",
-          "oklch(84% 0.0672 200.68)",
-          "oklch(95% 0.0672 200.68)"
+          "oklch(15% 0.0226 180.95)",
+          "oklch(26% 0.0420 180.95)",
+          "oklch(38% 0.0581 180.95)",
+          "oklch(49% 0.0645 180.95)",
+          "oklch(61% 0.0645 180.95)",
+          "oklch(72% 0.0529 180.95)",
+          "oklch(84% 0.0349 180.95)",
+          "oklch(95% 0.0129 180.95)"
         ]
       },
       "ink-deep": {
         "role": "neutral",
-        "displayName": "深墨",
+        "displayName": "日间题名",
+        "canonical": "#193c37",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0146 183.21)",
+          "oklch(26% 0.0271 183.21)",
+          "oklch(38% 0.0375 183.21)",
+          "oklch(49% 0.0417 183.21)",
+          "oklch(61% 0.0417 183.21)",
+          "oklch(72% 0.0342 183.21)",
+          "oklch(84% 0.0225 183.21)",
+          "oklch(95% 0.0083 183.21)"
         ]
       },
       "ink-medium": {
         "role": "neutral",
-        "displayName": "正文墨绿",
+        "displayName": "日间正文",
+        "canonical": "#263c37",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0102 178.61)",
+          "oklch(26% 0.0190 178.61)",
+          "oklch(38% 0.0263 178.61)",
+          "oklch(49% 0.0292 178.61)",
+          "oklch(61% 0.0292 178.61)",
+          "oklch(72% 0.0240 178.61)",
+          "oklch(84% 0.0158 178.61)",
+          "oklch(95% 0.0058 178.61)"
         ]
       },
       "ink-light": {
         "role": "neutral",
-        "displayName": "次要灰绿",
+        "displayName": "日间次要文字",
+        "canonical": "#52645c",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0089 166.58)",
+          "oklch(26% 0.0165 166.58)",
+          "oklch(38% 0.0228 166.58)",
+          "oklch(49% 0.0253 166.58)",
+          "oklch(61% 0.0253 166.58)",
+          "oklch(72% 0.0208 166.58)",
+          "oklch(84% 0.0137 166.58)",
+          "oklch(95% 0.0051 166.58)"
         ]
       },
       "surface-page": {
         "role": "neutral",
-        "displayName": "青瓷底纸",
+        "displayName": "日间页面",
+        "canonical": "#faf7ee",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0043 91.52)",
+          "oklch(26% 0.0080 91.52)",
+          "oklch(38% 0.0111 91.52)",
+          "oklch(49% 0.0123 91.52)",
+          "oklch(61% 0.0123 91.52)",
+          "oklch(72% 0.0101 91.52)",
+          "oklch(84% 0.0066 91.52)",
+          "oklch(95% 0.0025 91.52)"
+        ]
+      },
+      "surface-nav": {
+        "role": "neutral",
+        "displayName": "日间导航与页脚",
+        "canonical": "#faf7ee",
+        "tonalRamp": [
+          "oklch(15% 0.0043 91.52)",
+          "oklch(26% 0.0080 91.52)",
+          "oklch(38% 0.0111 91.52)",
+          "oklch(49% 0.0123 91.52)",
+          "oklch(61% 0.0123 91.52)",
+          "oklch(72% 0.0101 91.52)",
+          "oklch(84% 0.0066 91.52)",
+          "oklch(95% 0.0025 91.52)"
         ]
       },
       "surface-reading": {
         "role": "neutral",
-        "displayName": "明净纸面",
+        "displayName": "日间阅读纸面",
+        "canonical": "#fdfbf4",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0033 93.57)",
+          "oklch(26% 0.0062 93.57)",
+          "oklch(38% 0.0085 93.57)",
+          "oklch(49% 0.0095 93.57)",
+          "oklch(61% 0.0095 93.57)",
+          "oklch(72% 0.0078 93.57)",
+          "oklch(84% 0.0051 93.57)",
+          "oklch(95% 0.0019 93.57)"
         ]
       },
       "surface-sidebar": {
         "role": "neutral",
-        "displayName": "侧栏灰绿",
+        "displayName": "日间侧栏",
+        "canonical": "#f4f2e8",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0047 97.44)",
+          "oklch(26% 0.0087 97.44)",
+          "oklch(38% 0.0121 97.44)",
+          "oklch(49% 0.0134 97.44)",
+          "oklch(61% 0.0134 97.44)",
+          "oklch(72% 0.0110 97.44)",
+          "oklch(84% 0.0072 97.44)",
+          "oklch(95% 0.0027 97.44)"
         ]
       },
       "surface-code": {
         "role": "neutral",
-        "displayName": "代码浅纸",
+        "displayName": "日间代码背景",
+        "canonical": "#f1f1e8",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0042 106.62)",
+          "oklch(26% 0.0077 106.62)",
+          "oklch(38% 0.0107 106.62)",
+          "oklch(49% 0.0119 106.62)",
+          "oklch(61% 0.0119 106.62)",
+          "oklch(72% 0.0098 106.62)",
+          "oklch(84% 0.0064 106.62)",
+          "oklch(95% 0.0024 106.62)"
         ]
       },
       "surface-selected": {
         "role": "neutral",
-        "displayName": "选中浅翠",
+        "displayName": "日间选中区域",
+        "canonical": "#dce8dd",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0068 147.84)",
+          "oklch(26% 0.0127 147.84)",
+          "oklch(38% 0.0176 147.84)",
+          "oklch(49% 0.0195 147.84)",
+          "oklch(61% 0.0195 147.84)",
+          "oklch(72% 0.0160 147.84)",
+          "oklch(84% 0.0105 147.84)",
+          "oklch(95% 0.0039 147.84)"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "日间辅助操作区",
+        "canonical": "#eeeee3",
+        "tonalRamp": [
+          "oklch(15% 0.0051 106.68)",
+          "oklch(26% 0.0095 106.68)",
+          "oklch(38% 0.0131 106.68)",
+          "oklch(49% 0.0146 106.68)",
+          "oklch(61% 0.0146 106.68)",
+          "oklch(72% 0.0120 106.68)",
+          "oklch(84% 0.0079 106.68)",
+          "oklch(95% 0.0029 106.68)"
         ]
       },
       "surface-border": {
         "role": "neutral",
-        "displayName": "surface-border",
+        "displayName": "日间分区边框",
+        "canonical": "#c5cbbb",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0080 123.70)",
+          "oklch(26% 0.0148 123.70)",
+          "oklch(38% 0.0205 123.70)",
+          "oklch(49% 0.0228 123.70)",
+          "oklch(61% 0.0228 123.70)",
+          "oklch(72% 0.0187 123.70)",
+          "oklch(84% 0.0123 123.70)",
+          "oklch(95% 0.0046 123.70)"
         ]
       },
       "surface-rule": {
         "role": "neutral",
-        "displayName": "surface-rule",
+        "displayName": "日间行间细线",
+        "canonical": "#dbe0d2",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0068 122.86)",
+          "oklch(26% 0.0127 122.86)",
+          "oklch(38% 0.0176 122.86)",
+          "oklch(49% 0.0195 122.86)",
+          "oklch(61% 0.0195 122.86)",
+          "oklch(72% 0.0160 122.86)",
+          "oklch(84% 0.0106 122.86)",
+          "oklch(95% 0.0039 122.86)"
         ]
       },
       "control-border": {
         "role": "neutral",
-        "displayName": "control-border",
+        "displayName": "日间控件边框",
+        "canonical": "#77887c",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0093 154.78)",
+          "oklch(26% 0.0173 154.78)",
+          "oklch(38% 0.0240 154.78)",
+          "oklch(49% 0.0267 154.78)",
+          "oklch(61% 0.0267 154.78)",
+          "oklch(72% 0.0219 154.78)",
+          "oklch(84% 0.0144 154.78)",
+          "oklch(95% 0.0053 154.78)"
         ]
       },
       "on-primary": {
-        "role": "neutral",
-        "displayName": "on-primary",
+        "role": "primary",
+        "displayName": "日间填充按钮文字",
+        "canonical": "#fffaf0",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0050 84.58)",
+          "oklch(26% 0.0092 84.58)",
+          "oklch(38% 0.0128 84.58)",
+          "oklch(49% 0.0142 84.58)",
+          "oklch(61% 0.0142 84.58)",
+          "oklch(72% 0.0117 84.58)",
+          "oklch(84% 0.0077 84.58)",
+          "oklch(95% 0.0028 84.58)"
         ]
       },
       "action-fill": {
-        "role": "neutral",
-        "displayName": "action-fill",
+        "role": "primary",
+        "displayName": "日间操作底色",
+        "canonical": "#22554e",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0196 183.26)",
+          "oklch(26% 0.0363 183.26)",
+          "oklch(38% 0.0503 183.26)",
+          "oklch(49% 0.0559 183.26)",
+          "oklch(61% 0.0559 183.26)",
+          "oklch(72% 0.0458 183.26)",
+          "oklch(84% 0.0302 183.26)",
+          "oklch(95% 0.0112 183.26)"
         ]
       },
       "action-fill-hover": {
-        "role": "neutral",
-        "displayName": "action-fill-hover",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
-      },
-      "dark-primary": {
         "role": "primary",
-        "displayName": "冷蓝",
+        "displayName": "日间悬停操作底色",
+        "canonical": "#102f2c",
         "tonalRamp": [
-          "oklch(15% 0.0738 254.39)",
-          "oklch(26% 0.0738 254.39)",
-          "oklch(38% 0.0738 254.39)",
-          "oklch(49% 0.0738 254.39)",
-          "oklch(61% 0.0738 254.39)",
-          "oklch(72% 0.0738 254.39)",
-          "oklch(84% 0.0738 254.39)",
-          "oklch(95% 0.0738 254.39)"
+          "oklch(15% 0.0130 186.76)",
+          "oklch(26% 0.0241 186.76)",
+          "oklch(38% 0.0334 186.76)",
+          "oklch(49% 0.0371 186.76)",
+          "oklch(61% 0.0371 186.76)",
+          "oklch(72% 0.0304 186.76)",
+          "oklch(84% 0.0200 186.76)",
+          "oklch(95% 0.0074 186.76)"
         ]
       },
-      "dark-primary-dark": {
-        "role": "primary",
-        "displayName": "冷蓝",
+      "seal-red": {
+        "role": "secondary",
+        "displayName": "日间朱砂强调",
+        "canonical": "#a83e28",
         "tonalRamp": [
-          "oklch(15% 0.0837 254.46)",
-          "oklch(26% 0.0837 254.46)",
-          "oklch(38% 0.0837 254.46)",
-          "oklch(49% 0.0837 254.46)",
-          "oklch(61% 0.0837 254.46)",
-          "oklch(72% 0.0837 254.46)",
-          "oklch(84% 0.0837 254.46)",
-          "oklch(95% 0.0837 254.46)"
+          "oklch(15% 0.0505 33.48)",
+          "oklch(26% 0.0938 33.48)",
+          "oklch(38% 0.1299 33.48)",
+          "oklch(49% 0.1443 33.48)",
+          "oklch(61% 0.1443 33.48)",
+          "oklch(72% 0.1183 33.48)",
+          "oklch(84% 0.0779 33.48)",
+          "oklch(95% 0.0289 33.48)"
         ]
       },
-      "dark-primary-light": {
-        "role": "primary",
-        "displayName": "冷蓝",
-        "tonalRamp": [
-          "oklch(15% 0.0591 254.83)",
-          "oklch(26% 0.0591 254.83)",
-          "oklch(38% 0.0591 254.83)",
-          "oklch(49% 0.0591 254.83)",
-          "oklch(61% 0.0591 254.83)",
-          "oklch(72% 0.0591 254.83)",
-          "oklch(84% 0.0591 254.83)",
-          "oklch(95% 0.0591 254.83)"
-        ]
-      },
-      "dark-surface-page": {
+      "code-ink": {
         "role": "neutral",
-        "displayName": "深墨底",
+        "displayName": "日间行内代码",
+        "canonical": "#17463e",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0184 180.04)",
+          "oklch(26% 0.0342 180.04)",
+          "oklch(38% 0.0474 180.04)",
+          "oklch(49% 0.0526 180.04)",
+          "oklch(61% 0.0526 180.04)",
+          "oklch(72% 0.0431 180.04)",
+          "oklch(84% 0.0284 180.04)",
+          "oklch(95% 0.0105 180.04)"
         ]
       },
-      "dark-surface-nav": {
-        "role": "neutral",
-        "displayName": "导航深墨",
+      "syntax-text": {
+        "role": "secondary",
+        "displayName": "日间代码正文",
+        "canonical": "#203730",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0111 172.95)",
+          "oklch(26% 0.0207 172.95)",
+          "oklch(38% 0.0286 172.95)",
+          "oklch(49% 0.0318 172.95)",
+          "oklch(61% 0.0318 172.95)",
+          "oklch(72% 0.0261 172.95)",
+          "oklch(84% 0.0172 172.95)",
+          "oklch(95% 0.0064 172.95)"
         ]
       },
-      "dark-surface-reading": {
-        "role": "neutral",
-        "displayName": "阅读深墨",
+      "syntax-comment": {
+        "role": "secondary",
+        "displayName": "日间注释",
+        "canonical": "#54665e",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0088 166.61)",
+          "oklch(26% 0.0164 166.61)",
+          "oklch(38% 0.0227 166.61)",
+          "oklch(49% 0.0252 166.61)",
+          "oklch(61% 0.0252 166.61)",
+          "oklch(72% 0.0207 166.61)",
+          "oklch(84% 0.0136 166.61)",
+          "oklch(95% 0.0050 166.61)"
         ]
       },
-      "dark-surface-code": {
-        "role": "neutral",
-        "displayName": "代码深墨",
+      "syntax-keyword": {
+        "role": "secondary",
+        "displayName": "日间关键字",
+        "canonical": "#12567c",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0313 239.36)",
+          "oklch(26% 0.0582 239.36)",
+          "oklch(38% 0.0806 239.36)",
+          "oklch(49% 0.0895 239.36)",
+          "oklch(61% 0.0895 239.36)",
+          "oklch(72% 0.0734 239.36)",
+          "oklch(84% 0.0483 239.36)",
+          "oklch(95% 0.0179 239.36)"
         ]
       },
-      "dark-surface-selected": {
-        "role": "neutral",
-        "displayName": "dark-surface-selected",
+      "syntax-function": {
+        "role": "secondary",
+        "displayName": "日间函数",
+        "canonical": "#973727",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0463 31.78)",
+          "oklch(26% 0.0860 31.78)",
+          "oklch(38% 0.1191 31.78)",
+          "oklch(49% 0.1324 31.78)",
+          "oklch(61% 0.1324 31.78)",
+          "oklch(72% 0.1085 31.78)",
+          "oklch(84% 0.0715 31.78)",
+          "oklch(95% 0.0265 31.78)"
         ]
       },
-      "dark-surface-border": {
-        "role": "neutral",
-        "displayName": "dark-surface-border",
+      "syntax-string": {
+        "role": "secondary",
+        "displayName": "日间字符串",
+        "canonical": "#715013",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0301 77.91)",
+          "oklch(26% 0.0559 77.91)",
+          "oklch(38% 0.0775 77.91)",
+          "oklch(49% 0.0861 77.91)",
+          "oklch(61% 0.0861 77.91)",
+          "oklch(72% 0.0706 77.91)",
+          "oklch(84% 0.0465 77.91)",
+          "oklch(95% 0.0172 77.91)"
         ]
       },
-      "dark-surface-rule": {
-        "role": "neutral",
-        "displayName": "dark-surface-rule",
+      "syntax-number": {
+        "role": "secondary",
+        "displayName": "日间数字",
+        "canonical": "#763b78",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0411 326.08)",
+          "oklch(26% 0.0763 326.08)",
+          "oklch(38% 0.1056 326.08)",
+          "oklch(49% 0.1174 326.08)",
+          "oklch(61% 0.1174 326.08)",
+          "oklch(72% 0.0963 326.08)",
+          "oklch(84% 0.0634 326.08)",
+          "oklch(95% 0.0235 326.08)"
         ]
       },
-      "dark-control-border": {
-        "role": "neutral",
-        "displayName": "dark-control-border",
+      "syntax-variable": {
+        "role": "secondary",
+        "displayName": "日间变量",
+        "canonical": "#304b41",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0130 169.17)",
+          "oklch(26% 0.0241 169.17)",
+          "oklch(38% 0.0334 169.17)",
+          "oklch(49% 0.0371 169.17)",
+          "oklch(61% 0.0371 169.17)",
+          "oklch(72% 0.0304 169.17)",
+          "oklch(84% 0.0200 169.17)",
+          "oklch(95% 0.0074 169.17)"
         ]
       },
-      "dark-text": {
-        "role": "neutral",
-        "displayName": "灰绿正文",
+      "syntax-punctuation": {
+        "role": "secondary",
+        "displayName": "日间标点与运算符",
+        "canonical": "#41564e",
         "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
-      },
-      "dark-heading": {
-        "role": "neutral",
-        "displayName": "明亮题名",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
-      },
-      "dark-muted": {
-        "role": "neutral",
-        "displayName": "次要灰翠",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
-      },
-      "dark-on-primary": {
-        "role": "neutral",
-        "displayName": "dark-on-primary",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0101 169.63)",
+          "oklch(26% 0.0188 169.63)",
+          "oklch(38% 0.0261 169.63)",
+          "oklch(49% 0.0290 169.63)",
+          "oklch(61% 0.0290 169.63)",
+          "oklch(72% 0.0238 169.63)",
+          "oklch(84% 0.0157 169.63)",
+          "oklch(95% 0.0058 169.63)"
         ]
       },
       "mark-ink": {
-        "role": "primary",
-        "displayName": "mark-ink",
+        "role": "secondary",
+        "displayName": "日间折页 J 主体",
+        "canonical": "#22554e",
         "tonalRamp": [
-          "oklch(15% 0.0607 201.41)",
-          "oklch(26% 0.0607 201.41)",
-          "oklch(38% 0.0607 201.41)",
-          "oklch(49% 0.0607 201.41)",
-          "oklch(61% 0.0607 201.41)",
-          "oklch(72% 0.0607 201.41)",
-          "oklch(84% 0.0607 201.41)",
-          "oklch(95% 0.0607 201.41)"
-        ]
-      },
-      "dark-mark-ink": {
-        "role": "primary",
-        "displayName": "dark-mark-ink",
-        "tonalRamp": [
-          "oklch(15% 0.0738 254.39)",
-          "oklch(26% 0.0738 254.39)",
-          "oklch(38% 0.0738 254.39)",
-          "oklch(49% 0.0738 254.39)",
-          "oklch(61% 0.0738 254.39)",
-          "oklch(72% 0.0738 254.39)",
-          "oklch(84% 0.0738 254.39)",
-          "oklch(95% 0.0738 254.39)"
+          "oklch(15% 0.0196 183.26)",
+          "oklch(26% 0.0363 183.26)",
+          "oklch(38% 0.0503 183.26)",
+          "oklch(49% 0.0559 183.26)",
+          "oklch(61% 0.0559 183.26)",
+          "oklch(72% 0.0458 183.26)",
+          "oklch(84% 0.0302 183.26)",
+          "oklch(95% 0.0112 183.26)"
         ]
       },
       "mark-fold": {
         "role": "secondary",
-        "displayName": "浅色折页",
+        "displayName": "日间折页 J 折角",
+        "canonical": "#8aa89a",
         "tonalRamp": [
-          "oklch(15% 0.0510 186.28)",
-          "oklch(26% 0.0510 186.28)",
-          "oklch(38% 0.0510 186.28)",
-          "oklch(49% 0.0510 186.28)",
-          "oklch(61% 0.0510 186.28)",
-          "oklch(72% 0.0510 186.28)",
-          "oklch(84% 0.0510 186.28)",
-          "oklch(95% 0.0510 186.28)"
+          "oklch(15% 0.0136 165.31)",
+          "oklch(26% 0.0253 165.31)",
+          "oklch(38% 0.0350 165.31)",
+          "oklch(49% 0.0389 165.31)",
+          "oklch(61% 0.0389 165.31)",
+          "oklch(72% 0.0319 165.31)",
+          "oklch(84% 0.0210 165.31)",
+          "oklch(95% 0.0078 165.31)"
+        ]
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "夜间主色",
+        "canonical": "#9ad7cb",
+        "tonalRamp": [
+          "oklch(15% 0.0226 181.10)",
+          "oklch(26% 0.0419 181.10)",
+          "oklch(38% 0.0581 181.10)",
+          "oklch(49% 0.0645 181.10)",
+          "oklch(61% 0.0645 181.10)",
+          "oklch(72% 0.0529 181.10)",
+          "oklch(84% 0.0348 181.10)",
+          "oklch(95% 0.0129 181.10)"
+        ]
+      },
+      "dark-primary-dark": {
+        "role": "primary",
+        "displayName": "夜间主色深阶",
+        "canonical": "#83c8bd",
+        "tonalRamp": [
+          "oklch(15% 0.0251 183.32)",
+          "oklch(26% 0.0465 183.32)",
+          "oklch(38% 0.0644 183.32)",
+          "oklch(49% 0.0716 183.32)",
+          "oklch(61% 0.0716 183.32)",
+          "oklch(72% 0.0587 183.32)",
+          "oklch(84% 0.0387 183.32)",
+          "oklch(95% 0.0143 183.32)"
+        ]
+      },
+      "dark-primary-light": {
+        "role": "primary",
+        "displayName": "夜间主色浅阶",
+        "canonical": "#ade3d9",
+        "tonalRamp": [
+          "oklch(15% 0.0200 182.32)",
+          "oklch(26% 0.0371 182.32)",
+          "oklch(38% 0.0513 182.32)",
+          "oklch(49% 0.0570 182.32)",
+          "oklch(61% 0.0570 182.32)",
+          "oklch(72% 0.0468 182.32)",
+          "oklch(84% 0.0308 182.32)",
+          "oklch(95% 0.0114 182.32)"
+        ]
+      },
+      "dark-heading": {
+        "role": "neutral",
+        "displayName": "夜间题名",
+        "canonical": "#faf0d7",
+        "tonalRamp": [
+          "oklch(15% 0.0121 88.78)",
+          "oklch(26% 0.0225 88.78)",
+          "oklch(38% 0.0311 88.78)",
+          "oklch(49% 0.0345 88.78)",
+          "oklch(61% 0.0345 88.78)",
+          "oklch(72% 0.0283 88.78)",
+          "oklch(84% 0.0187 88.78)",
+          "oklch(95% 0.0069 88.78)"
+        ]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "夜间正文",
+        "canonical": "#e1e9e8",
+        "tonalRamp": [
+          "oklch(15% 0.0030 188.10)",
+          "oklch(26% 0.0056 188.10)",
+          "oklch(38% 0.0078 188.10)",
+          "oklch(49% 0.0087 188.10)",
+          "oklch(61% 0.0087 188.10)",
+          "oklch(72% 0.0071 188.10)",
+          "oklch(84% 0.0047 188.10)",
+          "oklch(95% 0.0017 188.10)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "夜间次要文字",
+        "canonical": "#afc2c6",
+        "tonalRamp": [
+          "oklch(15% 0.0075 211.77)",
+          "oklch(26% 0.0140 211.77)",
+          "oklch(38% 0.0194 211.77)",
+          "oklch(49% 0.0216 211.77)",
+          "oklch(61% 0.0216 211.77)",
+          "oklch(72% 0.0177 211.77)",
+          "oklch(84% 0.0116 211.77)",
+          "oklch(95% 0.0043 211.77)"
+        ]
+      },
+      "dark-surface-page": {
+        "role": "neutral",
+        "displayName": "夜间页面",
+        "canonical": "#122433",
+        "tonalRamp": [
+          "oklch(15% 0.0130 245.16)",
+          "oklch(26% 0.0242 245.16)",
+          "oklch(38% 0.0335 245.16)",
+          "oklch(49% 0.0373 245.16)",
+          "oklch(61% 0.0373 245.16)",
+          "oklch(72% 0.0306 245.16)",
+          "oklch(84% 0.0201 245.16)",
+          "oklch(95% 0.0075 245.16)"
+        ]
+      },
+      "dark-surface-nav": {
+        "role": "neutral",
+        "displayName": "夜间导航与页脚",
+        "canonical": "#122433",
+        "tonalRamp": [
+          "oklch(15% 0.0130 245.16)",
+          "oklch(26% 0.0242 245.16)",
+          "oklch(38% 0.0335 245.16)",
+          "oklch(49% 0.0373 245.16)",
+          "oklch(61% 0.0373 245.16)",
+          "oklch(72% 0.0306 245.16)",
+          "oklch(84% 0.0201 245.16)",
+          "oklch(95% 0.0075 245.16)"
+        ]
+      },
+      "dark-surface-reading": {
+        "role": "neutral",
+        "displayName": "夜间阅读纸面",
+        "canonical": "#142735",
+        "tonalRamp": [
+          "oklch(15% 0.0127 241.87)",
+          "oklch(26% 0.0236 241.87)",
+          "oklch(38% 0.0327 241.87)",
+          "oklch(49% 0.0363 241.87)",
+          "oklch(61% 0.0363 241.87)",
+          "oklch(72% 0.0298 241.87)",
+          "oklch(84% 0.0196 241.87)",
+          "oklch(95% 0.0073 241.87)"
+        ]
+      },
+      "dark-surface-sidebar": {
+        "role": "neutral",
+        "displayName": "夜间侧栏",
+        "canonical": "#10212f",
+        "tonalRamp": [
+          "oklch(15% 0.0124 244.87)",
+          "oklch(26% 0.0230 244.87)",
+          "oklch(38% 0.0318 244.87)",
+          "oklch(49% 0.0354 244.87)",
+          "oklch(61% 0.0354 244.87)",
+          "oklch(72% 0.0290 244.87)",
+          "oklch(84% 0.0191 244.87)",
+          "oklch(95% 0.0071 244.87)"
+        ]
+      },
+      "dark-surface-code": {
+        "role": "neutral",
+        "displayName": "夜间代码背景",
+        "canonical": "#0b1c29",
+        "tonalRamp": [
+          "oklch(15% 0.0120 243.36)",
+          "oklch(26% 0.0223 243.36)",
+          "oklch(38% 0.0309 243.36)",
+          "oklch(49% 0.0343 243.36)",
+          "oklch(61% 0.0343 243.36)",
+          "oklch(72% 0.0282 243.36)",
+          "oklch(84% 0.0185 243.36)",
+          "oklch(95% 0.0069 243.36)"
+        ]
+      },
+      "dark-surface-selected": {
+        "role": "neutral",
+        "displayName": "夜间选中区域",
+        "canonical": "#25454f",
+        "tonalRamp": [
+          "oklch(15% 0.0145 220.14)",
+          "oklch(26% 0.0269 220.14)",
+          "oklch(38% 0.0373 220.14)",
+          "oklch(49% 0.0414 220.14)",
+          "oklch(61% 0.0414 220.14)",
+          "oklch(72% 0.0339 220.14)",
+          "oklch(84% 0.0224 220.14)",
+          "oklch(95% 0.0083 220.14)"
+        ]
+      },
+      "dark-surface-raised": {
+        "role": "neutral",
+        "displayName": "夜间辅助操作区",
+        "canonical": "#1c3443",
+        "tonalRamp": [
+          "oklch(15% 0.0141 237.42)",
+          "oklch(26% 0.0263 237.42)",
+          "oklch(38% 0.0363 237.42)",
+          "oklch(49% 0.0404 237.42)",
+          "oklch(61% 0.0404 237.42)",
+          "oklch(72% 0.0331 237.42)",
+          "oklch(84% 0.0218 237.42)",
+          "oklch(95% 0.0081 237.42)"
+        ]
+      },
+      "dark-surface-border": {
+        "role": "neutral",
+        "displayName": "夜间分区边框",
+        "canonical": "#395260",
+        "tonalRamp": [
+          "oklch(15% 0.0134 233.39)",
+          "oklch(26% 0.0249 233.39)",
+          "oklch(38% 0.0344 233.39)",
+          "oklch(49% 0.0383 233.39)",
+          "oklch(61% 0.0383 233.39)",
+          "oklch(72% 0.0314 233.39)",
+          "oklch(84% 0.0207 233.39)",
+          "oklch(95% 0.0077 233.39)"
+        ]
+      },
+      "dark-surface-rule": {
+        "role": "neutral",
+        "displayName": "夜间行间细线",
+        "canonical": "#2d4553",
+        "tonalRamp": [
+          "oklch(15% 0.0134 234.76)",
+          "oklch(26% 0.0248 234.76)",
+          "oklch(38% 0.0343 234.76)",
+          "oklch(49% 0.0382 234.76)",
+          "oklch(61% 0.0382 234.76)",
+          "oklch(72% 0.0313 234.76)",
+          "oklch(84% 0.0206 234.76)",
+          "oklch(95% 0.0076 234.76)"
+        ]
+      },
+      "dark-control-border": {
+        "role": "neutral",
+        "displayName": "夜间控件边框",
+        "canonical": "#728e98",
+        "tonalRamp": [
+          "oklch(15% 0.0123 221.60)",
+          "oklch(26% 0.0228 221.60)",
+          "oklch(38% 0.0316 221.60)",
+          "oklch(49% 0.0351 221.60)",
+          "oklch(61% 0.0351 221.60)",
+          "oklch(72% 0.0288 221.60)",
+          "oklch(84% 0.0189 221.60)",
+          "oklch(95% 0.0070 221.60)"
+        ]
+      },
+      "dark-on-primary": {
+        "role": "primary",
+        "displayName": "夜间填充按钮文字",
+        "canonical": "#102b32",
+        "tonalRamp": [
+          "oklch(15% 0.0123 217.13)",
+          "oklch(26% 0.0228 217.13)",
+          "oklch(38% 0.0316 217.13)",
+          "oklch(49% 0.0351 217.13)",
+          "oklch(61% 0.0351 217.13)",
+          "oklch(72% 0.0288 217.13)",
+          "oklch(84% 0.0190 217.13)",
+          "oklch(95% 0.0070 217.13)"
+        ]
+      },
+      "dark-action-fill": {
+        "role": "primary",
+        "displayName": "夜间操作底色",
+        "canonical": "#9ad7cb",
+        "tonalRamp": [
+          "oklch(15% 0.0226 181.10)",
+          "oklch(26% 0.0419 181.10)",
+          "oklch(38% 0.0581 181.10)",
+          "oklch(49% 0.0645 181.10)",
+          "oklch(61% 0.0645 181.10)",
+          "oklch(72% 0.0529 181.10)",
+          "oklch(84% 0.0348 181.10)",
+          "oklch(95% 0.0129 181.10)"
+        ]
+      },
+      "dark-action-fill-hover": {
+        "role": "primary",
+        "displayName": "夜间悬停操作底色",
+        "canonical": "#bdece3",
+        "tonalRamp": [
+          "oklch(15% 0.0175 182.19)",
+          "oklch(26% 0.0324 182.19)",
+          "oklch(38% 0.0449 182.19)",
+          "oklch(49% 0.0499 182.19)",
+          "oklch(61% 0.0499 182.19)",
+          "oklch(72% 0.0409 182.19)",
+          "oklch(84% 0.0269 182.19)",
+          "oklch(95% 0.0100 182.19)"
+        ]
+      },
+      "dark-seal-red": {
+        "role": "secondary",
+        "displayName": "夜间朱砂强调",
+        "canonical": "#ffa985",
+        "tonalRamp": [
+          "oklch(15% 0.0396 43.45)",
+          "oklch(26% 0.0735 43.45)",
+          "oklch(38% 0.1018 43.45)",
+          "oklch(49% 0.1131 43.45)",
+          "oklch(61% 0.1131 43.45)",
+          "oklch(72% 0.0928 43.45)",
+          "oklch(84% 0.0611 43.45)",
+          "oklch(95% 0.0226 43.45)"
+        ]
+      },
+      "dark-code-ink": {
+        "role": "neutral",
+        "displayName": "夜间行内代码",
+        "canonical": "#c8ebe8",
+        "tonalRamp": [
+          "oklch(15% 0.0128 190.19)",
+          "oklch(26% 0.0239 190.19)",
+          "oklch(38% 0.0330 190.19)",
+          "oklch(49% 0.0367 190.19)",
+          "oklch(61% 0.0367 190.19)",
+          "oklch(72% 0.0301 190.19)",
+          "oklch(84% 0.0198 190.19)",
+          "oklch(95% 0.0073 190.19)"
+        ]
+      },
+      "dark-syntax-text": {
+        "role": "secondary",
+        "displayName": "夜间代码正文",
+        "canonical": "#e5eef4",
+        "tonalRamp": [
+          "oklch(15% 0.0044 236.63)",
+          "oklch(26% 0.0082 236.63)",
+          "oklch(38% 0.0113 236.63)",
+          "oklch(49% 0.0126 236.63)",
+          "oklch(61% 0.0126 236.63)",
+          "oklch(72% 0.0103 236.63)",
+          "oklch(84% 0.0068 236.63)",
+          "oklch(95% 0.0025 236.63)"
+        ]
+      },
+      "dark-syntax-comment": {
+        "role": "secondary",
+        "displayName": "夜间注释",
+        "canonical": "#a0b6be",
+        "tonalRamp": [
+          "oklch(15% 0.0094 221.68)",
+          "oklch(26% 0.0174 221.68)",
+          "oklch(38% 0.0242 221.68)",
+          "oklch(49% 0.0268 221.68)",
+          "oklch(61% 0.0268 221.68)",
+          "oklch(72% 0.0220 221.68)",
+          "oklch(84% 0.0145 221.68)",
+          "oklch(95% 0.0054 221.68)"
+        ]
+      },
+      "dark-syntax-keyword": {
+        "role": "secondary",
+        "displayName": "夜间关键字",
+        "canonical": "#86d9f7",
+        "tonalRamp": [
+          "oklch(15% 0.0318 223.17)",
+          "oklch(26% 0.0591 223.17)",
+          "oklch(38% 0.0819 223.17)",
+          "oklch(49% 0.0910 223.17)",
+          "oklch(61% 0.0910 223.17)",
+          "oklch(72% 0.0746 223.17)",
+          "oklch(84% 0.0491 223.17)",
+          "oklch(95% 0.0182 223.17)"
+        ]
+      },
+      "dark-syntax-function": {
+        "role": "secondary",
+        "displayName": "夜间函数",
+        "canonical": "#ffb895",
+        "tonalRamp": [
+          "oklch(15% 0.0334 47.22)",
+          "oklch(26% 0.0620 47.22)",
+          "oklch(38% 0.0858 47.22)",
+          "oklch(49% 0.0953 47.22)",
+          "oklch(61% 0.0953 47.22)",
+          "oklch(72% 0.0782 47.22)",
+          "oklch(84% 0.0515 47.22)",
+          "oklch(95% 0.0191 47.22)"
+        ]
+      },
+      "dark-syntax-string": {
+        "role": "secondary",
+        "displayName": "夜间字符串",
+        "canonical": "#f4da96",
+        "tonalRamp": [
+          "oklch(15% 0.0318 89.45)",
+          "oklch(26% 0.0590 89.45)",
+          "oklch(38% 0.0817 89.45)",
+          "oklch(49% 0.0907 89.45)",
+          "oklch(61% 0.0907 89.45)",
+          "oklch(72% 0.0744 89.45)",
+          "oklch(84% 0.0490 89.45)",
+          "oklch(95% 0.0181 89.45)"
+        ]
+      },
+      "dark-syntax-number": {
+        "role": "secondary",
+        "displayName": "夜间数字",
+        "canonical": "#d7befa",
+        "tonalRamp": [
+          "oklch(15% 0.0302 303.62)",
+          "oklch(26% 0.0561 303.62)",
+          "oklch(38% 0.0777 303.62)",
+          "oklch(49% 0.0863 303.62)",
+          "oklch(61% 0.0863 303.62)",
+          "oklch(72% 0.0708 303.62)",
+          "oklch(84% 0.0466 303.62)",
+          "oklch(95% 0.0173 303.62)"
+        ]
+      },
+      "dark-syntax-variable": {
+        "role": "secondary",
+        "displayName": "夜间变量",
+        "canonical": "#a8dfcc",
+        "tonalRamp": [
+          "oklch(15% 0.0218 171.52)",
+          "oklch(26% 0.0406 171.52)",
+          "oklch(38% 0.0562 171.52)",
+          "oklch(49% 0.0624 171.52)",
+          "oklch(61% 0.0624 171.52)",
+          "oklch(72% 0.0512 171.52)",
+          "oklch(84% 0.0337 171.52)",
+          "oklch(95% 0.0125 171.52)"
+        ]
+      },
+      "dark-syntax-punctuation": {
+        "role": "secondary",
+        "displayName": "夜间标点与运算符",
+        "canonical": "#bdced4",
+        "tonalRamp": [
+          "oklch(15% 0.0071 220.90)",
+          "oklch(26% 0.0132 220.90)",
+          "oklch(38% 0.0183 220.90)",
+          "oklch(49% 0.0203 220.90)",
+          "oklch(61% 0.0203 220.90)",
+          "oklch(72% 0.0166 220.90)",
+          "oklch(84% 0.0110 220.90)",
+          "oklch(95% 0.0041 220.90)"
+        ]
+      },
+      "dark-mark-ink": {
+        "role": "secondary",
+        "displayName": "夜间折页 J 主体",
+        "canonical": "#9ad7cb",
+        "tonalRamp": [
+          "oklch(15% 0.0226 181.10)",
+          "oklch(26% 0.0419 181.10)",
+          "oklch(38% 0.0581 181.10)",
+          "oklch(49% 0.0645 181.10)",
+          "oklch(61% 0.0645 181.10)",
+          "oklch(72% 0.0529 181.10)",
+          "oklch(84% 0.0348 181.10)",
+          "oklch(95% 0.0129 181.10)"
         ]
       },
       "dark-mark-fold": {
         "role": "secondary",
-        "displayName": "深色折页",
+        "displayName": "夜间折页 J 折角",
+        "canonical": "#eee2bd",
         "tonalRamp": [
-          "oklch(15% 0.0276 253.24)",
-          "oklch(26% 0.0276 253.24)",
-          "oklch(38% 0.0276 253.24)",
-          "oklch(49% 0.0276 253.24)",
-          "oklch(61% 0.0276 253.24)",
-          "oklch(72% 0.0276 253.24)",
-          "oklch(84% 0.0276 253.24)",
-          "oklch(95% 0.0276 253.24)"
-        ]
-      },
-      "poetry-header": {
-        "role": "neutral",
-        "displayName": "poetry-header",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
-      },
-      "poetry-fold": {
-        "role": "neutral",
-        "displayName": "poetry-fold",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
-      },
-      "dark-poetry-header": {
-        "role": "neutral",
-        "displayName": "dark-poetry-header",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
-        ]
-      },
-      "dark-poetry-fold": {
-        "role": "neutral",
-        "displayName": "dark-poetry-fold",
-        "tonalRamp": [
-          "oklch(15% 0.0000 0.00)",
-          "oklch(26% 0.0000 0.00)",
-          "oklch(38% 0.0000 0.00)",
-          "oklch(49% 0.0000 0.00)",
-          "oklch(61% 0.0000 0.00)",
-          "oklch(72% 0.0000 0.00)",
-          "oklch(84% 0.0000 0.00)",
-          "oklch(95% 0.0000 0.00)"
+          "oklch(15% 0.0176 92.18)",
+          "oklch(26% 0.0327 92.18)",
+          "oklch(38% 0.0453 92.18)",
+          "oklch(49% 0.0503 92.18)",
+          "oklch(61% 0.0503 92.18)",
+          "oklch(72% 0.0412 92.18)",
+          "oklch(84% 0.0272 92.18)",
+          "oklch(95% 0.0101 92.18)"
         ]
       }
     },
@@ -572,15 +942,15 @@
       },
       "headline": {
         "displayName": "headline",
-        "purpose": "浅色文档一级标题。"
+        "purpose": "明暗两种主题的文档一级标题。"
       },
       "section-title": {
         "displayName": "section-title",
-        "purpose": "首页区段与诗笺标题。"
+        "purpose": "首页栏目标题。"
       },
       "article-title": {
         "displayName": "article-title",
-        "purpose": "首页最近文章标题。"
+        "purpose": "首页精选实战标题。"
       },
       "body": {
         "displayName": "body",
@@ -608,7 +978,7 @@
       },
       "blog-entry-title": {
         "displayName": "blog-entry-title",
-        "purpose": "博客列表标题。 浅色标题沿用书卷字体，深色使用功能字体。"
+        "purpose": "博客列表标题。"
       },
       "blog-summary": {
         "displayName": "blog-summary",
@@ -616,11 +986,11 @@
       },
       "blog-section-title": {
         "displayName": "blog-section-title",
-        "purpose": "博客正文二级标题。 浅色标题沿用书卷字体，深色使用功能字体。"
+        "purpose": "博客正文二级标题。"
       },
       "blog-subsection-title": {
         "displayName": "blog-subsection-title",
-        "purpose": "博客三级标题与手机列表标题。 浅色标题沿用书卷字体，深色使用功能字体。"
+        "purpose": "博客三级标题与手机列表标题。"
       },
       "blog-rail-label": {
         "displayName": "blog-rail-label",
@@ -628,27 +998,45 @@
       },
       "blog-index-title-mobile": {
         "displayName": "blog-index-title-mobile",
-        "purpose": "手机博客索引标题。 浅色标题沿用书卷字体，深色使用功能字体。"
+        "purpose": "手机博客索引标题。"
       },
       "blog-article-title-mobile": {
         "displayName": "blog-article-title-mobile",
-        "purpose": "手机长文章标题。 浅色标题沿用书卷字体，深色使用功能字体。"
+        "purpose": "手机长文章标题。"
       },
       "blog-section-title-mobile": {
         "displayName": "blog-section-title-mobile",
-        "purpose": "手机博客正文二级标题。 浅色标题沿用书卷字体，深色使用功能字体。"
+        "purpose": "手机博客正文二级标题。"
+      },
+      "garden-title": {
+        "displayName": "竖排园名",
+        "purpose": "竖排园名。"
+      },
+      "skill-title": {
+        "displayName": "技能树标题",
+        "purpose": "技能树标题。"
       }
     },
     "shadows": [
       {
-        "name": "selected-edge",
-        "value": "inset 1px 0 0 var(--ifm-color-primary)",
-        "purpose": "深色侧栏与搜索选中项的左侧指示。"
+        "name": "garden-day",
+        "value": "drop-shadow(0 12px 9px #42594a25)",
+        "purpose": "日间桥图投影。"
       },
       {
-        "name": "dark-focus-ring",
-        "value": "0 0 0 3px rgba(var(--accent-rgb), 0.18)",
-        "purpose": "配合深色键盘焦点轮廓。"
+        "name": "garden-night",
+        "value": "drop-shadow(0 12px 10px #09182388)",
+        "purpose": "夜间桥图投影。"
+      },
+      {
+        "name": "seal",
+        "value": "inset 0 0 0 2px #ac3d29, inset 0 0 0 3px #f8d19c9c",
+        "purpose": "诗境印章内描边。"
+      },
+      {
+        "name": "disclosure",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.02)",
+        "purpose": "日间折叠块。"
       }
     ],
     "motion": [
@@ -670,22 +1058,7 @@
       {
         "name": "reduced-motion-duration",
         "value": "0.01ms",
-        "purpose": "减少动态偏好下的动画与过渡时长；只保留一次动画并取消平滑滚动。"
-      },
-      {
-        "name": "poetry-unfold",
-        "value": "700ms",
-        "purpose": "首页诗笺展开。"
-      },
-      {
-        "name": "poetry-fold",
-        "value": "850ms",
-        "purpose": "首页折角落定。"
-      },
-      {
-        "name": "poetry-change",
-        "value": "420ms",
-        "purpose": "换诗翻页。"
+        "purpose": "减少动态偏好下的动画与过渡时长，只保留一次动画并取消平滑滚动。"
       },
       {
         "name": "theme-reveal",
@@ -696,28 +1069,72 @@
         "name": "anchor-target",
         "value": "900ms ease-out",
         "purpose": "锚点落点短暂着色。"
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "桥图、箭头与导航反馈。"
+      },
+      {
+        "name": "garden-lift",
+        "value": "700ms",
+        "purpose": "悬停或聚焦时桥图轻抬。"
+      },
+      {
+        "name": "garden-arrow",
+        "value": "400ms",
+        "purpose": "云园入口箭头右移。"
+      },
+      {
+        "name": "skill-node",
+        "value": "180ms",
+        "purpose": "技能选中状态变化。"
       }
     ],
     "breakpoints": [
       {
-        "name": "compact-navbar",
-        "value": "576px"
+        "name": "small-phone",
+        "value": "360px"
       },
       {
-        "name": "home-and-index-stack",
-        "value": "700px"
+        "name": "compact-search",
+        "value": "450px"
+      },
+      {
+        "name": "compact-navbar",
+        "value": "576px"
       },
       {
         "name": "blog-mobile",
         "value": "600px"
       },
       {
+        "name": "skills-index-touch-code",
+        "value": "700px"
+      },
+      {
         "name": "table-mobile",
         "value": "768px"
       },
       {
-        "name": "reading-and-home-medium",
+        "name": "home-stack",
+        "value": "840px"
+      },
+      {
+        "name": "reading-and-navigation",
         "value": "996px"
+      },
+      {
+        "name": "home-medium",
+        "value": "1050px"
+      },
+      {
+        "name": "skills-three-columns",
+        "value": "1100px"
+      },
+      {
+        "name": "navbar-wide",
+        "value": "1200px"
       },
       {
         "name": "wide-reading",
@@ -727,28 +1144,20 @@
   },
   "components": [
     {
-      "name": "查笔记按钮",
+      "name": "搜索按钮",
       "kind": "button",
       "refersTo": "search-button",
-      "description": "首页标题或分类查找的提交操作。",
+      "description": "站内搜索的提交操作。",
       "html": "<button class=\"ds-search-button\" type=\"button\">搜索</button>",
-      "css": ".ds-search-button{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;font-size:1rem;font-weight:600;min-height:44px;padding:0.5rem 1rem;background:var(--action-fill,#303030);color:var(--on-primary,#ffffff);border:1px solid var(--action-fill,#303030);border-radius:3px;cursor:pointer;transition:background-color 160ms ease;}.ds-search-button:hover{background:var(--action-fill-hover,#171717);}.ds-search-button:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;}@media(prefers-reduced-motion:reduce){.ds-search-button{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
-    },
-    {
-      "name": "换一首按钮",
-      "kind": "button",
-      "refersTo": "poetry-button",
-      "description": "诗笺中的轻量切换操作；片段展示浅色主题。",
-      "html": "<button class=\"ds-poetry-button\" type=\"button\">换一首</button>",
-      "css": ".ds-poetry-button{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;font-size:0.875rem;font-weight:400;min-height:36px;padding:0.3rem 0.65rem;background:transparent;color:var(--bamboo-green,#326c70);border:1px solid transparent;border-radius:4px;cursor:pointer;transition:background 0.25s,box-shadow 0.25s,transform 0.2s;}.ds-poetry-button:hover{background:var(--surface-hover,rgba(0,0,0,0.035));}.ds-poetry-button:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;}@media(max-width:700px){.ds-poetry-button{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-poetry-button{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
+      "css": ".ds-search-button{font:600 1rem/1.75 'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;min-height:44px;padding:.5rem 1.4rem;background:var(--action-fill,#22554e);color:var(--on-primary,#fffaf0);border:1px solid var(--action-fill,#22554e);border-radius:5px;cursor:pointer;transition:background-color 160ms ease}.ds-search-button:is(:hover,:active){background:var(--action-fill-hover,#102f2c);border-color:var(--action-fill-hover,#102f2c)}.ds-search-button:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}@media(max-width:996px){.ds-search-button{padding-inline:1rem}}@media(max-width:450px){.ds-search-button{padding-inline:.85rem}}@media(prefers-reduced-motion:reduce){.ds-search-button{transition:none}}"
     },
     {
       "name": "站内全文搜索",
       "kind": "input",
       "refersTo": "notebook-input",
-      "description": "首页、目录和搜索页共用的全文搜索表单；提交到 /search?q=，同时搜索笔记和博客。",
-      "html": "<form action=\"/search\" method=\"get\" role=\"search\"><label class=\"ds-filter-label\" for=\"ds-note-filter\">搜索笔记与博客</label><input class=\"ds-filter-input\" id=\"ds-note-filter\" name=\"q\" type=\"search\" placeholder=\"标题、命令或报错关键词\" aria-describedby=\"ds-filter-help\"><button type=\"submit\">搜索</button><p class=\"ds-filter-help\" id=\"ds-filter-help\">搜索笔记和博客的标题、正文，例如 nginx、端口、Permission denied。</p></form>",
-      "css": ".ds-filter-label{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.5rem;color:var(--ifm-font-color-base,#242424);}.ds-filter-input{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;font-size:1rem;max-width:100%;padding:0.7rem 0.85rem;background:var(--surface-code,#f2f2f2);color:var(--ifm-font-color-base,#242424);border:1px solid var(--control-border,#858585);border-radius:4px;caret-color:var(--ifm-color-primary,#326c70);}.ds-filter-input::placeholder{color:var(--ifm-font-color-secondary,#595959);opacity:1;}.ds-filter-input:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;outline-offset:0;}.ds-filter-help{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;font-size:0.85rem;line-height:1.75;margin:0.6rem 0 1.25rem;color:var(--ifm-font-color-secondary,#595959);}@media(prefers-reduced-motion:reduce){.ds-filter-help,.ds-filter-input,.ds-filter-label{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
+      "description": "首页紧凑版搜索，覆盖笔记、博客和开源周报。",
+      "html": "<form class=\"ds-search\" action=\"/search\" method=\"get\" role=\"search\" aria-label=\"搜索笔记与博客\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 5 5\"/></svg><input class=\"ds-query\" aria-label=\"搜索笔记与博客\" name=\"q\" type=\"search\" placeholder=\"搜索笔记、博客或命令\"><button class=\"ds-search-button\" type=\"submit\">搜索</button></form>",
+      "css": ".ds-search{display:flex;align-items:center;gap:.7rem;padding:5px 5px 5px .9rem;background:var(--surface-reading,#fdfbf4);color:var(--ink-light,#52645c);border:1px solid var(--control-border,#77887c);border-radius:9px}.ds-query{font:1rem/1.75 'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;padding:.4rem 0;min-width:0;flex:1;border:0;background:transparent;color:var(--ink-medium,#263c37);caret-color:var(--ifm-color-primary,#22554e)}.ds-query::placeholder{color:var(--ink-light,#52645c);opacity:1}.ds-search:focus-within{border-color:var(--ifm-color-primary,#22554e)}.ds-search:has(.ds-query:focus-visible){outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}.ds-query:focus-visible{outline:none}@media(max-width:450px){.ds-search svg{display:none}.ds-search{padding-left:.7rem}}.ds-search-button{font:600 1rem/1.75 'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;min-height:44px;padding:.5rem 1.4rem;background:var(--action-fill,#22554e);color:var(--on-primary,#fffaf0);border:1px solid var(--action-fill,#22554e);border-radius:5px;cursor:pointer;transition:background-color 160ms ease}.ds-search-button:is(:hover,:active){background:var(--action-fill-hover,#102f2c);border-color:var(--action-fill-hover,#102f2c)}.ds-search-button:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}@media(max-width:996px){.ds-search-button{padding-inline:1rem}}@media(max-width:450px){.ds-search-button{padding-inline:.85rem}}@media(prefers-reduced-motion:reduce){.ds-search-button{transition:none}}"
     },
     {
       "name": "分类跳转",
@@ -756,7 +1165,39 @@
       "refersTo": "topic-navigation",
       "description": "目录中的文字链接与分类数量。",
       "html": "<nav class=\"ds-topic-nav\" aria-label=\"跳到笔记分类\"><a class=\"ds-topic-link\" href=\"#ds-linux\">Linux<span class=\"ds-topic-count\">12</span></a><a class=\"ds-topic-link\" href=\"#ds-network\">网络<span class=\"ds-topic-count\">8</span></a></nav>",
-      "css": ".ds-topic-nav{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;display:flex;flex-wrap:wrap;gap:0.1rem 1.25rem;padding:0.75rem 0;border-block:1px solid var(--surface-rule,#dedede);}.ds-topic-link{display:inline-flex;align-items:center;gap:0.4rem;min-height:36px;font-size:0.9rem;color:var(--ifm-font-color-base,#242424);text-decoration:none;text-underline-offset:0.2em;}.ds-topic-link:hover{color:var(--ifm-color-primary,#326c70);}.ds-topic-link:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;}.ds-topic-count{font-size:0.75rem;font-variant-numeric:tabular-nums;color:var(--ifm-font-color-secondary,#595959);}@media(max-width:700px){.ds-topic-link{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-topic-count,.ds-topic-link,.ds-topic-nav{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
+      "css": ".ds-topic-nav{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;display:flex;flex-wrap:wrap;gap:0.1rem 1.25rem;padding:0.75rem 0;border-block:1px solid var(--surface-rule,#dbe0d2);}.ds-topic-link{display:inline-flex;align-items:center;gap:0.4rem;min-height:36px;font-size:0.9rem;color:var(--ifm-font-color-base,#263c37);text-decoration:none;text-underline-offset:0.2em;}.ds-topic-link:hover{color:var(--ifm-color-primary,#22554e);}.ds-topic-link:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}.ds-topic-count{font-size:0.75rem;font-variant-numeric:tabular-nums;color:var(--ifm-font-color-secondary,#52645c);}@media(max-width:700px){.ds-topic-link{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-topic-count,.ds-topic-link,.ds-topic-nav{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}.ds-topic-link:active{background:var(--surface-selected,#dce8dd)}"
+    },
+    {
+      "name": "云园题诗与入口",
+      "kind": "custom",
+      "refersTo": "garden-entry",
+      "description": "封面文字与印章预览。站点在题诗旁按主题展示本地桥图。",
+      "html": "<a class=\"ds-garden\" href=\"/garden/\" aria-label=\"咫尺云园，入园赏诗\"><span class=\"ds-verse\"><strong>咫尺云园</strong><span>行到水穷处<br>坐看云起时</span><span class=\"ds-seal\" aria-hidden=\"true\">诗境</span></span><strong class=\"ds-caption\">入园赏诗 <svg width=\"32\" height=\"16\" viewBox=\"0 0 32 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" aria-hidden=\"true\"><path d=\"M2 8h27m-6-5 6 5-6 5\"/></svg></strong></a>",
+      "css": ".ds-garden{display:grid;justify-items:center;gap:1rem;padding:1rem;background:var(--surface-page,#faf7ee);color:var(--ink-deep,#193c37);font:500 1rem/1.65 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;text-decoration:none;container-type:inline-size}.ds-verse{display:flex;align-items:start;flex-direction:row-reverse;gap:1.8cqw}.ds-verse>*{writing-mode:vertical-rl;white-space:nowrap;letter-spacing:.15em}.ds-verse strong{font:650 clamp(1.16rem,5.25cqw,2rem)/1 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif}.ds-verse>span:first-of-type{font-size:clamp(.78rem,2.84cqw,1.05rem)}.ds-seal{font:650 .85rem/1 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;padding:.48em .28em;color:#fff5de;background:#b9442b;border-radius:4px 5px 4px 6px;box-shadow:inset 0 0 0 2px #ac3d29, inset 0 0 0 3px #f8d19c9c;transform:rotate(-3deg)}.ds-caption{display:flex;align-items:center;gap:.7rem;min-height:44px;color:var(--ifm-color-primary,#22554e);letter-spacing:.12em}.ds-garden:is(:hover,:active,:focus-visible) .ds-caption{color:var(--seal-red,#a83e28)}.ds-garden:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}@media(prefers-reduced-motion:no-preference){.ds-caption svg{transition:transform .4s cubic-bezier(.16,1,.3,1)}.ds-garden:is(:hover,:focus-visible) svg{transform:translateX(5px)}}"
+    },
+    {
+      "name": "已选技能节点",
+      "kind": "button",
+      "refersTo": "skill-node-selected",
+      "description": "示例节点。实心圆点表示已有笔记，选中态同时改变圆点、边框和底色。",
+      "html": "<button class=\"ds-node\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-dot\" aria-hidden=\"true\"></span><strong>Kubernetes</strong></button>",
+      "css": ".ds-node{display:flex;align-items:center;gap:.45rem;width:100%;min-height:62px;padding:.5rem .45rem;background:var(--surface-reading,#fdfbf4);color:var(--ink-medium,#263c37);border:1px solid var(--surface-rule,#dbe0d2);border-radius:6px;font:500 .875rem/1.75 'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;cursor:pointer}.ds-node:hover{border-color:var(--control-border,#77887c)}.ds-dot{width:7px;height:7px;border-radius:50%;background:var(--ifm-color-primary,#22554e)}.ds-node[aria-pressed=true],.ds-node:active{color:var(--ifm-color-primary,#22554e);background:var(--surface-selected,#dce8dd);border-color:currentColor}.ds-node[aria-pressed=true] .ds-dot{outline:1px solid currentColor;outline-offset:2px}.ds-node:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;outline-offset:4px}"
+    },
+    {
+      "name": "精选实战文章行",
+      "kind": "custom",
+      "refersTo": "recent-article",
+      "description": "首页连续文章行。标题与摘要示意排版，内容由博客数据生成。",
+      "html": "<article class=\"ds-recent-row\"><h3 class=\"ds-recent-title\"><a class=\"ds-recent-link\" href=\"#ds-note\">Kubernetes 排障笔记</a></h3><p class=\"ds-recent-summary\">记录问题、命令与处理过程，供下次查阅。</p></article>",
+      "css": ".ds-recent-row{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;padding:1.3rem 0;border-bottom:1px solid var(--surface-rule,#dbe0d2);}.ds-recent-title{margin:0 0 0.55rem;font-size:1.075rem;font-weight:600;line-height:1.65;}.ds-recent-link{color:var(--ifm-font-color-base,#263c37);text-decoration:none;text-decoration-thickness:1px;text-underline-offset:0.2em;}.ds-recent-link:hover{color:var(--ifm-color-primary,#22554e);text-decoration:underline;}.ds-recent-link:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}.ds-recent-summary{margin:0;max-width:78ch;color:var(--ifm-font-color-secondary,#52645c);font-size:0.9rem;line-height:1.8;}@media(prefers-reduced-motion:reduce){.ds-recent-link,.ds-recent-row,.ds-recent-summary,.ds-recent-title{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}.ds-recent-link:active{background:var(--surface-selected,#dce8dd)}"
+    },
+    {
+      "name": "目录分类组",
+      "kind": "custom",
+      "refersTo": "notebook-group",
+      "description": "沿用原侧栏分类的链接组与篇数。片段数量为展示示意。",
+      "html": "<section class=\"ds-note-group\"><h2 class=\"ds-group-title\">Linux<span class=\"ds-group-count\">2 篇</span></h2><ul class=\"ds-group-list\"><li><a class=\"ds-group-link\" href=\"#ds-permissions\">权限管理</a></li><li><a class=\"ds-group-link\" href=\"#ds-ports\">查看端口</a></li></ul></section>",
+      "css": ".ds-note-group{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;break-inside:avoid;padding-top:0.6rem;margin-bottom:1.8rem;}.ds-group-title{display:flex;align-items:baseline;gap:0.75rem;margin:0 0 0.6rem;padding-bottom:0.55rem;border-bottom:1px solid var(--surface-rule,#dbe0d2);font-size:1.1rem;color:var(--ifm-font-color-base,#263c37);}.ds-group-count{margin-left:auto;flex-shrink:0;font-size:0.75rem;font-weight:400;color:var(--ifm-font-color-secondary,#52645c);font-variant-numeric:tabular-nums;}.ds-group-list{list-style:none;margin:0;padding:0;}.ds-group-link{display:block;padding:0.4rem 0;font-size:0.95rem;line-height:1.65;color:var(--ifm-font-color-base,#263c37);text-decoration:none;text-underline-offset:0.2em;overflow-wrap:anywhere;}.ds-group-link:hover{color:var(--ifm-color-primary,#22554e);text-decoration:underline;}.ds-group-link:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}@media(max-width:700px){.ds-group-link{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-group-count,.ds-group-link,.ds-group-list,.ds-group-title,.ds-note-group{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}.ds-group-link:active{background:var(--surface-selected,#dce8dd)}.ds-group-title{font-family:'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;color:var(--ink-deep,#193c37)}.ds-group-count{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif}"
     },
     {
       "name": "博客标签",
@@ -764,31 +1205,7 @@
       "refersTo": "blog-tag",
       "description": "正文末尾标签使用轻边框与主题色，列表中使用普通文字标签。",
       "html": "<a class=\"ds-blog-tag\" href=\"#ds-kubernetes\">Kubernetes</a>",
-      "css": ".ds-blog-tag{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;display:inline-block;border-radius:4px;border:1px solid var(--blog-surface-tag-border,rgba(50,108,112,0.3));color:var(--blog-surface-tag-color,#326c70);padding:0.12rem 0.55rem;margin-right:0.3rem;text-decoration:none;transition:background-color 160ms ease,color 160ms ease;}.ds-blog-tag:hover{background:var(--surface-hover,rgba(0,0,0,0.035));}.ds-blog-tag:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;}@media(prefers-reduced-motion:reduce){.ds-blog-tag{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
-    },
-    {
-      "name": "诗笺与折页 J",
-      "kind": "card",
-      "refersTo": "poetry-card",
-      "description": "独立实色诗面与小幅主题折页 J 标记。",
-      "html": "<aside class=\"ds-poem-card\"><h2 class=\"ds-poem-heading\">今日诗词</h2><div class=\"ds-poem-lines\"><span class=\"ds-poem-line\">行到水穷处，坐看云起时。</span></div><footer class=\"ds-poem-footer\"><span class=\"ds-poem-author\">王维</span><svg class=\"ds-mark\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"30\" height=\"30\" aria-hidden=\"true\"><path fill=\"var(--ifm-color-primary,#326c70)\" d=\"M9 13L35 8L32 20H48L44 42C42 54 33 61 22 58C12 56 6 48 8 40L19 35C16 43 20 50 27 49C33 48 35 43 36 37L39 25H10Z\"/><path fill=\"var(--mark-fold,#7caba5)\" d=\"M40 8L53 17H38Z\"/></svg></footer></aside>",
-      "css": ".ds-poem-card{padding:1.4rem 1.7rem;background:var(--surface-reading,#fcfcfc);color:var(--ifm-font-color-base,#242424);border:1px solid var(--surface-border,#cccccc);border-radius:4px;}.ds-poem-heading{font-family:var(--font-literary,'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif);font-size:1.15rem;font-weight:600;letter-spacing:0.025em;margin:0;}.ds-poem-lines{display:flex;flex-direction:column;align-items:center;gap:0.55rem;padding-top:1.7rem;}.ds-poem-line{font-family:var(--font-literary,'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif);font-size:1.05rem;line-height:2;letter-spacing:0.03em;overflow-wrap:anywhere;text-align:center;}.ds-poem-footer{display:flex;justify-content:flex-end;align-items:center;gap:0.8rem;margin-top:1.5rem;}.ds-poem-author{font-family:var(--font-literary,'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif);font-size:0.85rem;color:var(--ifm-font-color-secondary,#595959);}.ds-mark{display:block;flex-shrink:0;}@media(max-width:700px){.ds-poem-card{padding:1rem 1.1rem;}.ds-poem-line{font-size:1rem;}}@media(prefers-reduced-motion:reduce){.ds-poem-author,.ds-poem-card,.ds-poem-footer,.ds-poem-heading,.ds-poem-line,.ds-poem-lines,.ds-mark{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}.ds-mark{--mark-fold:#7caba5}[data-theme=\"dark\"] .ds-mark{--mark-fold:#d9e7f8}"
-    },
-    {
-      "name": "最近文章行",
-      "kind": "custom",
-      "refersTo": "recent-article",
-      "description": "首页连续文章行；标题与摘要示意排版，内容由博客数据生成。",
-      "html": "<article class=\"ds-recent-row\"><h3 class=\"ds-recent-title\"><a class=\"ds-recent-link\" href=\"#ds-note\">Kubernetes 排障笔记</a></h3><p class=\"ds-recent-summary\">记录问题、命令与处理过程，供下次查阅。</p></article>",
-      "css": ".ds-recent-row{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;padding:1.3rem 0;border-bottom:1px solid var(--surface-rule,#dedede);}.ds-recent-title{margin:0 0 0.65rem;font-size:1.075rem;font-weight:600;line-height:1.65;}.ds-recent-link{color:var(--ifm-font-color-base,#242424);text-decoration:none;text-decoration-thickness:1px;text-underline-offset:0.2em;}.ds-recent-link:hover{color:var(--ifm-color-primary,#326c70);text-decoration:underline;}.ds-recent-link:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;}.ds-recent-summary{margin:0;max-width:78ch;color:var(--ifm-font-color-secondary,#595959);font-size:0.9rem;line-height:1.8;}@media(prefers-reduced-motion:reduce){.ds-recent-link,.ds-recent-row,.ds-recent-summary,.ds-recent-title{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
-    },
-    {
-      "name": "目录分类组",
-      "kind": "custom",
-      "refersTo": "notebook-group",
-      "description": "沿用原侧栏分类的链接组与篇数；片段数量为展示示意。",
-      "html": "<section class=\"ds-note-group\"><h2 class=\"ds-group-title\">Linux<span class=\"ds-group-count\">2 篇</span></h2><ul class=\"ds-group-list\"><li><a class=\"ds-group-link\" href=\"#ds-permissions\">权限管理</a></li><li><a class=\"ds-group-link\" href=\"#ds-ports\">查看端口</a></li></ul></section>",
-      "css": ".ds-note-group{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;break-inside:avoid;padding-top:0.6rem;margin-bottom:1.8rem;}.ds-group-title{display:flex;align-items:baseline;gap:0.75rem;margin:0 0 0.6rem;padding-bottom:0.55rem;border-bottom:1px solid var(--surface-rule,#dedede);font-size:1.1rem;color:var(--ifm-font-color-base,#242424);}.ds-group-count{margin-left:auto;flex-shrink:0;font-size:0.75rem;font-weight:400;color:var(--ifm-font-color-secondary,#595959);font-variant-numeric:tabular-nums;}.ds-group-list{list-style:none;margin:0;padding:0;}.ds-group-link{display:block;padding:0.4rem 0;font-size:0.95rem;line-height:1.65;color:var(--ifm-font-color-base,#242424);text-decoration:none;text-underline-offset:0.2em;overflow-wrap:anywhere;}.ds-group-link:hover{color:var(--ifm-color-primary,#326c70);text-decoration:underline;}.ds-group-link:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;}@media(max-width:700px){.ds-group-link{min-height:44px;}}@media(prefers-reduced-motion:reduce){.ds-group-count,.ds-group-link,.ds-group-list,.ds-group-title,.ds-note-group{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
+      "css": ".ds-blog-tag{font-family:'SourceSans3', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;display:inline-block;border-radius:4px;border:1px solid var(--surface-border,#c5cbbb);color:var(--ifm-color-primary,#22554e);padding:0.12rem 0.55rem;margin-right:0.3rem;text-decoration:none;transition:background-color 160ms ease,color 160ms ease;}.ds-blog-tag:hover{background:var(--surface-hover,rgba(34,85,78,0.06));}.ds-blog-tag:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}@media(prefers-reduced-motion:reduce){.ds-blog-tag{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}.ds-blog-tag:active{background:var(--surface-selected,#dce8dd)}"
     },
     {
       "name": "命令折叠块",
@@ -796,58 +1213,60 @@
       "refersTo": "disclosure",
       "description": "有独立摘要状态的技术细节容器。",
       "html": "<details class=\"ds-disclosure\"><summary class=\"ds-disclosure-summary\">查看命令</summary><div class=\"ds-disclosure-body\"><code class=\"ds-disclosure-code\">kubectl get pods</code></div></details>",
-      "css": ".ds-disclosure{margin:1.25rem 0;border:1px solid var(--details-border,#cccccc);border-radius:6px;background:var(--details-bg,#fcfcfc);overflow:hidden;transition:border-color 0.25s,box-shadow 0.25s;}.ds-disclosure:hover{border-color:var(--details-border-hover,rgba(50,108,112,0.5));}.ds-disclosure-summary{display:flex;align-items:center;gap:0.55rem;list-style:none;cursor:pointer;padding:0.6rem 0.9rem;background:var(--details-summary-bg,#f2f2f2);color:var(--details-summary-color,#242424);font-family:var(--ifm-font-family-monospace,'JetBrains Mono', 'Noto Sans SC', 'Cascadia Code', monospace);font-size:0.88rem;line-height:1.35;letter-spacing:0.02em;font-weight:500;border-bottom:1px solid transparent;transition:background 0.2s,color 0.2s;}.ds-disclosure-summary::-webkit-details-marker{display:none;}.ds-disclosure-summary::before{content:\"\";width:0.68em;height:0.68em;border-right:0.16em solid var(--details-chevron-color,#595959);border-bottom:0.16em solid var(--details-chevron-color,#595959);transform:rotate(-45deg);transition:transform 0.22s ease,border-color 0.2s ease;}.ds-disclosure[open]>.ds-disclosure-summary::before{transform:rotate(45deg);}.ds-disclosure-summary:hover,.ds-disclosure[open]>.ds-disclosure-summary{background:var(--details-summary-bg-open,#e9e9e9);}.ds-disclosure-summary:hover{color:var(--ifm-color-primary,#326c70);}.ds-disclosure[open]>.ds-disclosure-summary{border-bottom-color:var(--details-border,#cccccc);}.ds-disclosure-summary:focus-visible{outline:2px solid var(--ifm-color-primary,#326c70);outline-offset:2px;}.ds-disclosure-body{padding:0.85rem 0.95rem;}.ds-disclosure-code{font-family:var(--ifm-font-family-monospace,'JetBrains Mono', 'Noto Sans SC', 'Cascadia Code', monospace);color:var(--code-ink,#242424);font-size:0.9em;}@media(prefers-reduced-motion:reduce){.ds-disclosure,.ds-disclosure-body,.ds-disclosure-code,.ds-disclosure-summary{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}"
+      "css": ".ds-disclosure{margin:1.25rem 0;border:1px solid var(--details-border,#c5cbbb);border-radius:6px;background:var(--details-bg,#fdfbf4);overflow:hidden;transition:border-color 0.25s,box-shadow 0.25s;}.ds-disclosure:hover{border-color:var(--details-border-hover,#77887c);}.ds-disclosure-summary{display:flex;align-items:center;gap:0.55rem;list-style:none;cursor:pointer;padding:0.6rem 0.9rem;background:var(--details-summary-bg,#eeeee3);color:var(--details-summary-color,#263c37);font-family:var(--ifm-font-family-monospace,'JetBrains Mono', 'Noto Sans SC', 'Cascadia Code', monospace);font-size:0.88rem;line-height:1.35;letter-spacing:0.02em;font-weight:500;border-bottom:1px solid transparent;transition:background 0.2s,color 0.2s;}.ds-disclosure-summary::-webkit-details-marker{display:none;}.ds-disclosure-summary::before{content:\"\";width:0.68em;height:0.68em;border-right:0.16em solid var(--details-chevron-color,#52645c);border-bottom:0.16em solid var(--details-chevron-color,#52645c);transform:rotate(-45deg);transition:transform 0.22s ease,border-color 0.2s ease;}.ds-disclosure[open]>.ds-disclosure-summary::before{transform:rotate(45deg);}.ds-disclosure-summary:hover,.ds-disclosure[open]>.ds-disclosure-summary{background:var(--details-summary-bg-open,#dce8dd);}.ds-disclosure-summary:hover{color:var(--ifm-color-primary,#22554e);}.ds-disclosure[open]>.ds-disclosure-summary{border-bottom-color:var(--details-border,#c5cbbb);}.ds-disclosure-summary:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}.ds-disclosure-body{padding:0.85rem 0.95rem;}.ds-disclosure-code{font-family:var(--ifm-font-family-monospace,'JetBrains Mono', 'Noto Sans SC', 'Cascadia Code', monospace);color:var(--code-ink,#17463e);font-size:0.9em;}@media(prefers-reduced-motion:reduce){.ds-disclosure,.ds-disclosure-body,.ds-disclosure-code,.ds-disclosure-summary{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}.ds-disclosure-summary:active{background:var(--surface-selected,#dce8dd)}"
+    },
+    {
+      "name": "月夜代码示例",
+      "kind": "custom",
+      "refersTo": "code-block-dark",
+      "description": "夜间代码文本、注释、关键字、变量和字符串的对比。",
+      "html": "<pre class=\"ds-code\" tabindex=\"0\"><code><span class=\"ds-comment\"># 当前命名空间</span>\n<span class=\"ds-keyword\">export</span> <span class=\"ds-variable\">NS</span>=<span class=\"ds-string\">\"default\"</span>\nkubectl get pods -n \"$NS\"</code></pre>",
+      "css": ".ds-code{margin:0;overflow:auto;padding:1rem;border:1px solid #395260;border-radius:4px;background:#0b1c29;color:#e5eef4;font:.9rem/1.75 'JetBrains Mono', 'Noto Sans SC', 'Cascadia Code', monospace;font-variant-ligatures:none}.ds-code code{font:inherit}.ds-comment{color:#a0b6be}.ds-keyword{color:#86d9f7}.ds-variable{color:#a8dfcc}.ds-string{color:#f4da96}.ds-code:focus-visible{outline:2px solid var(--ifm-color-primary,#22554e);outline-offset:2px;}"
     }
   ],
   "narrative": {
-    "northStar": "折页 J · 中式个人书斋",
-    "overview": "这是一间供自己查找、重读运维笔记的个人书斋。浅色使用中性纸白、深灰正文和墨色诗笺书口，深色使用炭灰与浅灰正文，以冷蓝标记操作和当前位置；青瓷只保留在折页 J 与浅色少量链接、焦点上。折页 J 承担识别，诗词保留书卷气，技术内容保持清楚、稳定、可扫描。\n\n本次系统记录的是现有网站的渐进整理。宋体用于站点题名、诗词和浅色阅读页的重要标题，无衬线体承载正文与控件。空间主要由留白、细线与实色表面划分；不把每条内容包进卡片，也不以模糊玻璃、发光文字或营销式眉题建立层次。",
+    "northStar": "云园书页",
+    "overview": "读者来到首页，可以直接搜索命令、沿技能树查找笔记，也可以从飞桥入园赏诗。山脊贯穿封面，竖排诗句与一方朱印落在桥旁。进入文章后，视线落在宋体标题、正文和代码上。\n\n日间用暖纸与深墨，夜间用青黛与月白。两种主题沿用同一套版式，链接、焦点、代码与选中项随主题换色。",
     "keyCharacteristics": [
-      "中性纸白、墨色与炭灰表面；浅色少量青瓷链接，暗色冷蓝交互强调。",
-      "折页 J 矢量标记是固定身份标记，诗词是书斋内容。",
-      "正文与目录优先可读、可检索，沿用原有技术分类。",
-      "开放的文章行、轻边界控件与清晰键盘焦点。"
+      "首屏优先展示站内搜索，山水只铺在首页封面。",
+      "中英文正文使用无衬线体，题名与诗句使用宋体，命令使用等宽体。",
+      "折页 J 识别站点，朱印点题，分隔线和留白划分正文层级。",
+      "键盘可见焦点、触屏代码工具栏和清晰的语法色贯穿阅读路径。"
     ],
     "rules": [
       {
         "name": "The Paper Rule.",
-        "body": "承载文字的阅读区、导航和搜索浮层使用不透明表面；背景效果不得穿过文字区域。",
-        "section": "colors"
-      },
-      {
-        "name": "The Neutral Reading Rule.",
-        "body": "阅读底色、正文、目录文字、边线、选中背景、滚动条及代码普通文本使用中性色。不能只检查正文底色，还需检查书口、按钮、选中条和长分割线的累计色彩面积。青绿收缩到浅色 Logo 与少量链接；暗色 Logo 和操作统一用冷蓝，语法色承担代码分类。先验收静态阅读的舒适度，再验收动效；对比度达标不能替代实际视觉判断。",
+        "body": "文章、导航和搜索结果使用不透明纸面。山水、日月与飞桥止于首页封面。",
         "section": "colors"
       },
       {
         "name": "The Mark Rule.",
-        "body": "折页 J 以两个实色形状构成：斜切上横、分离折角与粗细变化的回钩形成签名感；不增加外框、纹理或图案，随主题切换配色。",
+        "body": "折页 J 保留两条实色路径和分离折角。诗印只用于云园题诗。",
         "section": "colors"
       },
       {
         "name": "The Two Voices Rule.",
-        "body": "书卷字体承担题名与诗词；检索、正文、命令和操作说明维持清楚的功能字体。",
+        "body": "题名和诗词使用宋体。检索、正文、命令和操作说明优先保证辨识度。",
         "section": "typography"
       },
       {
         "name": "The Quiet Surface Rule.",
-        "body": "首页与博客文章行、目录和正文依靠留白、细线和底色建立层次；浮层阴影只说明叠放关系。",
-        "section": "elevation & depth"
+        "body": "内容层级依靠留白、分隔线和纸色建立。插画投影只用于封面。",
+        "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** 使用语义化表面和文字变量，让浅色、深色主题同步变化。",
-      "**Do** 保留原有技术分类的顺序与名称，以目录和真实内容提供查找入口。",
-      "**Do** 用宋体题名、诗词与小幅折页 J表达个人书斋气质。",
-      "**Do** 保留键盘焦点、表格横向滚动和移动端足够的操作高度。",
-      "**Do** 使用独立文章行展示首页最近文章；诗笺与浮层可以有自身边界。"
+      "**Do** 让站内搜索在手机上先于桥图出现，保留可直接访问的目录、技能树和文章链接。",
+      "**Do** 使用同一组语义变量切换纸面、墨色与代码配色，分别检查明暗主题的注释和命令。",
+      "**Do** 保留原有技术分类、链接顺序和锚点，按实际内容显示篇数。",
+      "**Do** 用键盘和触屏检查搜索、技能选择、表格滚动及代码操作。"
     ],
     "donts": [
-      "**Don't** 在阅读、导航或搜索浮层加入模糊背景或透明叠字。",
-      "**Don't** 为装饰添加营销眉题、发光标题或与内容无关的图标。",
-      "**Don't** 给折页 J 叠加边框、图景或发光效果。",
-      "**Don't** 把首页的两列构图、诗笺容器或局部博客旧样式强制推广到所有页面。",
-      "**Don't** 为视觉整齐重排技术分类、删去首页诗词，或把每条链接改成卡片。"
+      "**Don't** 将首页山水延伸到阅读、导航和搜索浮层，或让背景透过正文。",
+      "**Don't** 在首页预加载云园模型，或要求读者入园后才能搜索笔记。",
+      "**Don't** 给折页 J 添加边框、图景或发光效果，或把朱印重复用作列表装饰。",
+      "**Don't** 用营销眉题、发光标题和成排卡片替代清楚的文章行。",
+      "**Don't** 让复制、换行按钮遮挡命令，或让触屏用户依赖悬停才能操作。"
     ]
   }
 }
