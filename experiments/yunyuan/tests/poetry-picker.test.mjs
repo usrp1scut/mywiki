@@ -65,6 +65,23 @@ test('the two volumes have independent previews and reading histories',()=>{
   assert.equal(draw(1).index,3)
 })
 
+test('two inscriptions of 渔翁 keep their links but count as one recent poem',()=>{
+  const {shelves,redirects}=arrange(scenes,true)
+  const first=shelves.weekly[1],legacy=redirects.get('delivery/1')
+  assert.equal(first.content,legacy.content)
+  assert.notEqual(first.first,legacy.first)
+  assert.notEqual(first.index,legacy.index)
+  assert.equal(shelves.weekly[legacy.index],legacy)
+  const other=shelves.weekly[0]
+  for(const poem of [first,legacy]){
+    const storage=memory()
+    createPoemPicker(storage).visited('weekly',poem)
+    const picker=createPoemPicker(storage,()=>0)
+    assert.equal(picker.draw('weekly',[first,legacy,other]),other)
+    assert.equal(picker.preview('weekly',[first,other]),other)
+  }
+})
+
 test('blocked or malformed storage falls back to in-memory history',()=>{
   const blocked=()=>{throw Error('Unavailable')}
   for(const storage of [undefined,{getItem:blocked,setItem:blocked},{getItem:()=>'{',setItem:blocked}]){

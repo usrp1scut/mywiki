@@ -84,7 +84,7 @@ export function createPoemPicker(storage,random=Math.random){
     return recent.get(id)
   }
   function draw(key,items,volume,pattern){
-    const pool=items.filter(p=>p.volume===volume)
+    const pool=items.filter(p=>p.volume===volume&&p.aliasOf===undefined)
     const skip=historyFor(scope(key,volume)).slice(0,Math.max(0,pool.length-1))
     const choices=pool.filter(p=>!skip.includes(p.index))
     const matched=pattern?choices.filter(p=>pattern.test(p.first+p.second)):[]
@@ -103,7 +103,8 @@ export function createPoemPicker(storage,random=Math.random){
     visited(key,poem){
       const id=scope(key,poem.volume)
       previews.delete(id)
-      const list=[poem.index,...historyFor(id).filter(i=>i!==poem.index)].slice(0,5)
+      const index=poem.aliasOf??poem.index
+      const list=[index,...historyFor(id).filter(i=>i!==index)].slice(0,5)
       recent.set(id,list)
       try{storage?.setItem(id,JSON.stringify(list))}catch{}
     }
@@ -201,6 +202,12 @@ export function arrange(rows,full=false){
     poems.forEach((p,i)=>{
       const place=shelves[source]?source:destination(source,p,i)
       const item={...p,place,index:shelves[place].length}
+      // Original selections can quote different couplets of the same work.
+      // Keep each URL and inscription, but draw and remember the work once.
+      if(p.kind==='原选'){
+        const original=shelves[place].find(other=>other.content===p.content)
+        if(original)item.aliasOf=original.index
+      }
       shelves[place].push(item)
       if(!shelves[source])redirects.set(source+'/'+i,item)
       if(p.kind!=='原选'||anthology.some(a=>a.place===source&&a.index===i))catalog.push(item)
