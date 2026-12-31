@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
-import {scenes,seasons} from '../src/poetry.mjs'
+import {collections,scenes,seasons} from '../src/poetry.mjs'
 
 const base=process.argv[2]||'http://127.0.0.1:4179/'
 const dir='dist/review/poetry'
@@ -24,6 +24,71 @@ async function shot(p,name){
   await p.mouse.move(1,1)
   await p.waitForTimeout(350)
   await p.screenshot({path:dir+'/'+name+'.png',scale:'css'})
+}
+// Hit the rendered GLB silhouettes, independently of menu navigation.
+async function visitLandmarks(page,touch){
+  const points=touch?{
+    spring:[53,454],summer:[291,474],autumn:[55,387],winter:[277,416],
+    network:[194,458],systems:[146,415],cloud:[203,378],weekly:[187,510]
+  }:{
+    spring:[437,459],summer:[973,581],autumn:[455,295],winter:[994,331],
+    network:[795,441],systems:[661,366],cloud:[810,286],weekly:[766,592]
+  }
+  await page.waitForTimeout(380)
+  for(const [key,xy] of Object.entries(points)){
+    if(touch)await page.touchscreen.tap(...xy)
+    else{
+      await page.mouse.move(...xy)
+      assert.equal(await page.locator('#walk .lit').first().getAttribute('data-enter',{timeout:1400}),key)
+      await page.mouse.click(...xy)
+    }
+    assert.equal(await page.locator('body').getAttribute('data-place'),key,'Direct hit '+key)
+    await ready(page,key)
+    if(key==='systems'){
+      for(const [slot,line] of [['calc','日照香炉生紫烟'],['send','独坐幽篁里']]){
+        await page.locator('[data-pin='+slot+']').click()
+        assert((await page.locator('.lines').textContent()).includes(line))
+        await page.locator('#dismiss').click()
+      }
+    }
+    await page.locator('#backGarden').click()
+    await ready(page,'overview')
+  }
+  console.log('PASS all eight landmarks',touch?'touch':'mouse')
+}
+async function checkPoemType(page){
+  await page.goto(base+'garden/#cloud/1')
+  await ready(page,'cloud')
+  await page.locator('#read').tap()
+  await page.evaluate(()=>document.fonts.ready)
+  const lines=page.locator('#leaf .lines p')
+  assert.deepEqual(await lines.allTextContents(),collections.cloud[1].content.split('\n'))
+  // A computed font-family alone cannot identify per-character fallback.
+  const client=await page.context().newCDPSession(page)
+  await client.send('DOM.enable')
+  await client.send('CSS.enable')
+  const {root}=await client.send('DOM.getDocument')
+  const {nodeIds}=await client.send('DOM.querySelectorAll',{
+    nodeId:root.nodeId,selector:'#leaf h3,#leaf small,#leaf .lines span,.paperActions button'
+  })
+  assert(nodeIds.length>7)
+  for(const nodeId of nodeIds){
+    const {fonts}=await client.send('CSS.getPlatformFontsForNode',{nodeId})
+    assert.equal(fonts.length,1)
+    assert(fonts[0].isCustomFont && fonts[0].familyName==='Noto Serif CJK SC',JSON.stringify(fonts))
+  }
+  await client.detach()
+  for(const [width,height] of [[320,568],[390,844],[1366,768]]){
+    await page.setViewportSize({width,height})
+    assert(await page.locator('#map').evaluate(el=>{
+      const rows=Array.from(el.querySelectorAll('.lines p'))
+      const x=rows[0].firstChild.getBoundingClientRect().left
+      return el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight &&
+        rows.every(r=>Math.abs(r.firstChild.getBoundingClientRect().left-x)<1 &&
+          r.offsetHeight<=parseFloat(getComputedStyle(r).lineHeight)+1)
+    }),'Poem does not fit at '+width)
+  }
+  console.log('PASS single embedded typeface, aligned lines and complete poem at 320/390/1366')
 }
 try{
   const p=await open()
@@ -60,7 +125,7 @@ try{
   await $('#backGarden').click()
   await ready(p,'overview')
   console.log('PASS native Wiki search, reading, no garden preloads, direct picking')
-  await $('#seasons [data-destination=spring]').click()
+  await $('[data-enter=spring]').click()
   await ready(p,'spring')
   await $('#another').click()
   await p.waitForFunction(()=>location.hash.startsWith('#spring/'))
@@ -82,6 +147,10 @@ try{
   await $('#shelf button').first().click()
   await $('#leaf').waitFor()
   assert.match(await $('.lines').innerText(),/荷叶罗裙/)
+  assert(await $('#poemSource').isVisible())
+  assert.match(await $('#poemSource').getAttribute('href'),/^https:\/\/github.com\/chinese-poetry\/chinese-poetry\/blob\//)
+  await $('.paperActions button').nth(1).click()
+  assert(await $('#poemSource').isHidden())
   await $('#dismiss').click()
   await ready(p,'summer')
   const url=p.url()
@@ -90,15 +159,16 @@ try{
   assert.equal(p.url(),url)
   console.log('PASS first swap, verse game, collection, matching garden and reload')
   await p.emulateMedia({reducedMotion:'reduce'})
+  await $('#backGarden').click()
+  await ready(p,'overview')
+  await visitLandmarks(p,false)
   for(const key of [...Object.keys(seasons),...Object.keys(scenes)]){
     await $('#atlas').click()
     await $('#destinations [data-destination='+key+']').click()
     await ready(p,key)
     if(seasons[key])await shot(p,key)
-    if(key!=='tools'){
-      await $('[data-pin=notes]').click()
-      await $('.lines').waitFor()
-    }else await $('#read').click()
+    await $('[data-pin=notes]').click()
+    await $('.lines').waitFor()
     assert((await $('.lines').innerText()).length>10)
     await $('#dismiss').click()
   }
@@ -115,9 +185,19 @@ try{
   assert.equal(new URL(p.url()).pathname,'/')
   await p.goto(base+'#garden/cloud')
   await ready(p,'cloud')
+  await p.goto(base+'garden/#tools')
+  await ready(p,'winter')
+  await $('#read').click()
+  assert.equal(await $('#leaf h3').textContent(),'江雪')
+  await $('#dismiss').click()
+  await p.goto(base+'garden/#life/1')
+  await ready(p,'weekly')
+  await $('#read').click()
+  assert.equal(await $('#leaf h3').textContent(),'将进酒')
+  await $('#dismiss').click()
   await p.goto(base+'#rj45')
   await $('.theme-doc-markdown').waitFor()
-  console.log('PASS fourteen gardens and linked poems, genre filter, legacy pages')
+  console.log('PASS eight gardens and linked poems, genre filter, legacy pages')
   await p.close()
 
   const m=await open({isMobile:true,hasTouch:true,viewport:{width:390,height:844}})
@@ -175,6 +255,10 @@ try{
       if(issues.length)failures.push([width,k,issues])
     }
   }
+  await m.setViewportSize({width:390,height:844})
+  await ready(m,'overview')
+  await visitLandmarks(m,true)
+  await checkPoemType(m)
   await m.close()
   const f=await open({viewport:{width:390,height:844}})
   await f.addInitScript(()=>{

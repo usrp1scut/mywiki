@@ -394,8 +394,8 @@ def life():
         cyl(x,.967,z,.342,.018,'b76f31',24)
     export('life',pivots={'CPot':(-.878,1.17,2.201)})
 
-def weekly():
-    group('A');
+def river_boat():
+    group('A')
     # High curved prow and a battened sail with a visible belly.
     def hull(t,r=1):
         return (-.763+3.534*t,.798+.61*t**4,(1.263*(1-t*t)**.69+.024)*r)
@@ -420,6 +420,9 @@ def weekly():
     cyl(1.865,.931,.63,.045,1.131,beam)
     tube((1.564,2.051,.63),(2.33,2.051,.63),.047,beam)
     lantern(2.226,1.65,.63,1)
+
+def weekly():
+    river_boat()
     group('B')
     mound(-5.66,-1.161,1.987,2.283,.411)
     grove(-5.567,-1.419,.977,.408,True)

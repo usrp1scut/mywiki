@@ -4,8 +4,7 @@ import {createHash} from 'node:crypto'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {keys} from './src/places.mjs'
-import {anthology,seasons} from './src/poetry.mjs'
+import {anthology,seasons,park,arrange,subjects} from './src/poetry.mjs'
 
 const [out,source]=process.argv.slice(2)
 const root=fileURLToPath(new URL('.',import.meta.url))
@@ -18,24 +17,42 @@ async function asset(name,ext,bytes){
   return './'+file
 }
 const models={}
-for(const key of ['overview',...keys,...Object.keys(seasons)]){
+for(const key of ['overview',...Object.keys(park)]){
   const file=ext=>readFile(join(root,'assets',ext))
+  const art={overview:'park',systems:'ravine',weekly:'sail'}[key]||key
   models[key]={
-    model:await asset(key,'glb',await file((key==='network'?'bridge':key)+'.glb')),
-    still:await asset(key,'jpg',await file((key==='network'?'preview':key)+'.jpg')),
-    thumb:key==='overview'?undefined:await asset('thumb','jpg',await file(key+'-thumb.jpg'))
+    model:await asset(key,'glb',await file((key==='network'?'bridge':art)+'.glb')),
+    still:await asset(key,'jpg',await file((key==='network'?'preview':art)+'.jpg')),
+    thumb:key==='overview'?undefined:await asset('thumb','jpg',await file(art+'-thumb.jpg'))
   }
 }
 const bundle=await build({absWorkingDir:root,entryPoints:['src/poetry-tour.js'],bundle:true,
   write:false,minify:true,format:'iife',target:'es2022',legalComments:'inline'})
 const js=await asset('tour','js',bundle.outputFiles[0].contents)
 const css=await asset('garden','css',(await Promise.all(['main','gardens','finish','overview','poetry'].map(name=>read('src/'+name+'.css')))).join('\n'))
-const font=await asset('lettering','css',await read('assets/lettering.css'))
-const notices=await readFile(join(createRequire(import.meta.url).resolve('three'),'../../LICENSE'),'utf8')+'\n'+await read('../../src/fonts/noto-serif-sc/LICENSE')
+// Split by vocabulary so the overview doesn't fetch the entire anthology font.
+const faces=[]
+const ranges=JSON.parse(await read('assets/poetry-fonts/characters.json'))
+for(const [name,chars] of Object.entries(ranges)){
+  const url=await asset('serif','woff2',await readFile(join(root,'assets/poetry-fonts',name+'.woff2')))
+  const points=Array.from(chars,c=>'U+'+c.codePointAt(0).toString(16)).join(',')
+  faces.push(`@font-face{font-family:'Noto Serif SC';font-weight:200 900;font-display:swap;src:url(${url.split('/').pop()}) format('woff2');unicode-range:${points}}`)
+}
+const font=await asset('lettering','css',faces.join('\n'))
+const notices=await readFile(join(createRequire(import.meta.url).resolve('three'),'../../LICENSE'),'utf8')+'\n'+await read('assets/poetry-fonts/LICENSE')
 const manifest=source?JSON.parse(await readFile(source,'utf8')):null
 const raw=await read('assets/anthology/poems.json')
 const {scenes,revision}=JSON.parse(raw)
+// The object and its poem should share an image, even before the full book loads.
+const {shelves}=arrange(scenes,true)
+const picks=Object.fromEntries(Object.entries(subjects).map(([key,lines])=>[key,lines.map(line=>{
+  if(!line)return null
+  const poem=shelves[key].find(item=>item.first===line)
+  if(!poem)throw Error('Missing landscape poem: '+line)
+  return poem
+})]))
 const book={
+  picks,
   revision, src:await asset('poems','json',raw),
   count:anthology.length+Object.values(scenes).flat().length,
   opening:Object.fromEntries(Object.keys(seasons).map(k=>[k,scenes[k].slice(0,3)]))
@@ -56,4 +73,4 @@ for(const {kind,id,permalink} of manifest?.pages||[]){
   bookmarks[key]=permalink
 }
 await writeFile(join(out,'bookmarks.json'),JSON.stringify(bookmarks))
-console.log('咫尺云园 · '+Object.keys(scenes).length+' 景 · '+book.count+' 首诗词')
+console.log('咫尺云园 · '+Object.keys(park).length+' 景 · '+book.count+' 首诗词')

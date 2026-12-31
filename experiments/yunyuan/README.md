@@ -2,11 +2,21 @@
 
 主站的原生搜索、阅读和技能树留在根路径。入口 `#daily-poetry` 使用飞桥静态图，打开 `/garden/` 才进入独立的三维游园页面。站点根目录执行 `yarn build`、`yarn check:garden` 后，可用 `yarn serve --host 127.0.0.1 --port 4179 --no-open` 本地预览。在本目录安装测试依赖后执行 `node tests/poetry.mjs`。运行 `yarn start` 时会先构建园景，修改园内代码后重新启动。完整的旧文档书签映射由正式构建生成。
 
-- 全景点建筑、扁舟或底栏进入十景。用「选景」或「四时」选择春桃、夏荷、秋枫、冬雪。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
+- 总览中可直接点桃树、荷花、枫亭、雪梅月洞门、拱桥、松泉、楼阁和帆船进入八景。也可以在底栏或「选景」中选择。左右键可换景，Esc 关闭诗笺或回到全景。桌面和手机都能点红色标记读诗。
 - 选景后可点「读全诗」「换一首」「接下句」。诗集支持按诗名、作者、正文、园景和体裁查找。入口例子有 [春桃](http://127.0.0.1:4179/garden/#spring) 与 [夏荷](http://127.0.0.1:4179/garden/#summer)。页面内手动调整天气后会保持选择，重新进入时恢复随诗变化。
 - `garden-build.mjs` 生成游园页面，用 `src/poetry-tour.js` 驱动交互。模型、灯光和镜头复用原实验的三维渲染器。季节模型由 `model/seasons.py` 生成，使用与下文相同的 Blender 环境。网页使用仓库内的 GLB、缩略图与静态预览。
-- 原站 `src/data/精选诗词表.js` 保留 29 首。新增的 1,400 篇来自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。按意象和作者筛选、转成简体并去重，每景一百篇。篇名、断句和异文以数据源为基础，未逐篇校勘。选集包含记录所在的文件名、原文件从零起算的序号及仓库修订号。
+- 原站 `src/data/精选诗词表.js` 保留 29 首。新增的 1,400 篇来自 [chinese-poetry/chinese-poetry](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)，依 [MIT 许可](assets/anthology/LICENSE.txt) 收录。原始选集分为十四组，每组一百篇。篇名、断句和异文以数据源为基础，未逐篇校勘。选集包含记录所在的文件名、原文件从零起算的序号及仓库修订号。
+- `src/poetry.mjs` 中的 `arrange` 依诗题、题句、正文意象和原始分组，把撤下的六个场景中的诗篇分入八景。原分组和顺序保留以兼容旧书签。构建时按 `subjects` 为特定景物选诗。首屏只加载总览模型，选景后按需加载分景，诗集、换诗和扩展书签按需加载完整诗库。
+- 在已安装 `bpy==4.5.3` 的 Python 3.11 环境中，分别运行 `python model/park.py` 和 `python model/landscapes.py` 生成总览、松间听泉和两岸归帆。输出的网页模型为 `assets/park.glb`、`assets/ravine.glb` 和 `assets/sail.glb`。更新实景后同步拍摄同名静态回退图及分景缩略图。旧实验仍可单独使用原模型。
 - 构建无需联网拉取诗库。如需重新选篇，在安装 Swift 和 Python 3 的 macOS 上检出上述修订，在本目录运行 `python3 model/anthology.py /path/to/chinese-poetry`。脚本读取《唐诗三百首》、唐诗、宋词与宋诗抽样文件，输出 `assets/anthology/`。更新选集后应复核四时的首篇与题句。
+
+## 园景和诗笺字体
+
+正式游园页用 `assets/poetry-fonts/` 中的 Noto Serif CJK SC 可变字体。浏览器根据字符范围加载总览、题句、精选正文、共用字和各景独有字。旧版实验的 `assets/lettering.css` 只包含部分展示字，不用于诗词阅读。
+
+日常构建只读取本地文件。扩充诗集或更改园景文案后，用带有 `fonttools[woff]==4.69.1` 的 Python 环境和 [Noto Serif CJK SC 2.003 简体中文可变字体](https://github.com/notofonts/noto-cjk/blob/Serif2.003/Serif/Variable/TTF/NotoSerifCJKsc-VF.ttf) 重新生成分片。在本目录执行 `python model/poetry_fonts.py /path/to/NotoSerifCJKsc-VF.ttf`，将生成的 WOFF2 和字符清单一起提交，保留同目录的字体许可。脚本检查源文件校验值、字符映射和可变字重。
+
+主站构建后，`yarn check:garden` 核对诗题、署名和正文的字符范围与字体文件。浏览器测试 `node tests/poetry.mjs` 在《宣州谢朓楼饯别校书叔云》中检查每个分句的实际字体、行首与小屏布局。
 
 ## Wiki 首页题图
 

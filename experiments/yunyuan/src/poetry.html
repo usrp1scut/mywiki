@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#f8f0df">
 <title>咫尺云园 · 游园赏诗 | Jacob's wiki</title>
 <link rel="canonical" href="/*ORIGIN*//garden/">
-<meta name="description" content="流连园中十景，随四时读唐诗宋词，试着接出下一句。">
+<meta name="description" content="流连四时八景，读唐诗宋词，试着接出下一句。">
 <link rel="icon" href="/img/favicon.svg">
 <link rel="stylesheet" href="/*CSS*/">
-<link rel="stylesheet" href="/*FONT*/" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/*FONT*/">
 </head>
 <body data-mood="sun" data-place="overview">
 <main id="world">
@@ -41,8 +41,7 @@
     </button>
     <div class="tour">
       <button id="backGarden" hidden><i data-icon="back"></i>全景</button>
-      <button id="atlas" aria-haspopup="dialog" aria-label="四时与十景"><span class="wideLabel">选景</span><span class="smallLabel">四时</span><i data-icon="fold"></i></button>
-      <div id="seasons" role="group" aria-label="四季园景"></div>
+      <button id="atlas" aria-haspopup="dialog" aria-label="四时八景">选景<i data-icon="fold"></i></button>
     </div>
   </div>
   <div class="top">
@@ -56,7 +55,6 @@
   </div>
 </header>
 <div id="views" role="group" aria-label="镜头控制">
-  <button id="floors" hidden title="切换叠阁层数" aria-label="切换叠阁层数，当前5层">五层</button>
   <button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
   <button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
   <button id="reset" title="恢复视角" aria-label="恢复视角"><i data-icon="reset"></i></button>
@@ -64,7 +62,7 @@
 </div>
 <footer id="caption">
   <span class="hint"><i data-icon="hand"></i><span>点景寻诗 · 拖动环视</span></span>
-  <nav id="walk" aria-label="园中十景"></nav>
+  <nav id="walk" aria-label="四时八景"></nav>
   <nav id="actions" aria-label="赏诗" hidden>
     <button id="read"><i data-icon="book"></i>读全诗</button>
     <button id="another"><i data-icon="shuffle"></i>换一首</button>
@@ -74,7 +72,8 @@
 </footer>
 <dialog id="map" aria-labelledby="mapTitle">
   <div class="mapbar">
-    <h2 id="mapTitle">四时与十景</h2>
+    <h2 id="mapTitle">四时八景</h2>
+    <a id="poemSource" target="_blank" rel="noopener" hidden>诗词出处</a>
     <button id="dismiss" aria-label="关闭"><i data-icon="close"></i></button>
   </div>
   <div id="destinations"></div>

@@ -157,6 +157,7 @@ def winter():
     lamp(4.1,.397,2.18,1.34)
     export('winter')
 
-for season in spring,summer,autumn,winter:
-    reset()
-    season()
+if __name__=='__main__':
+    for season in spring,summer,autumn,winter:
+        reset()
+        season()

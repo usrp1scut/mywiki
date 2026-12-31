@@ -1,7 +1,7 @@
 import {rig,vapor,rise} from './breeze.js'
 import {resource} from './resources.js'
 import * as T from 'three'
-import {landmarks,slots,toolTiles,toolKey} from './places.mjs'
+import {slots,toolTiles,toolKey} from './places.mjs'
 
 // The carved faces are local canvas textures, kept on their pickable GLB sorts.
 function character(o,n,print){
@@ -22,10 +22,11 @@ function character(o,n,print){
   o.add(stamp)
 }
 
-export async function unpackModel(bytes,loader,key,signal,print){
+export async function unpackModel(bytes,loader,key,signal,print,landmarks){
   const glb=await (await resource(bytes,signal)).arrayBuffer()
   const root=(await loader.parseAsync(glb,'')).scene
   const luminous=[],pickable=[],parts={}
+  let current
   const native={Bridge:'notes',Pavilion:'calc',Boat:'send'}
   root.traverse(o=>{
     if(!o.isMesh)return
@@ -45,9 +46,27 @@ export async function unpackModel(bytes,loader,key,signal,print){
     if(o.material.name.includes('Glow')){
       o.material.emissive.set(0xe0490b);luminous.push(o.material)
     }
+    if(o.material.name.endsWith('/Current')){
+      // Project the moving highlights along the ledges and down the falls.
+      const time=current={value:0}
+      o.material.onBeforeCompile=shader=>{
+        shader.uniforms.fallTime=time
+        shader.vertexShader='varying vec3 stream;\n'+shader.vertexShader.replace(
+          '#include <begin_vertex>','#include <begin_vertex>\nstream=position;')
+        shader.fragmentShader='varying vec3 stream; uniform float fallTime;\n'+shader.fragmentShader.replace(
+          '#include <color_fragment>',`#include <color_fragment>
+          float lane=stream.x*31.+stream.z*.71;
+          float streak=sin(lane+sin(lane*.31));
+          float field=stream.y*7.-stream.z*3.2+fallTime*9.+streak*3.;
+          float foam=smoothstep(.50,1.,sin(field)+.23*cos(field*1.94+lane));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.94,.98),.52*foam);
+          totalEmissiveRadiance+=vec3(.021,.054,.064)*(.75+foam);`)
+      }
+    }
     if(o.userData.area)pickable.push(o)
   })
   rig(parts)
+  if(current)parts.current=current
   if(key==='tools')toolTiles.forEach((_,i)=>character(parts['Sort'+i][0],i,print))
   if(key==='life'){
     const steam=vapor()
@@ -96,6 +115,7 @@ export function setLevels(parts,n){
 }
 export function tick(parts,t,hovered,dt,state,still){
   parts.scatter?.(t)
+  if(parts.current)parts.current.value=t
   if(parts.BGateL)for(const side of ['BGateL','BGateR']){
     const gate=parts[side][0]
     const target=gate.userData.goal||0

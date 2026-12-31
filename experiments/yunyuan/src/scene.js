@@ -1,6 +1,6 @@
 import {breeze} from './breeze.js'
 import {budget,scale,light} from './budget.js'
-import {views,landmarks,slots} from './places.mjs'
+import {views,landmarks as originalLandmarks,slots} from './places.mjs'
 import {unpackModel,setLevels,tick,setActivity} from './exhibits.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -105,6 +105,7 @@ function release(root){
 
 export async function startScene(host,source,callbacks,signal){
   const places=callbacks.places||views
+  const landmarks=callbacks.landmarks||originalLandmarks
   const renderer=new T.WebGLRenderer({antialias:!light,alpha:true,powerPreference:light?'low-power':'default'})
   const canvas=renderer.domElement
   const vec=V(),ray=new T.Raycaster()
@@ -116,7 +117,7 @@ export async function startScene(host,source,callbacks,signal){
   async function landscape(name,signal){
     const cached=cache.get(name)
     if(cached)return cached
-    const model=await unpackModel(source(name),loader,name,signal,callbacks.print)
+    const model=await unpackModel(source(name),loader,name,signal,callbacks.print,landmarks)
     if(signal.aborted){
       release(model.root)
       signal.throwIfAborted()
@@ -402,7 +403,7 @@ export async function startScene(host,source,callbacks,signal){
         ship.position.y=.033*Math.sin(1.09*phase)
         ship.rotation.z=.017*Math.sin(.93*phase)
       }
-      lights[0].position.x=halos[0].position.x=2.226+drift+.26*Math.sin(.41*phase)
+      lights[0].position.x=halos[0].position.x=places.weekly.lights[0][0]+drift+.26*Math.sin(.41*phase)
     }
     if(boats.length){
       const x=boats[0].position.x+1.078
@@ -426,6 +427,7 @@ export async function startScene(host,source,callbacks,signal){
     if(boats.length)wake.set(boats[0].position.x,-3.004,1)
     else if(key==='overview')wake.set(parts.weekly[0].position.x,-3.54,.7)
     else if(key==='weekly')wake.set(parts.A[0].position.x,-.6,1.3)
+    else if(parts.current)wake.set(0,-.55,.56)
     else if(key==='delivery')wake.set(-2.23,-1.1,.72)
     else wake.set(0,0,0)
     water.material.uniforms.t.value=phase

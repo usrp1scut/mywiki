@@ -10,18 +10,24 @@ const poem=(title,line,mood='sun')=>{
   return {...original,first,second,mood}
 }
 export const overview=poem('终南别业','行到水穷处')
-export const scenes={
-  systems:['松石','松间听泉','山居'],
-  network:['飞桥','飞桥水脉','听澜'],
-  cloud:['叠阁','云中叠阁','登高'],
-  data:['藏楼','玉简藏楼','怀古'],
-  delivery:['溪涧','水转清溪','清流'],
-  platform:['观星','司天观星','望月'],
-  tools:['活字','活字诗坊','拾字'],
-  life:['茶寮','晨露茶寮','清欢'],
-  weekly:['扁舟','寄书扁舟','行舟'],
-  about:['水榭','弈棋水榭','闲吟']
+// Centres and crown heights of the mesh groups in model/park.py.
+export const park={
+  spring:['春桃',[-5.14,1.79,1.3],3.32],
+  summer:['夏荷',[3.06,.75,3.15],1.51],
+  autumn:['秋枫',[-5.09,1.87,-2.01],2.78],
+  winter:['冬雪',[3.74,1.31,-1.96],2.55],
+  network:['飞桥',[0,1,.136],1.58],
+  systems:['松泉',[-2.48,1.24,-1.82],2.89],
+  cloud:['叠阁',[.21,1.99,-3.51],4.13],
+  weekly:['归帆',[-.33,.74,3.54],1.88]
 }
+export const scenes={
+  network:['飞桥','飞桥水脉','听澜'],
+  systems:['松泉','松间听泉','山居'],
+  cloud:['叠阁','云中叠阁','登高'],
+  weekly:['归帆','两岸归帆','行舟']
+}
+// The source books retain their original keys and order for shared URLs.
 export const collections={
   systems:[poem('山居秋暝','明月松间照','night'),poem('感遇·江南有丹橘','江南有丹橘'),poem('蝉','本以高难饱')],
   network:[poem('卜算子·咏梅','驿外断桥边','rain'),poem('定风波·莫听穿林打叶声','莫听穿林打叶声','rain'),poem('泊秦淮','烟笼寒水月笼沙','night')],
@@ -62,4 +68,61 @@ export function verse(place,row){
   const mood=place==='winter'||/雪/.test(first+second)?'snow':/夜|星|(?<![一二三四五六七八九十正腊])月/.test(first+second)?'night':/雨/.test(first+second)?'rain':'sun'
   const punctuation=content.replace(/\s/g,'').includes(first+'。'+second)?'。':'，'
   return {kind,title,punctuation,author:(kind==='唐诗'?'唐':'宋')+'·'+author,content,first,second,mood,file,offset}
+}
+
+// Extra inscriptions for particular objects. Null uses the scene's usual poem.
+export const subjects={
+  systems:[null,'日照香炉生紫烟','独坐幽篁里'],
+  winter:[null,'忽惊林下发寒梅',null],
+  autumn:[null,'醉貌如霜叶',null],
+  spring:[null,'桃花尽日随流水',null],
+  summer:[null,null,'漠漠水田飞白鹭']
+}
+
+// Rehouse former exhibition rooms by imagery. Preserve every original poem URL,
+// including those whose numeric index came after the hand-selected pieces.
+const former={
+  data:['cloud','spring','cloud','cloud'],
+  delivery:['systems','weekly','spring','systems'],
+  platform:['weekly','cloud','autumn'],
+  tools:['winter'],
+  life:['systems','weekly','spring'],
+  about:['autumn','autumn','cloud']
+}
+const themes=[
+  ['winter',/雪|寒梅|腊梅|冬|冰霜/],
+  ['summer',/荷花|莲|芙蓉|夏|暑|纳凉/],
+  ['autumn',/秋|红叶|枫|重阳/],
+  ['spring',/桃花|春|杨柳|梨花|杏花|芳菲/],
+  ['network',/桥|渡口|津渡|送别/],
+  ['weekly',/舟|江|帆|船|海上|渔/],
+  ['systems',/松|竹|瀑|泉|岩|涧|山|溪/],
+  ['cloud',/阁|楼|登|月|星|望远/]
+]
+function destination(source,p,i){
+  if(former[source]?.[i])return former[source][i]
+  for(const text of [p.title,p.first+p.second,p.content]){
+    const match=themes.find(([,pattern])=>pattern.test(text))
+    if(match)return match[0]
+  }
+  return {data:'cloud',delivery:'systems',platform:'cloud',tools:'network',life:'weekly',about:'summer'}[source]
+}
+export function arrange(rows,full=false){
+  const shelves=Object.fromEntries(Object.keys(park).map(k=>[k,[]]))
+  const redirects=new Map()
+  const catalog=[]
+  const sources=full?[...Object.keys(park),...Object.keys(former)]:Object.keys(park)
+  for(const source of sources){
+    const selected=(collections[source]||[]).map(p=>({...p,kind:'原选'}))
+    const poems=selected.concat((rows[source]||[]).map(row=>verse(source,row)))
+    poems.forEach((p,i)=>{
+      const place=shelves[source]?source:destination(source,p,i)
+      const item={...p,place,index:shelves[place].length}
+      shelves[place].push(item)
+      if(!shelves[source])redirects.set(source+'/'+i,item)
+      if(p.kind!=='原选'||anthology.some(a=>a.place===source&&a.index===i))catalog.push(item)
+    })
+  }
+  catalog.sort((a,b)=>Number(b.kind==='原选')-Number(a.kind==='原选'))
+  return {shelves,catalog,redirects}
 }

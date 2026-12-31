@@ -7,10 +7,9 @@ button,.mast a{min-height:44px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 i,svg{display:inline-block;width:19px;height:19px;vertical-align:middle;flex-shrink:0}
 a{color:var(--jade);text-underline-offset:4px}
-#seasons,#wiki{display:flex;align-items:center}
-#seasons{gap:clamp(10px,1.3vw,26px);margin-left:20px}
-#seasons button,#wiki{font:600 16px var(--serif);letter-spacing:.06em;white-space:nowrap}
-#seasons [aria-current=true],#wiki:hover{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+#wiki{display:flex;align-items:center}
+#wiki{font:600 16px var(--serif);letter-spacing:.06em;white-space:nowrap}
+#wiki:hover{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
 #wiki{gap:4px;color:inherit;text-decoration:none}
 .mast .brand{gap:12px}
 .mast .brand span{font-size:21px}
@@ -27,19 +26,30 @@ a{color:var(--jade);text-underline-offset:4px}
 #destinations button{padding:7px 10px}
 #destinations strong{font-size:16px}
 #destinations small{font-size:12px}
-#destinations button:nth-child(-n+4){background:#eee8d6}
-#destinations button:hover{background:#e0e9dc}
-#map[data-page=leaf]{width:min(92vw,520px)}
-#leaf{font-family:var(--serif);text-align:center;padding:14px 0 0}
-#leaf h3{font-size:clamp(21px,4vw,27px);margin:0 auto 12px;text-wrap:balance;line-height:1.5}
-#leaf small{display:block;color:var(--muted);margin-bottom:20px;font-size:15px}
-#leaf .lines{margin:20px auto 24px;width:fit-content;max-width:100%}
-.lines p{font-size:clamp(16px,3vw,20px);margin:.45em 0;line-height:1.95;text-wrap:balance;letter-spacing:.04em}
+#map[data-page=leaf]{width:min(92vw,33rem);padding-block:10px 14px;scroll-padding-top:64px}
+#map[data-page=leaf] .mapbar{top:-10px;margin:0 -6px 0 0;padding-block:2px}
+#map[data-page=leaf] .mapbar h2{font-size:1rem;font-weight:550;letter-spacing:.1em;color:var(--muted)}
+#leaf{font-family:var(--serif);text-align:center;padding-top:clamp(16px,3.2vh,30px);line-break:strict}
+#leaf h3{font-size:clamp(1.3rem,5.6vw,1.625rem);font-weight:650;letter-spacing:.045em;margin:0 auto .36em;text-wrap:balance;line-height:1.5}
+#leaf small{display:block;color:var(--muted);font-size:.9375rem;letter-spacing:.1em}
+#leaf small:first-child{margin-bottom:1em}
+#leaf .lines{
+  font-size:clamp(1rem,4.7vw,1.25rem);font-weight:450;line-height:2.05;letter-spacing:.04em;
+  width:fit-content;max-width:100%;margin:1.1em auto;text-align:start;text-spacing-trim:space-all
+}
+.lines p{margin:0}
+.lines p span{display:inline-block;max-width:100%;vertical-align:top;text-wrap:balance}
 .lines .marked,#leaf [role=status]{color:var(--accent)}
-#leaf a{font-size:14px}
+#poemSource{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding-inline:6px;font:500 .875rem var(--serif)}
 #leaf button,#more,#count button{min-height:44px;padding:0 12px;font:600 16px var(--serif);color:var(--jade)}
 #leaf button:hover,#shelf button:hover,#more:hover,#count button:hover{color:var(--accent)}
-.paperActions{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:10px;margin-top:22px}
+.paperActions{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:10px}
+@media(min-height:500px){
+  #map[data-page=leaf]:has(.paperActions){padding-bottom:0;scroll-padding-bottom:74px}
+  .paperActions{position:sticky;bottom:0;background:var(--paper);padding-bottom:14px}
+}
+#leaf .paperActions button{border:0;position:relative}
+.paperActions button+button::before{content:'';position:absolute;left:0;top:30%;height:40%;border-left:1px solid var(--line)}
 .choices{display:grid;gap:10px;max-width:300px;margin:22px auto}
 #leaf .choices button{border:1px solid var(--line);border-radius:4px;font-size:18px;min-height:50px}
 #leaf .choices .matched{color:var(--paper);background:var(--jade)}
@@ -58,8 +68,8 @@ a{color:var(--jade);text-underline-offset:4px}
 #poster{pointer-events:none}
 .flat #poster img{object-fit:contain}
 noscript{position:fixed;inset:0;display:grid;place-content:center;background:var(--paper)}
-@media(max-width:1180px){.weather button{padding-inline:10px}#seasons{gap:10px;margin-left:10px}}
-@media(max-width:1120px){#seasons{display:none}.hint{display:none}}
+@media(max-width:1180px){.weather button{padding-inline:10px}}
+@media(max-width:1120px){.hint{display:none}}
 @media(max-width:880px){.weather span{display:none}.weather button{min-width:40px}}
 @media(max-width:800px){#caption #help{font-size:14px}.mast .brand span{font-size:17px}.weather button{min-width:0}}
 @media(max-width:660px){
@@ -106,7 +116,13 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
   #views button{max-width:36px}
   #destinations button{grid-template-columns:1fr}
   #destinations i{display:none}
-  .lines p{letter-spacing:0}
+  #leaf .lines{letter-spacing:0}
+}
+@media(max-height:620px){
+  #map[data-page=leaf]{max-height:94dvh;padding-bottom:8px}
+  #leaf{padding-top:12px}
+  #leaf .lines{margin-block:.75em;line-height:1.9}
+  .paperActions{padding-block:6px 8px}
 }
 @media(max-height:610px) and (orientation:landscape){
   #views{left:auto}
@@ -115,18 +131,22 @@ noscript{position:fixed;inset:0;display:grid;place-content:center;background:var
   #caption #walk button{padding:0 6px}
   #caption #actions{width:auto}
   .hint{display:none}
-  #seasons{display:none}
+
   .mast{top:5px}
 }
 
-.smallLabel{display:none}
-@media(max-width:1120px){
-  .smallLabel{display:inline}
-  .wideLabel{display:none}
+/* The seasonal shore and the four sights share a single, stable dock. */
+#caption #walk{gap:1px}
+#caption #walk button{padding-inline:clamp(12px,1.42vw,25px)}
+#walk [data-enter=network]::before{display:block}
+#destinations button:is(:hover,[aria-current=true]){background:var(--pale)}
+@media(max-width:660px) and (orientation:portrait), (max-width:660px) and (min-height:611px){
+  #caption #walk{width:min(94%,430px);grid-template-columns:repeat(4,1fr)}
+  #caption #walk button{padding-inline:0}
+  #walk [data-enter=network]::before{display:none}
 }
-@media(min-width:436px) and (max-width:1120px){
-  #atlas .smallLabel::after{content:'十景'}
+@media(max-height:610px) and (orientation:landscape) and (max-width:900px){
+  #caption #walk button{padding-inline:0}
 }
 #shelf button strong{min-width:0;grid-column:1;grid-row:1}
-#leaf a{display:inline-flex;min-height:44px;align-items:center}
 #shelf button,#leaf .paperActions button{touch-action:manipulation}
